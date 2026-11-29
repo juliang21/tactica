@@ -348,7 +348,7 @@ onAuthStateChanged(auth, (user) => {
 // page?" is answerable by looking, instead of by trusting a hard reload —
 // GitHub Pages serves this HTML with max-age=600 and a stale copy has
 // already cost several rounds of debugging.
-const BUILD = 'b8';
+const BUILD = 'b9';
 
 // What to translate INTO. The app stores the coach's chosen language under
 // tactica_lang (js/i18n.js owns that key); fall back to the browser. A drill
@@ -364,6 +364,7 @@ function targetLang() {
 // of one drill has not asked to stop translating the rest.
 const _showOriginal = new Set();
 const _translations = new Map();   // drillId -> { translated, sourceLanguage }
+const _titles = new Map();         // drillId -> translated card title
 
 let _me = null;
 function track(action, meta) {
@@ -408,6 +409,7 @@ async function load() {
     renderChips();
     renderGrid();
     track('library_opened', { drills: res.returned, animated: _drills.filter(d => (d.frameCount || 0) >= 2).length });
+    translateTitles();
   } catch (e) {
     clearTimeout(watchdog);
     document.getElementById('loading').innerHTML =
@@ -519,7 +521,7 @@ function renderGrid() {
           ${d.saves >= 10 ? `<span class="saves-badge" title="${d.saves} coaches added this drill to their own">
             <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a1 1 0 011 1v11l-5-3-5 3V3a1 1 0 011-1z"/></svg>
             ${d.saves}</span>` : ''}
-          <div class="card-overlay"><h3>${escapeHtml(d.name || 'Untitled')}</h3></div>
+          <div class="card-overlay"><h3 data-title-for="${escapeHtml(d.id)}">${escapeHtml(_titles.get(d.id) || d.name || 'Untitled')}</h3></div>
         </div>
         <div class="card-body">
           <span class="pill">${escapeHtml(d.category)}</span>
@@ -571,7 +573,7 @@ function openSheet(i, opts) {
   document.getElementById('sheet-inner').innerHTML = `
     <div class="sheet-head">
       <div>
-        <h2>${escapeHtml(d.name || 'Untitled')}</h2>
+        <h2>${escapeHtml(_titles.get(d.id) || d.name || 'Untitled')}</h2>
         <div class="sub">${escapeHtml(d.category)} ·
           saved ${d.updatedAt ? new Date(d.updatedAt).toLocaleDateString() : '—'}</div>
         <div class="sub translate-note" id="translate-note"></div>
@@ -699,6 +701,29 @@ async function saveDrill(drillId, { button, sheetBtn, note } = {}) {
       note.className = 'btn-note err';
     }
     if (!note && !already) alert((undo ? 'Could not remove: ' : 'Could not save: ') + (e.message || e));
+  }
+}
+
+// Card titles for the whole grid, in one request. Runs after the grid is
+// already on screen and patches the headings in place, so a slow or failed
+// translation costs the coach nothing — they are reading the library either
+// way.
+async function translateTitles() {
+  const target = targetLang();
+  try {
+    const call = httpsCallable(functions, 'translateDrillTitles', { timeout: 45000 });
+    const res = (await call({ target, ids: _drills.map(d => d.id) })).data;
+    const titles = (res && res.titles) || {};
+    let n = 0;
+    for (const [id, t] of Object.entries(titles)) {
+      if (!t) continue;
+      _titles.set(id, t);
+      const h = document.querySelector(`[data-title-for="${CSS.escape(id)}"]`);
+      if (h) { h.textContent = t; n++; }
+    }
+    if (n) track('library_titles_translated', { count: n, target });
+  } catch (e) {
+    // Untranslated titles are the status quo, not a failure worth shouting.
   }
 }
 
