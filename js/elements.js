@@ -1,6 +1,21 @@
 import * as S from './state.js';
 import { makeDraggable, select, updateArrowVisual } from './interaction.js';
 
+// Session Builder draws a DRILL — a 12x12 rondo square, a third of a pitch —
+// on the same SVG the Tactical Board uses for a full 11v11. Elements sized for
+// eleven-a-side read as giants in a drill, so training spawns them smaller.
+// A size the coach saved as their own default still wins over both.
+const TRAINING_SPAWN_SCALE = { player: 0.62, referee: 0.7, ball: 0.62 };
+function isTrainingMode() {
+  try { return window.getActiveModeId?.() === 'training'; } catch (e) { return false; }
+}
+function spawnScale(type, fallback) {
+  const saved = window.getPreferredScale?.(type);
+  if (saved != null) return saved;
+  if (isTrainingMode() && TRAINING_SPAWN_SCALE[type] != null) return TRAINING_SPAWN_SCALE[type];
+  return fallback;
+}
+
 let _refCount = 0;
 
 // ─── Add Player ───────────────────────────────────────────────────────────────
@@ -21,7 +36,7 @@ export function addPlayer(x, y, team, num, isGK) {
   g.setAttribute('id', id);
   g.dataset.type = 'player'; g.dataset.team = team;
   g.dataset.label = String(num); g.dataset.isGK = isGK ? '1' : '0';
-  const _playerScale = window.getPreferredScale?.('player') ?? 0.8;
+  const _playerScale = spawnScale('player', 0.8);
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = String(_playerScale);
 
   // Shadow circle: fill only, no stroke — shadow applies to body only
@@ -188,7 +203,7 @@ export function addBall(x, y) {
   const id = 'ball-' + S.nextObjectId();
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.setAttribute('id', id); g.dataset.type = 'ball';
-  const _ballScale = window.getPreferredScale?.('ball') ?? 0.8;
+  const _ballScale = spawnScale('ball', 0.8);
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = String(_ballScale);
   const ns = 'http://www.w3.org/2000/svg';
 
@@ -223,7 +238,7 @@ export function addReferee(x, y, label, fillColor, borderColor) {
   g.setAttribute('id', id);
   g.dataset.type = 'referee';
   g.dataset.label = String(label);
-  const _refScale = window.getPreferredScale?.('referee') ?? 0.9;
+  const _refScale = spawnScale('referee', 0.9);
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = String(_refScale);
   g.dataset.fillColor = fillColor;
   g.dataset.borderColor = borderColor;
@@ -1402,8 +1417,12 @@ export function addShadow(x, y, type) {
     shape = document.createElementNS(ns, 'rect');
     shape.setAttribute('x', x - defHw); shape.setAttribute('y', y - defHh);
     shape.setAttribute('width', defHw * 2); shape.setAttribute('height', defHh * 2); shape.setAttribute('rx','4');
-    // Default rect to "Rondo" (possession) look — white/faded
-    g.dataset.zoneLabel = '4v3';
+    // Default rect to "Rondo" (possession) look — white/faded.
+    // The '4v3' placeholder is a Tactical Board convenience. In Session
+    // Builder a zone is usually the pitch area itself, and a stray "4v3"
+    // sitting on a drill a coach is about to publish is worse than no label,
+    // so the look is kept and the text is left empty.
+    g.dataset.zoneLabel = isTrainingMode() ? '' : '4v3';
     g.dataset.zonePurpose = 'possession';
     g.dataset.zoneFillStyle = 'faded';
     g.dataset.zoneHex = '#ffffff';

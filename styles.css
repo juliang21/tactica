@@ -1060,9 +1060,58 @@ input[type=range]::-webkit-slider-thumb {
 .action-btn.active { border-color: #34D399; color: #34D399; background: rgba(52,211,153,0.08); }
 
 /* Layer order buttons (inline compact) */
-#layer-controls-inline {
-  display: flex; gap: 3px; margin-top: 8px;
+/* The row carries a caption now: five unlabelled glyphs in a dark panel told
+   nobody what they did, and the native title tooltip needs a second of hover
+   before it says so. The caption names the group, and each button gets its
+   own instant tooltip below. */
+#layer-controls-caption {
+  margin-top: 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-muted);
 }
+#layer-controls-inline {
+  display: flex; gap: 3px; margin-top: 5px;
+}
+
+/* Instant tooltip. title="" is kept on the buttons for assistive tech and as
+   the fallback; this is what a coach actually sees. */
+.layer-inline-btn[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%);
+  background: #0c0c0c; color: #e8e8e8;
+  border: 1px solid var(--border); border-radius: 5px;
+  padding: 4px 7px; font-size: 10.5px; font-weight: 600; line-height: 1.2;
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.12s ease 0.02s;
+  z-index: 60;
+}
+.layer-inline-btn[data-tip]:hover::after,
+.layer-inline-btn[data-tip]:focus-visible::after { opacity: 1; }
+/* The first and last buttons would push their tooltip past the panel edge. */
+.layer-inline-btn:first-child[data-tip]::after { left: 0; transform: none; }
+.layer-inline-btn:last-child[data-tip]::after { left: auto; right: 0; transform: none; }
+
+/* Locked state — the button stays lit so it reads as "on", not as a verb. */
+.layer-inline-btn.is-on {
+  color: var(--accent); border-color: rgba(52,211,153,0.45);
+  background: rgba(52,211,153,0.10);
+}
+.layer-inline-btn.is-on:hover { color: var(--accent); background: rgba(52,211,153,0.16); }
+
+/* A locked element can't be clicked, so the only way back is this bar. It
+   only exists while something is locked. */
+#locked-bar {
+  display: none; align-items: center; gap: 8px;
+  margin-top: 10px; padding: 7px 9px;
+  background: rgba(52,211,153,0.07); border: 1px solid rgba(52,211,153,0.22);
+  border-radius: 6px; font-size: 11px; color: var(--text-dim);
+}
+#locked-bar button {
+  margin-left: auto; background: none; border: 1px solid rgba(52,211,153,0.35);
+  color: var(--accent); border-radius: 5px; padding: 3px 8px;
+  font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer;
+}
+#locked-bar button:hover { background: rgba(52,211,153,0.15); }
 .layer-inline-btn {
   position: relative;
   display: flex; align-items: center; justify-content: center;

@@ -720,6 +720,9 @@ export function select(el, opts = {}) {
   }
   delSec.style.display = '';
   layerInline.style.display = '';
+  const layerCap = document.getElementById('layer-controls-caption');
+  if (layerCap) layerCap.style.display = '';
+  window.syncLockButton?.(el);
 
   const isArrow = type === 'arrow';
   const isZone = type?.startsWith('shadow') || type === 'pair' || type === 'freeform';
@@ -1119,6 +1122,7 @@ export function deselect() {
   hideMobileContext();
   document.getElementById('del-section').style.display = 'none';
   document.getElementById('layer-controls-inline').style.display = 'none';
+  { const c = document.getElementById('layer-controls-caption'); if (c) c.style.display = 'none'; }
   document.getElementById('player-edit-section').style.display = 'none';
   document.getElementById('arrow-edit-section').style.display = 'none';
   document.getElementById('zone-edit-section').style.display = 'none';
@@ -1184,6 +1188,7 @@ export function deleteSelected() {
   hideMobileContext();
   document.getElementById('del-section').style.display = 'none';
   document.getElementById('layer-controls-inline').style.display = 'none';
+  { const c = document.getElementById('layer-controls-caption'); if (c) c.style.display = 'none'; }
   document.getElementById('player-edit-section').style.display = 'none';
   document.getElementById('arrow-edit-section').style.display = 'none';
   document.getElementById('zone-edit-section').style.display = 'none';
@@ -2485,6 +2490,7 @@ function _updateMultiSelectUI() {
   switchTab('element');
   document.getElementById('del-section').style.display = '';
   document.getElementById('layer-controls-inline').style.display = 'none';
+  { const c = document.getElementById('layer-controls-caption'); if (c) c.style.display = 'none'; }
 
   // Remove handles (no individual element handles in multi-select)
   removeHandles();

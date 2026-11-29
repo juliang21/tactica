@@ -257,6 +257,82 @@ window.layerBringForward = layerBringForward;
 window.layerSendBackward = layerSendBackward;
 window.layerSendToBack = layerSendToBack;
 
+// ─── Lock in place ──────────────────────────────────────────────────────────
+// A zone is the case that needs this. It is a big translucent shape and it
+// catches every click inside its bounds, so dropping players "on" a rondo
+// square kept grabbing the square instead, and clicking the pitch to deselect
+// landed on the zone and re-selected it. Locking makes the element
+// click-through: it still draws, it just stops answering the mouse.
+//
+// This generalises what setLogoLocked already did for logos. Inline
+// pointer-events round-trip through the innerHTML save/load, so a locked
+// element is still locked after a reload.
+function _lockableParts(el) {
+  // Everything that can receive a click: the shape, its hit area, label text.
+  return el.querySelectorAll('rect, ellipse, circle, path, polygon, polyline, text, image, foreignObject, .image-hit, .zone-hit');
+}
+
+function setElementLocked(el, on) {
+  if (!el) return;
+  el.dataset.locked = on ? '1' : '';
+  const pe = on ? 'none' : '';
+  el.style.pointerEvents = pe;
+  _lockableParts(el).forEach(n => { n.style.pointerEvents = pe; });
+}
+window.setElementLocked = setElementLocked;
+
+function lockedElements() {
+  if (!S.svg) return [];
+  return [...S.svg.querySelectorAll('[data-locked="1"]')];
+}
+
+// The bar is the only route back, so it has to reflect reality after undo,
+// redo, load and delete — not just after a click on the lock button.
+function refreshLockedBar() {
+  const bar = document.getElementById('locked-bar');
+  if (!bar) return;
+  const n = lockedElements().length;
+  bar.style.display = n ? 'flex' : 'none';
+  const txt = document.getElementById('locked-bar-text');
+  if (txt) txt.textContent = n === 1 ? '1 element locked' : n + ' elements locked';
+}
+window.refreshLockedBar = refreshLockedBar;
+
+window.syncLockButton = function(el) {
+  const btn = document.getElementById('lock-inline-btn');
+  if (!btn) return;
+  const on = !!el && el.dataset.locked === '1';
+  btn.classList.toggle('is-on', on);
+  btn.dataset.tip = on ? 'Unlock' : 'Lock in place';
+  refreshLockedBar();
+};
+
+window.toggleSelectedLock = function() {
+  const el = S.selectedEl;
+  if (!el) return;
+  S.pushUndo();
+  const now = el.dataset.locked !== '1';
+  setElementLocked(el, now);
+  if (now) {
+    // It can no longer be clicked, so holding it selected would be a trap.
+    deselect();
+    showNotification('Locked — click-through. Use Unlock all in the Selection tab.', 'info', 3200);
+  }
+  refreshLockedBar();
+  maybeSendPitchSnapshot();
+};
+
+window.unlockAllElements = function() {
+  const locked = lockedElements();
+  if (!locked.length) return;
+  S.pushUndo();
+  locked.forEach(el => setElementLocked(el, false));
+  refreshLockedBar();
+  maybeSendPitchSnapshot();
+};
+
+
+
 // ─── Systematized Post-Insert Selection ─────────────────────────────────────
 // After any element is inserted, we want to:
 //   1) Switch to the select tool
@@ -391,6 +467,7 @@ window.setTool = function(t) {
     document.querySelectorAll('.panel-section[id$="-edit-section"]').forEach(s => s.style.display = 'none');
     document.getElementById('del-section').style.display = 'none';
     document.getElementById('layer-controls-inline').style.display = 'none';
+  { const c = document.getElementById('layer-controls-caption'); if (c) c.style.display = 'none'; }
     document.getElementById('size-section').style.display = 'none';
     document.getElementById('rotation-section').style.display = 'none';
     // Show the relevant panel (if one is defined)
@@ -1186,6 +1263,11 @@ window.confirmZoneLabel = function() {
 };
 
 // ── Unified Zone panel functions ─────────────────────────────────────────────
+// Session Builder leaves zone labels empty (see addShadow in elements.js);
+// the purpose presets follow the same rule so the two agree.
+function isTrainingShell() {
+  try { return window.getActiveModeId?.() === 'training'; } catch (e) { return false; }
+}
 const _zonePurposes = {
   press:  { color: '#D8FF3C', label: 'Pressing zone', fillStyle: 'soft', border: 'dashed' },
   possession: { color: '#ffffff', label: '4v3', fillStyle: 'faded', border: 'dashed', textColor: '#ffffff', labelSize: 23, labelPos: 'bottom-left' },
@@ -1262,7 +1344,11 @@ window.applyZonePurpose = function(purpose) {
   const p = _zonePurposes[purpose];
   if (!p) return;
   el.dataset.zonePurpose = purpose;
-  el.dataset.zoneLabel = p.label;
+  // The purpose sets the LOOK. Its label is only a starting suggestion, so it
+  // never overwrites text the coach has already typed — picking "Rondo" to
+  // restyle a zone called "Build-up box" used to silently rename it to 4v3.
+  const _typed = (el.dataset.zoneLabel || '').trim();
+  if (!_typed) el.dataset.zoneLabel = isTrainingShell() ? '' : p.label;
   _applyZoneColorAndStyle(el, p.color, p.fillStyle);
   applyZoneBorderStyle(p.border);
   // Hand-drawn wobble (only certain purposes opt in)
@@ -2418,7 +2504,7 @@ window.refreshLogoList = refreshLogoList;
   const prev = window.switchTab;
   window.switchTab = function(name) {
     if (typeof prev === 'function') prev(name);
-    if (name === 'element') refreshLogoList();
+    if (name === 'element') { refreshLogoList(); refreshLockedBar(); }
   };
 })();
 
@@ -2891,6 +2977,14 @@ let _isMarqueeing = false;
 let _marqueeJustEnded = false;
 let _marqueeDidDrag = false;
 
+// A click is never perfectly still: a hand moves the pointer a pixel or two
+// between mousedown and mouseup. Treating ANY movement as a marquee drag set
+// _marqueeJustEnded on almost every click, which then suppressed the
+// click-to-deselect below — the element stayed selected and clicking the pitch
+// appeared to do nothing. A drag has to clear this many pixels to count.
+const MARQUEE_SLOP = 4;
+let _marqueeOrigin = null;
+
 S.svg.addEventListener('mousedown', e => {
   if (S.tool !== 'select') return;
   // Don't start marquee if clicking on an element or handle
@@ -2906,12 +3000,17 @@ S.svg.addEventListener('mousedown', e => {
   }
   _isMarqueeing = true;
   _marqueeDidDrag = false;
+  _marqueeOrigin = { x: e.clientX, y: e.clientY };
   startMarquee(e);
 });
 
 S.svg.addEventListener('mousemove', e => {
   if (!_isMarqueeing) return;
-  _marqueeDidDrag = true;
+  if (!_marqueeDidDrag && _marqueeOrigin) {
+    const moved = Math.hypot(e.clientX - _marqueeOrigin.x, e.clientY - _marqueeOrigin.y);
+    if (moved < MARQUEE_SLOP) return;   // still a click, not a drag
+    _marqueeDidDrag = true;
+  }
   updateMarquee(e);
 });
 
@@ -3170,6 +3269,7 @@ function _showNetZoneHint() {
     if (el) el.style.display = 'none';
   });
   document.getElementById('layer-controls-inline').style.display = 'none';
+  { const c = document.getElementById('layer-controls-caption'); if (c) c.style.display = 'none'; }
 }
 
 function updateNetZonePreview() {
