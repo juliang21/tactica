@@ -110,6 +110,38 @@
 
   .empty-state { color: #777; font-size: 13px; padding: 50px 0; text-align: center; }
 
+  /* Save count. Only shown once a drill has been taken by 10 coaches — below
+     that the number is noise, and a "2 saves" badge reads as a failure. */
+  .saves-badge {
+    position: absolute; bottom: 8px; left: 8px; z-index: 2;
+    display: flex; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .02em;
+    color: #0d1a12; background: var(--accent, #34D399);
+    padding: 3px 8px; border-radius: 11px;
+  }
+  .saves-badge svg { display: block; }
+
+  /* Sheet actions */
+  .sheet-actions {
+    display: flex; gap: 9px; flex-wrap: wrap;
+    padding: 16px 22px; border-top: 1px solid rgba(255,255,255,.08);
+    background: #141414;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: 'Manrope', sans-serif; font-size: 12.5px; font-weight: 600;
+    padding: 9px 15px; border-radius: 8px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.14); background: #1e1e1e; color: #e4e4e4;
+    transition: all .15s;
+  }
+  .btn:hover:not(:disabled) { border-color: rgba(255,255,255,.3); background: #262626; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn-primary { background: #34D399; border-color: #34D399; color: #0d1a12; }
+  .btn-primary:hover:not(:disabled) { background: #2bbd88; border-color: #2bbd88; }
+  .btn-note { align-self: center; font-size: 11.5px; color: #888; }
+  .btn-note.ok { color: #34D399; }
+  .btn-note.err { color: #f87171; }
+
   /* A copy is still shown — hiding it would misrepresent what is in the
      library — but it recedes, so the eye counts originals. */
   .card.is-copy { opacity: .62; }
@@ -351,6 +383,9 @@ function renderGrid() {
         <div class="card-media">
           ${media}
           ${d.isCopy ? `<span class="dup-badge">copy ${d.dupCount > 2 ? 'of ' + d.dupCount : ''}</span>` : ''}
+          ${d.saves >= 10 ? `<span class="saves-badge" title="${d.saves} coaches saved this drill">
+            <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a1 1 0 011 1v11l-5-3-5 3V3a1 1 0 011-1z"/></svg>
+            ${d.saves}</span>` : ''}
           <div class="card-overlay"><h3>${escapeHtml(d.name || 'Untitled')}</h3></div>
         </div>
         <div class="card-body">
@@ -417,6 +452,17 @@ function openSheet(i) {
           ? `<div class="tags">${objs.map(o => `<span class="tag">${escapeHtml(o)}</span>`).join('')}</div>`
           : `<div class="v none">not filled in</div>`}
       </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-primary" id="save-drill-btn" onclick="saveThisDrill('${escapeHtml(d.id)}')">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a1 1 0 011 1v11l-5-3-5 3V3a1 1 0 011-1z"/></svg>
+        Save to my library
+      </button>
+      <button class="btn" onclick="playThisDrill('${escapeHtml(d.id)}')">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3l8 5-8 5V3z"/></svg>
+        Open board &amp; animation
+      </button>
+      <span class="btn-note" id="save-note">${d.saves ? d.saves + (d.saves === 1 ? ' coach has' : ' coaches have') + ' saved this' : ''}</span>
     </div>`;
   document.getElementById('sheet').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -432,6 +478,36 @@ function openSheet(i) {
     if (bi.complete) cap(); else bi.onload = cap;
   }
 }
+
+// Copies the drill into the signed-in coach's own library. The counter lives
+// server-side, so the number that comes back is the authoritative one.
+window.saveThisDrill = async function (drillId) {
+  const btn = document.getElementById('save-drill-btn');
+  const note = document.getElementById('save-note');
+  if (btn) { btn.disabled = true; btn.lastChild.textContent = ' Saving…'; }
+  try {
+    const call = httpsCallable(functions, 'saveDrillToMyLibrary', { timeout: 60000 });
+    const res = (await call({ drillId })).data;
+    if (note) { note.textContent = 'Saved to your library · ' + res.saves + ' total'; note.className = 'btn-note ok'; }
+    if (btn) btn.lastChild.textContent = ' Saved';
+    // Keep the grid honest without a refetch — the badge appears at 10.
+    const d = _drills.find(x => x.id === drillId);
+    if (d) { d.saves = res.saves; renderGrid(); }
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.lastChild.textContent = ' Save to my library'; }
+    if (note) {
+      note.textContent = /already yours/i.test(e.message || '')
+        ? 'This one is already yours' : 'Could not save: ' + (e.message || e);
+      note.className = 'btn-note err';
+    }
+  }
+};
+
+// The review page has no renderer. The app does — and its shared-analysis
+// viewer already plays frames — so the animation opens there.
+window.playThisDrill = function (drillId) {
+  window.open('/app/#/d/' + encodeURIComponent(drillId), '_blank', 'noopener');
+};
 
 window.closeSheet = function () {
   document.getElementById('sheet').classList.remove('open');

@@ -6105,6 +6105,58 @@ function getShareIdFromHash() {
   return match ? match[1] : null;
 }
 
+// ─── Drill viewer: #/d/<drillId> ────────────────────────────────────────────
+// A read-only board for a drill that belongs to ANOTHER coach, used by the
+// drill library review page to play an animation it cannot render itself.
+// It reuses enterSharedView's renderer wholesale — a drill's boardState is
+// the same shape captureState() produces for an analysis, frames included —
+// so the play button and the animation come for free.
+//
+// Access is the only difference: a share link is a public doc, while a drill
+// is private, so the board comes from the admin-gated getDrillBoard callable.
+// When the library goes public this swaps to a public doc and nothing else
+// here changes.
+let _pendingDrillId = null;
+function getDrillIdFromHash() {
+  const match = window.location.hash.match(/^#\/d\/(.+)$/);
+  return match ? match[1] : null;
+}
+_pendingDrillId = getDrillIdFromHash();
+
+async function enterDrillView(drillId) {
+  const gate = document.getElementById('landing-gate');
+  const banner = document.getElementById('share-banner');
+  try {
+    const { getFunctions, httpsCallable } =
+      await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js');
+    const { app } = await import('./firebase-config.js');
+    const call = httpsCallable(getFunctions(app, 'europe-west1'), 'getDrillBoard');
+    const res = (await call({ drillId })).data;
+    if (!res || !res.boardState) {
+      showNotification('Could not load that drill.', 'error', 5000);
+      return false;
+    }
+    if (gate) gate.style.display = 'none';
+    closeAuthModal(true);
+    document.body.classList.add('shared-view');
+    renderSharedPitch(res.boardState);
+    if (banner) {
+      const textEl = document.getElementById('share-banner-text');
+      if (textEl) {
+        textEl.textContent = res.frameCount >= 2
+          ? `${res.name || 'Drill'} — press play to watch the animation`
+          : (res.name || 'Drill');
+      }
+      banner.style.display = 'block';
+    }
+    return true;
+  } catch (e) {
+    console.warn('Failed to load drill view:', e);
+    showNotification('Could not load that drill.', 'error', 5000);
+    return false;
+  }
+}
+
 // Check for share link on page load
 _pendingShareId = getShareIdFromHash();
 if (_pendingShareId) {
@@ -6431,6 +6483,14 @@ onAuthChange(async (user) => {
   }
 
   const gate = document.getElementById('landing-gate');
+
+  // ─── Drill View Branch ─────────────────────────────────────────────────────
+  // Admin-gated server-side, so this runs only for a signed-in admin. A
+  // failure falls through to the normal flow rather than leaving a blank page.
+  if (_pendingDrillId) {
+    const ok = await enterDrillView(_pendingDrillId);
+    if (ok) { _authInitialized = true; return; }
+  }
 
   // ─── Shared View Branch ────────────────────────────────────────────────────
   if (_pendingShareId) {
