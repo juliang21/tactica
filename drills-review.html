@@ -349,6 +349,14 @@ let _drills = [];
 let _filter = 'All';
 let _hideCopies = false;
 
+// /app/ is served with max-age=600, so the player's iframe would quietly get
+// whatever copy of that document the browser already had — which, for anyone
+// with the app open in another tab, is the one from before the last deploy.
+// A per-load token forces a fresh document; the app's own JS and CSS keep
+// their ?v= URLs and stay cached, so this refetches ~40KB of HTML, not the
+// bundle.
+const EMBED_CB = Date.now();
+
 async function load() {
   document.getElementById('loading').textContent = 'Loading drills…';
   document.getElementById('loading').style.display = 'block';
@@ -523,7 +531,7 @@ function openSheet(i, opts) {
     <div class="sheet-board">
       ${d.frameCount >= 2
         ? `<iframe class="sheet-anim" id="sheet-anim" title="Animation for ${escapeHtml(d.name)}"
-                   src="/app/#/d/${encodeURIComponent(d.id)}/embed" loading="lazy"></iframe>`
+                   src="/app/?e=${EMBED_CB}#/d/${encodeURIComponent(d.id)}/embed" loading="lazy"></iframe>`
         : (d.thumb
             ? `<img src="${escapeHtml(d.thumb)}" alt="Board for ${escapeHtml(d.name)}" id="sheet-board-img">`
             : `<div class="empty">This drill has no saved board image.</div>`)}
@@ -649,7 +657,7 @@ window.saveThisDrill = function (drillId) {
 // The review page has no renderer. The app does — and its shared-analysis
 // viewer already plays frames — so the animation opens there.
 window.playThisDrill = function (drillId) {
-  window.open('/app/#/d/' + encodeURIComponent(drillId), '_blank', 'noopener');
+  window.open('/app/?e=' + EMBED_CB + '#/d/' + encodeURIComponent(drillId), '_blank', 'noopener');
 };
 
 window.closeSheet = function () {
