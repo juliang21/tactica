@@ -341,6 +341,12 @@ onAuthStateChanged(auth, (user) => {
 // Three questions this beta has to answer: do coaches open the library, do
 // they open a drill once there, and do they take one. Logged with mode
 // 'training' so the admin groups them with the rest of Session Builder.
+// Bumped by hand on each change. Printed on screen so "is this the new
+// page?" is answerable by looking, instead of by trusting a hard reload —
+// GitHub Pages serves this HTML with max-age=600 and a stale copy has
+// already cost several rounds of debugging.
+const BUILD = 'b7';
+
 let _me = null;
 function track(action, meta) {
   if (!_me) return;
@@ -361,11 +367,22 @@ let _hideCopies = false;
 const EMBED_CB = Date.now();
 
 async function load() {
-  document.getElementById('loading').textContent = 'Loading drills…';
-  document.getElementById('loading').style.display = 'block';
+  const el = document.getElementById('loading');
+  el.textContent = 'Loading drills… (build ' + BUILD + ')';
+  el.style.display = 'block';
+
+  // A call that never settles used to leave "Loading…" on screen for two
+  // minutes with nothing to go on. Say so at 12s, and say what to check.
+  const watchdog = setTimeout(() => {
+    el.innerHTML = 'Still waiting on the server (build ' + BUILD + ').<br>' +
+      '<span style="font-size:12px;color:#888">listDrillsForReview has not responded. ' +
+      'If this never clears, the Console will have the reason.</span>';
+  }, 12000);
+
   try {
-    const call = httpsCallable(functions, 'listDrillsForReview', { timeout: 120000 });
+    const call = httpsCallable(functions, 'listDrillsForReview', { timeout: 45000 });
     const res = (await call()).data;
+    clearTimeout(watchdog);
     _drills = res.drills || [];
     document.getElementById('loading').style.display = 'none';
     document.getElementById('main').style.display = 'block';
@@ -374,8 +391,9 @@ async function load() {
     renderGrid();
     track('library_opened', { drills: res.returned, animated: _drills.filter(d => (d.frameCount || 0) >= 2).length });
   } catch (e) {
+    clearTimeout(watchdog);
     document.getElementById('loading').innerHTML =
-      'Could not load drills: ' + escapeHtml(e.message || String(e));
+      'Could not load drills (build ' + BUILD + '): ' + escapeHtml(e.message || String(e));
   }
 }
 
@@ -393,6 +411,7 @@ function renderMeta(res) {
     `from ${coaches} coaches`,
     `· ${withDesc} also have a description (${pct(withDesc, res.returned)}%)`,
     `· <strong>${withAnim}</strong> animate`,
+    `<span style="color:#555">· build ${BUILD}</span>`,
   ];
   // The size of a real library is the count of DISTINCT drills, not of rows.
   if (typeof res.uniqueCount === 'number') {
