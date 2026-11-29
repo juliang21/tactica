@@ -149,6 +149,20 @@
   }
   .saves-badge svg { display: block; }
 
+  /* Animated drills are the ones worth opening, so the grid says which move.
+     Sits beside the save count, both bottom-left. */
+  .anim-badge {
+    position: absolute; bottom: 8px; left: 8px; z-index: 2;
+    display: flex; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 700;
+    color: #e8e8e8; background: rgba(10,10,10,.72); backdrop-filter: blur(3px);
+    border: 1px solid rgba(255,255,255,.14);
+    padding: 2px 7px; border-radius: 11px;
+  }
+  /* When a drill has both, the save count keeps the corner and the animation
+     marker steps to its right rather than stacking on top of it. */
+  .card-media:has(.saves-badge) .anim-badge { left: auto; right: 8px; }
+
   /* Sheet actions */
   .sheet-actions {
     display: flex; gap: 9px; flex-wrap: wrap; align-items: center;
@@ -167,6 +181,11 @@
   .btn:disabled { opacity: .5; cursor: default; }
   .btn-primary { background: #34D399; border-color: #34D399; color: #0d1a12; }
   .btn-primary:hover:not(:disabled) { background: #2bbd88; border-color: #2bbd88; }
+  .btn-steps {
+    font-size: 10px; font-weight: 700; letter-spacing: .03em;
+    color: #9a9a9a; background: rgba(255,255,255,.07);
+    padding: 2px 6px; border-radius: 4px; margin-left: 2px;
+  }
   .btn-note { align-self: center; font-size: 11.5px; color: #888; }
   .btn-note.ok { color: #34D399; }
   .btn-note.err { color: #f87171; }
@@ -428,6 +447,9 @@ function renderGrid() {
               <path d="M4 2.2h8a.8.8 0 01.8.8v11l-4.8-2.9L3.2 14V3a.8.8 0 01.8-.8z"/>
             </svg>
           </button>
+          ${d.frameCount >= 2 ? `<span class="anim-badge" title="${d.frameCount} animation steps">
+            <svg width="8" height="8" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3l8 5-8 5V3z"/></svg>
+            ${d.frameCount}</span>` : ''}
           ${d.isCopy ? `<span class="dup-badge">copy ${d.dupCount > 2 ? 'of ' + d.dupCount : ''}</span>` : ''}
           ${d.saves >= 10 ? `<span class="saves-badge" title="${d.saves} coaches added this drill to their own">
             <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a1 1 0 011 1v11l-5-3-5 3V3a1 1 0 011-1z"/></svg>
@@ -514,10 +536,12 @@ function openSheet(i, opts) {
         <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a1 1 0 011 1v11l-5-3-5 3V3a1 1 0 011-1z"/></svg>
         ${d.savedByMe ? 'Remove from my drills' : 'Add to my drills'}
       </button>
+      ${d.frameCount >= 2 ? `
       <button class="btn" onclick="playThisDrill('${escapeHtml(d.id)}')">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3l8 5-8 5V3z"/></svg>
-        Open board &amp; animation
-      </button>
+        Watch the animation
+        <span class="btn-steps">${d.frameCount} steps</span>
+      </button>` : ''}
       <span class="btn-note" id="save-note">${opts && opts.keepNote ? escapeHtml(opts.keepNote) : (d.saves ? d.saves + (d.saves === 1 ? ' coach has' : ' coaches have') + ' added this' : '')}</span>
     </div>`;
   document.getElementById('sheet').classList.add('open');

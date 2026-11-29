@@ -6133,14 +6133,16 @@ async function enterDrillView(drillId) {
     const call = httpsCallable(getFunctions(app, 'europe-west1'), 'getDrillBoard');
     const res = (await call({ drillId })).data;
     if (!res || !res.boardState) {
-      showNotification('Could not load that drill.', 'error', 5000);
+      showNotification('That drill has no saved board.', 'error', 6000);
       return false;
     }
     await renderDrillBoard(res.boardState, res.name, res.frameCount);
     return true;
   } catch (e) {
+    // Falling through silently leaves the coach on a blank Tactical Board
+    // with no idea why, so the reason goes on screen as well as in the log.
     console.warn('Failed to load drill view:', e);
-    showNotification('Could not load that drill.', 'error', 5000);
+    showNotification('Could not open that drill: ' + (e.message || e), 'error', 8000);
     return false;
   }
 }
@@ -6599,7 +6601,11 @@ onAuthChange(async (user) => {
   // ─── Drill View Branch ─────────────────────────────────────────────────────
   // Admin-gated server-side, so this runs only for a signed-in admin. A
   // failure falls through to the normal flow rather than leaving a blank page.
-  if (_pendingDrillId) {
+  // Only once there IS a user: onAuthStateChanged can fire with null before
+  // persistence restores, and that attempt fails the admin check and falls
+  // through to the normal app — which is what "it took me to the Tactical
+  // Board" looked like. The id is kept so the next callback retries.
+  if (_pendingDrillId && user) {
     const ok = await enterDrillView(_pendingDrillId);
     if (ok) { _authInitialized = true; return; }
   }
