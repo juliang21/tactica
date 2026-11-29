@@ -24,9 +24,15 @@ TEMPLATE = os.path.join(ROOT, 'templates', 'landing.html')
 BASE = 'https://tactica.football'
 
 # Output path per language. English is the site root.
-DIRS = {'en': '', 'es': 'es', 'de': 'de', 'fr': 'fr', 'it': 'it', 'tr': 'tr'}
-NAMES = {'en':'English','es':'Español','de':'Deutsch','fr':'Français','it':'Italiano','tr':'Türkçe'}
-LOCALE = {'en':'en_US','es':'es_ES','de':'de_DE','fr':'fr_FR','it':'it_IT','tr':'tr_TR'}
+DIRS = {'en': '', 'es': 'es', 'de': 'de', 'fr': 'fr', 'it': 'it', 'tr': 'tr',
+        'ar': 'ar', 'ja': 'ja', 'ko': 'ko'}
+NAMES = {'en':'English','es':'Español','de':'Deutsch','fr':'Français','it':'Italiano','tr':'Türkçe',
+         'ar':'العربية','ja':'日本語','ko':'한국어'}
+LOCALE = {'en':'en_US','es':'es_ES','de':'de_DE','fr':'fr_FR','it':'it_IT','tr':'tr_TR',
+          'ar':'ar_AR','ja':'ja_JP','ko':'ko_KR'}
+# Right-to-left pages get dir="rtl" on <html>; the landing stylesheet's own
+# [dir="rtl"] rules do the rest. Mirrors RTL_LANGS in js/i18n.js.
+RTL = {'ar'}
 
 # Head copy. Not in the app dictionaries because these are search-surface
 # strings, not UI — each is written for the terms coaches type in that
@@ -44,6 +50,12 @@ HEAD = {
         "Lavagna tattica gratuita per allenatori di calcio. Progetta formazioni e giocate animate, analizza immagini di partita e crea allenamenti con la tua libreria di esercitazioni."),
  'tr': ("Táctica · Futbol Antrenörleri için Taktik Tahtası",
         "Futbol antrenörleri için ücretsiz taktik tahtası. Dizilişler ve animasyonlu oyunlar tasarla, maç görüntülerini analiz et, antrenman planla."),
+ 'ar': ("Táctica · لوحة تكتيكية ومخطط تدريبات لمدربي كرة القدم",
+        "لوحة تكتيكية مجانية لمدربي كرة القدم. خطّط التشكيلات واللعبات المتحركة، وحلّل لقطات المباريات، وابنِ حصصًا تدريبية بمكتبة تمارين."),
+ 'ja': ("Táctica · サッカー指導者のための戦術ボードとセッション作成ツール",
+        "サッカー指導者のための無料の戦術ボード。フォーメーションや動きのあるプレーを設計し、試合のスクリーンショットを分析し、ドリルライブラリでトレーニングを組み立てられます。"),
+ 'ko': ("Táctica · 축구 지도자를 위한 전술 보드와 훈련 플래너",
+        "축구 지도자를 위한 무료 전술 보드. 포메이션과 움직이는 플레이를 설계하고, 경기 장면을 분석하고, 드릴 라이브러리로 훈련 세션을 만드세요."),
 }
 
 def url_for(lang):
@@ -81,7 +93,7 @@ def load_dicts():
     out = {}
     en_src = io.open(os.path.join(ROOT, 'js', 'i18n.js'), encoding='utf-8').read()
     out['en'] = parse(re.search(r'  en: \{(.*?)\n  \},', en_src, re.S).group(1))
-    for lang in ('es', 'de', 'fr', 'it', 'tr'):
+    for lang in ('es', 'de', 'fr', 'it', 'tr', 'ar', 'ja', 'ko'):
         out[lang] = parse(io.open(os.path.join(ROOT, 'js', 'i18n', lang + '.js'), encoding='utf-8').read())
 
     # A dictionary that parses to nothing is the exact failure this guards.
@@ -113,7 +125,8 @@ def build(lang, tpl, dicts):
     s = tpl
     title, desc = HEAD[lang]
 
-    s = s.replace('<html lang="en">', '<html lang="%s">' % lang)
+    s = s.replace('<html lang="en">',
+                  '<html lang="%s"%s>' % (lang, ' dir="rtl"' if lang in RTL else ''))
     s = re.sub(r'<title>.*?</title>', '<title>%s</title>' % esc(title), s, count=1, flags=re.S)
     s = re.sub(r'<meta name="description" content="[^"]*">',
                '<meta name="description" content="%s">' % attr(desc), s, count=1)

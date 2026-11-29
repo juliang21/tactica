@@ -16,7 +16,19 @@
 export const LANGS = {
   en: 'English', es: 'Español', de: 'Deutsch',
   fr: 'Français', it: 'Italiano', tr: 'Türkçe',
+  ar: 'العربية', ja: '日本語', ko: '한국어',
 };
+
+// Right-to-left languages. setLang() writes document.dir from this, which is
+// what flips the whole UI: the CSS uses logical properties and [dir="rtl"]
+// overrides rather than a mirrored stylesheet.
+//
+// The PITCH is deliberately NOT mirrored. A football pitch has a real
+// orientation that coaches reason about — left back, right wing, attacking
+// right-to-left — and flipping it would rewrite the meaning of every saved
+// board. See the [dir="rtl"] block in styles.css.
+export const RTL_LANGS = new Set(['ar']);
+export function isRTL(lang) { return RTL_LANGS.has(lang || _lang); }
 const STORE_KEY = 'tactica_lang';
 
 const STRINGS = {
@@ -513,6 +525,7 @@ export function setLang(lang, { persist = true } = {}) {
   if (persist) _langSource = 'chosen';
   if (persist) { try { localStorage.setItem(STORE_KEY, lang); } catch (e) {} }
   document.documentElement.lang = lang;
+  document.documentElement.dir = RTL_LANGS.has(lang) ? 'rtl' : 'ltr';
   // Paint immediately when the dictionary is already in memory; otherwise fetch
   // it first so we never flash a half-translated UI.
   const done = () => {
@@ -561,6 +574,9 @@ export function applyI18n(root = document) {
 }
 
 document.documentElement.lang = _lang;
+// Set before first paint, not in _boot — an Arabic visitor must never see the
+// page render LTR and then jump.
+document.documentElement.dir = RTL_LANGS.has(_lang) ? 'rtl' : 'ltr';
 function _boot() {
   if (_lang === 'en') { applyI18n(); return; }
   loadLang(_lang).then(() => applyI18n());

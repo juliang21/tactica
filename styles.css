@@ -3571,3 +3571,64 @@ body.shared-view #canvas-wrap {
 
 /* Bottom of the landing page, after the legal links. */
 .landing-legal .lang-select { margin-left: auto; }
+
+/* ═══ RIGHT-TO-LEFT (Arabic) ═══════════════════════════════════════════════
+   js/i18n.js sets <html dir="rtl"> from RTL_LANGS. Most of the layout needs
+   nothing: body, #toolbar, #canvas-wrap and #side-panel are flex children, so
+   the browser reverses them and the toolbar lands on the right by itself.
+
+   What does NOT flip on its own is anything positioned with an explicit left
+   or right offset, so those are listed here. The rule of thumb when adding
+   new chrome: prefer inset-inline-start/end over left/right and none of this
+   is needed.
+
+   THE PITCH IS NEVER MIRRORED. A football pitch has a real orientation that
+   coaches reason about — right wing, attacking left-to-right — and flipping
+   it would silently rewrite the meaning of every board already saved. The
+   pitch column is pinned back to LTR below; text a coach types on the board
+   uses unicode-bidi: plaintext, so an Arabic label still reads right-to-left
+   inside an unmirrored pitch. */
+
+/* The two full-height panels carry a single hairline on their inner edge. */
+[dir="rtl"] #toolbar { border-right: none; border-left: 1px solid var(--border); }
+[dir="rtl"] #side-panel { border-left: none; border-right: 1px solid var(--border); }
+
+/* Close buttons and corner affordances sit on the far side of their box. */
+[dir="rtl"] .modal-close,
+[dir="rtl"] .review-close,
+[dir="rtl"] .upgrade-close,
+[dir="rtl"] .feature-announce-close,
+[dir="rtl"] #export-toast .et-close,
+[dir="rtl"] .step-card-remove { right: auto; }
+[dir="rtl"] .modal-close { left: 12px; }
+[dir="rtl"] .review-close { left: 12px; }
+[dir="rtl"] .upgrade-close { left: 14px; }
+[dir="rtl"] .feature-announce-close { left: 8px; }
+[dir="rtl"] #export-toast .et-close { left: 6px; }
+[dir="rtl"] .step-card-remove { left: 4px; }
+
+/* Brand and floating panels. */
+[dir="rtl"] .tool-logo { left: auto; right: 25px; }
+[dir="rtl"] #feedback-panel { right: auto; left: 20px; }
+[dir="rtl"] #feedback-btn { right: auto; left: 20px; }
+
+/* Flyout menus open away from the toolbar, which is now on the right. */
+[dir="rtl"] .bundle-menu { left: auto; right: calc(100% + 10px); }
+
+@media (max-width: 720px) {
+  [dir="rtl"] .tool-logo { left: auto; right: 12px; }
+  [dir="rtl"] .tool-logo { align-items: flex-end; }
+  [dir="rtl"] #feedback-panel { left: 8px; right: auto; }
+  [dir="rtl"] .bundle-menu { right: auto; }
+}
+
+/* The board itself keeps its own geometry and reading order. */
+[dir="rtl"] #canvas-wrap,
+[dir="rtl"] #pitch-wrap,
+[dir="rtl"] #pitch-container,
+[dir="rtl"] #pitch-svg { direction: ltr; }
+/* …but a label the coach typed takes its direction from what they typed, so
+   Arabic reads right-to-left and a shirt number stays a number. */
+[dir="rtl"] #pitch-svg text,
+[dir="rtl"] foreignObject * { unicode-bidi: plaintext; }
+.shared-watermark { unicode-bidi: plaintext; }

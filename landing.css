@@ -1468,3 +1468,29 @@ body.shared-view #pitch-wrap {
 .sidebar-lang .lang-select { max-width: 100%; }
 /* Bottom of the landing page, after the legal links. */
 .landing-legal .lang-select { margin-left: auto; }
+
+/* ═══ RIGHT-TO-LEFT (Arabic) ═══════════════════════════════════════════════
+   build-landing.py writes <html lang="ar" dir="rtl"> for /ar/. The marketing
+   page is almost all flex and grid, which the browser reverses on its own, so
+   only the hand-placed dividers and the few directional offsets are listed.
+   Prefer the logical properties (margin-inline-start, border-inline-end) in
+   new landing CSS and none of this is needed. */
+
+/* Trust band: the hairline between stat columns belongs on the inner edge. */
+[dir="rtl"] .lstat + .lstat { border-left: none; border-right: 1px solid rgba(255,255,255,0.09); }
+[dir="rtl"] .lstat:first-child { padding-left: 0; padding-right: var(--space-2); }
+[dir="rtl"] .lstat-quotes { padding-right: 0; padding-left: var(--space-2); }
+@media (max-width: 720px) {
+  [dir="rtl"] .lstat-quotes { padding: 0; border-right: none; }
+}
+
+/* The switcher sits at the far end of the legal row, whichever end that is. */
+[dir="rtl"] .landing-legal .lang-select { margin-left: 0; margin-right: auto; }
+
+/* Latin brand and product names stay LTR inside Arabic sentences. The font
+   stack renders them fine; this is only about the bidi run order so that
+   "Táctica" never gets pulled apart by surrounding Arabic punctuation. */
+[dir="rtl"] .landing-hero h1,
+[dir="rtl"] .landing-hero p,
+[dir="rtl"] .lstat,
+[dir="rtl"] .landing-legal { unicode-bidi: plaintext; }
