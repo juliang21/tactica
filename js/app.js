@@ -6136,19 +6136,7 @@ async function enterDrillView(drillId) {
       showNotification('Could not load that drill.', 'error', 5000);
       return false;
     }
-    if (gate) gate.style.display = 'none';
-    closeAuthModal(true);
-    document.body.classList.add('shared-view');
-    renderSharedPitch(res.boardState);
-    if (banner) {
-      const textEl = document.getElementById('share-banner-text');
-      if (textEl) {
-        textEl.textContent = res.frameCount >= 2
-          ? `${res.name || 'Drill'} — press play to watch the animation`
-          : (res.name || 'Drill');
-      }
-      banner.style.display = 'block';
-    }
+    await renderDrillBoard(res.boardState, res.name, res.frameCount);
     return true;
   } catch (e) {
     console.warn('Failed to load drill view:', e);
@@ -6156,6 +6144,98 @@ async function enterDrillView(drillId) {
     return false;
   }
 }
+
+// Paint a drill's board and, if it has steps, run the animation on a loop.
+// Split out of enterDrillView so the render is reachable without a network
+// call — the route fetches, this draws.
+//
+// A drill is a loop, not a one-shot. A coach reading a drill watches the
+// movement several times to understand it, and a Play button they have to
+// re-press each round is a tax on exactly that. It starts by itself, rests a
+// beat at the end so the final shape registers, and goes again — and it can
+// be paused, because a coach studying one moment needs it to hold still.
+let _drillLoopTimer = null;
+let _drillLoopPoll = null;
+let _drillLoopPaused = false;
+const DRILL_LOOP_REST_MS = 1600;
+
+function stopDrillLoop() {
+  clearTimeout(_drillLoopTimer); _drillLoopTimer = null;
+  clearInterval(_drillLoopPoll); _drillLoopPoll = null;
+}
+
+async function renderDrillBoard(boardState, name, frameCount) {
+  const gate = document.getElementById('landing-gate');
+  const banner = document.getElementById('share-banner');
+  if (gate) gate.style.display = 'none';
+  closeAuthModal(true);
+  document.body.classList.add('shared-view');
+  // Await it: the restore happens inside a dynamic import, and starting the
+  // loop before the players exist animates nothing at all.
+  await renderSharedPitch(boardState);
+
+  const animated = (frameCount || (boardState && boardState.frames || []).length) >= 2;
+
+  if (banner) {
+    const textEl = document.getElementById('share-banner-text');
+    if (textEl) textEl.textContent = name || 'Drill';
+    banner.style.display = 'block';
+  }
+
+  // renderSharedPitch adds its own one-shot Play button for shared analyses.
+  // A drill loops instead, so that button is replaced by a pause toggle.
+  const oneShot = document.getElementById('shared-play-btn');
+  if (oneShot) oneShot.remove();
+  if (!animated) return;
+
+  const container = document.getElementById('pitch-container');
+  if (!container) return;
+  const pitch = document.getElementById('pitch');
+
+  const toggle = document.createElement('button');
+  toggle.id = 'drill-loop-toggle';
+  toggle.className = 'shared-play-btn drill-loop-toggle';
+  const paint = () => {
+    toggle.innerHTML = _drillLoopPaused
+      ? '<svg width="16" height="16" viewBox="0 0 12 12"><polygon points="2,1 11,6 2,11" fill="currentColor"/></svg> Play'
+      : '<svg width="16" height="16" viewBox="0 0 12 12"><rect x="2" y="1.5" width="3" height="9" fill="currentColor"/><rect x="7" y="1.5" width="3" height="9" fill="currentColor"/></svg> Pause';
+  };
+
+  // Rewind properly before each pass. playAllSteps() begins with
+  // saveCurrentToFrame(), which writes the board into frames[currentFrame] —
+  // so leaving currentFrame at the last step while the board shows the first
+  // one overwrites the end of the animation with its beginning, and every
+  // loop after the first plays with nothing moving.
+  const rewind = () => { currentFrame = 0; applyFrame(0); };
+
+  const runOnce = () => {
+    if (_drillLoopPaused) return;
+    if (pitch) pitch.style.pointerEvents = 'auto';
+    playAllSteps();
+    _drillLoopPoll = setInterval(() => {
+      if (animationRunning) return;
+      clearInterval(_drillLoopPoll); _drillLoopPoll = null;
+      if (pitch) pitch.style.pointerEvents = 'none';
+      // Trails are drawn as the animation runs; a loop would stack them.
+      if (trailsGroup) { trailsGroup.remove(); trailsGroup = null; }
+      if (_drillLoopPaused) return;
+      _drillLoopTimer = setTimeout(() => { rewind(); runOnce(); }, DRILL_LOOP_REST_MS);
+    }, 120);
+  };
+
+  toggle.onclick = () => {
+    _drillLoopPaused = !_drillLoopPaused;
+    paint();
+    if (_drillLoopPaused) { stopDrillLoop(); }
+    else { rewind(); runOnce(); }
+  };
+  paint();
+  container.appendChild(toggle);
+  _drillLoopPaused = false;
+  runOnce();
+}
+// Reachable for verification and for anything that already holds a board.
+window.__renderDrillBoard = renderDrillBoard;
 
 // Check for share link on page load
 _pendingShareId = getShareIdFromHash();
@@ -6205,17 +6285,26 @@ async function enterSharedView(shareId) {
   }
 }
 
+// Returns a promise that settles once the pitch itself has been rebuilt, so a
+// caller that wants to act on the finished board — play its animation, say —
+// can wait for it. Only the PITCH setup is deferred (it needs a dynamic
+// import); the elements, frames and play button are restored synchronously
+// below, which is why awaiting this is enough to know the board is complete.
+//
+// Careful here: the deferred part must stay a captured promise, not a return.
+// Returning the import directly ends the function, and everything after it —
+// the players, the frames, the play button — silently never runs.
 function renderSharedPitch(data) {
-  if (!data) return;
+  if (!data) return Promise.resolve();
   // Use the same restore logic as loadAnalysis in storage.js
-  import('./pitch.js').then(({ setPitch }) => {
+  const pitchReady = import('./pitch.js').then(({ setPitch }) => {
     setPitch(data.pitchLayout || 'full-h');
     if (data.pitchColors) {
       S.pitchColors.s1 = data.pitchColors.s1;
       S.pitchColors.s2 = data.pitchColors.s2;
       S.pitchColors.line = data.pitchColors.line;
     }
-    import('./pitch.js').then(({ rebuildPitch }) => rebuildPitch());
+    return import('./pitch.js').then(({ rebuildPitch }) => rebuildPitch());
   });
   if (data.teamColors) {
     S.teamColors.a = data.teamColors.a;
@@ -6246,7 +6335,12 @@ function renderSharedPitch(data) {
       positions: f.positions,
       elementIds: new Set(f.elementIds),
     }));
-    currentFrame = data.currentFrame || 0;
+    // MUST match the frame actually applied below. It used to carry the saved
+    // index while the board showed frame 0, and playAllSteps() starts by
+    // calling saveCurrentToFrame() — which then wrote frame 0's positions
+    // into frames[savedIndex]. On any board saved while not on step 1 that
+    // made two frames identical, and the animation played with nothing moving.
+    currentFrame = 0;
     applyFrame(0);
     // Hide trail lines in shared view — viewers just see the play animation
     if (trailsGroup) { trailsGroup.remove(); trailsGroup = null; }
@@ -6278,6 +6372,7 @@ function renderSharedPitch(data) {
       container.appendChild(playOverlay);
     }
   }
+  return pitchReady;
 }
 
 function updateShareBannerAuth(isLoggedIn) {

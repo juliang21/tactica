@@ -144,8 +144,9 @@
 
   /* Sheet actions */
   .sheet-actions {
-    display: flex; gap: 9px; flex-wrap: wrap;
-    padding: 16px 22px; border-top: 1px solid rgba(255,255,255,.08);
+    display: flex; gap: 9px; flex-wrap: wrap; align-items: center;
+    flex: 0 0 auto;                      /* never scrolls away */
+    padding: 14px 22px; border-top: 1px solid rgba(255,255,255,.08);
     background: #141414;
   }
   .btn {
@@ -180,19 +181,27 @@
   .toggle input { accent-color: #34D399; cursor: pointer; }
 
   /* Detail */
+  /* The sheet is a fixed-height column, not a long scrolling page: the board
+     and the text scroll, the actions do not. Save and Play were below the
+     fold on every drill, which made them invisible — the one thing on this
+     sheet a coach is meant to DO was the one thing they had to hunt for. */
   .sheet {
     position: fixed; inset: 0; z-index: 100; display: none;
     background: rgba(0,0,0,.78); backdrop-filter: blur(5px);
-    padding: 40px 20px; overflow-y: auto;
+    padding: 28px 20px;
   }
-  .sheet.open { display: block; }
+  .sheet.open { display: flex; align-items: center; justify-content: center; }
   .sheet-inner {
-    max-width: 860px; margin: 0 auto; background: #171717;
+    width: 100%; max-width: 860px; max-height: 100%;
+    background: #171717;
     border: 1px solid rgba(255,255,255,.1); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column;
   }
+  /* Everything between the header and the actions scrolls as one. */
+  .sheet-scroll { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
   .sheet-head {
-    display: flex; align-items: flex-start; gap: 14px;
-    padding: 20px 22px 16px; border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex; align-items: flex-start; gap: 14px; flex: 0 0 auto;
+    padding: 18px 22px 14px; border-bottom: 1px solid rgba(255,255,255,.08);
   }
   .sheet-head h2 { font-family: 'Outfit', sans-serif; font-size: 21px; font-weight: 800; color: #fff; line-height: 1.2; }
   .sheet-head .sub { color: #777; font-size: 11.5px; margin-top: 6px; }
@@ -466,6 +475,7 @@ function openSheet(i) {
       </div>
       <button class="sheet-close" onclick="closeSheet()">✕</button>
     </div>
+    <div class="sheet-scroll">
     <div class="sheet-board">
       ${d.thumb ? `<img src="${escapeHtml(d.thumb)}" alt="Board for ${escapeHtml(d.name)}" id="sheet-board-img">`
                 : `<div class="empty">This drill has no saved board image.</div>`}
@@ -489,6 +499,7 @@ function openSheet(i) {
           : `<div class="v none">not filled in</div>`}
       </div>
     </div>
+    </div><!-- /sheet-scroll -->
     <div class="sheet-actions">
       <button class="btn btn-primary" id="save-drill-btn" ${d.savedByMe ? 'disabled' : ''}
               onclick="saveThisDrill('${escapeHtml(d.id)}')">

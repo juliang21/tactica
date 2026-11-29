@@ -3681,3 +3681,9 @@ body.shared-view #canvas-wrap {
 [dir="rtl"] #pitch-svg text,
 [dir="rtl"] foreignObject * { unicode-bidi: plaintext; }
 .shared-watermark { unicode-bidi: plaintext; }
+
+/* The drill viewer's loop control. Same shape as the shared-analysis play
+   button, but it stays put while the animation runs — it is a pause toggle,
+   not a start button, so it must not disappear the moment you need it. */
+.drill-loop-toggle { opacity: 0.72; transition: opacity 0.15s, background 0.15s; }
+.drill-loop-toggle:hover { opacity: 1; }
