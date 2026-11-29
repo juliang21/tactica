@@ -305,6 +305,9 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, setPe
   from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import { getFunctions, httpsCallable }
   from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js';
+// The app's own action log, so library usage lands in tactica_actions beside
+// every other event and the admin dashboard reads it the same way.
+import { logAction } from '/js/firestore.js?v=9';
 
 const app = initializeApp({
   apiKey: "AIzaSyBda3avj-hYXV72mgbc5ueLw7QAQnqTI34",
@@ -333,6 +336,7 @@ window.doSignIn = async function () {
 onAuthStateChanged(auth, (user) => {
   document.getElementById('loading').style.display = 'none';
   if (user && ADMIN_EMAILS.includes(user.email)) {
+    _me = user;
     document.getElementById('auth-gate').style.display = 'none';
     load();
   } else {
@@ -344,6 +348,17 @@ onAuthStateChanged(auth, (user) => {
     }
   }
 });
+
+// ─── Usage tracking ────────────────────────────────────────────────────────
+// Three questions this beta has to answer: do coaches open the library, do
+// they open a drill once there, and do they take one. Logged with mode
+// 'training' so the admin groups them with the rest of Session Builder.
+let _me = null;
+function track(action, meta) {
+  if (!_me) return;
+  logAction(_me.uid, _me.email, action, { ...(meta || {}), mode: 'training' })
+    .catch(() => {});   // never let a missing metric break the page
+}
 
 let _drills = [];
 let _filter = 'All';
@@ -369,6 +384,7 @@ async function load() {
     renderMeta(res);
     renderChips();
     renderGrid();
+    track('library_opened', { drills: res.returned, animated: _drills.filter(d => (d.frameCount || 0) >= 2).length });
   } catch (e) {
     document.getElementById('loading').innerHTML =
       'Could not load drills: ' + escapeHtml(e.message || String(e));
@@ -377,7 +393,9 @@ async function load() {
 
 function renderMeta(res) {
   const withDesc = _drills.filter(d => d.description).length;
-  const coaches = new Set(_drills.map(d => d.coach)).size;
+  // Server-side count: the page is never sent anything that identifies an
+  // author, so it cannot derive this itself — and should not be able to.
+  const coaches = res.coachCount || 0;
   // Counted from what the page actually received, not from a separate
   // aggregate — if the server stops sending frameCount this reads 0 and says
   // so, instead of the grid quietly showing no animation markers.
@@ -509,6 +527,13 @@ function renderGrid() {
 function openSheet(i, opts) {
   const d = _drills[i];
   if (!d) return;
+  // Only on a real open, not on the re-render that follows a save.
+  if (!opts || !opts.keepNote) {
+    track('library_drill_opened', {
+      drillId: d.id, category: d.category,
+      animated: (d.frameCount || 0) >= 2, hasDescription: !!d.description,
+    });
+  }
   const objs = objList(d);
   const equip = Object.entries(d.equipment || {})
     .filter(([, n]) => n > 0)
@@ -522,7 +547,6 @@ function openSheet(i, opts) {
       <div>
         <h2>${escapeHtml(d.name || 'Untitled')}</h2>
         <div class="sub">${escapeHtml(d.category)} ·
-          ${escapeHtml(d.coach || 'unknown')} ·
           saved ${d.updatedAt ? new Date(d.updatedAt).toLocaleDateString() : '—'}</div>
       </div>
       <button class="sheet-close" onclick="closeSheet()">✕</button>
@@ -620,6 +644,10 @@ async function saveDrill(drillId, { button, sheetBtn, note } = {}) {
       res = (await call({ drillId, force: true })).data;
     }
     if (d) { d.saves = res.saves; d.savedByMe = !undo; }
+    track(undo ? 'library_drill_removed' : 'library_drill_saved', {
+      drillId, from: button ? 'card' : 'sheet',
+      animated: !!(d && (d.frameCount || 0) >= 2),
+    });
     if (note) {
       note.textContent = undo
         ? 'Removed from your drills'

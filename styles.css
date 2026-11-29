@@ -3716,7 +3716,16 @@ html.drill-embed, .drill-embed body { background: #11161f; }
 /* The loop toggle is the one control that stays — it is the whole point. */
 .drill-embed .drill-loop-toggle { bottom: 12px; left: 12px; opacity: .85; }
 
-/* Hold the board back until it holds the DRILL. Otherwise the default empty
-   pitch shows first and the coach watches it be replaced. */
-html.drill-embed #canvas-wrap { visibility: hidden; }
-html.drill-embed.drill-ready #canvas-wrap { visibility: visible; }
+/* Both drill routes, from first paint: the editor chrome is never drawn, and
+   the board is held back until it holds the DRILL rather than showing the
+   default empty pitch and being replaced. The full-page route keeps its
+   banner; only the embed strips that too (above). */
+html.drill-route #toolbar,
+html.drill-route #side-panel,
+html.drill-route #mode-tabs-bar,
+html.drill-route #mode-bar,
+html.drill-route .toolbar-toggle,
+html.drill-route #notes-toggle-btn,
+html.drill-route #mobile-panel-toggle { display: none !important; }
+html.drill-route #canvas-wrap { visibility: hidden; }
+html.drill-route.drill-ready #canvas-wrap { visibility: visible; }

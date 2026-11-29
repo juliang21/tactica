@@ -6132,7 +6132,7 @@ _pendingDrillId = getDrillIdFromHash();
 // finishes clears that, but a path that never finishes — no session inside
 // the iframe, a callable that hangs — would leave a blank frame forever. A
 // blank frame explains nothing, so after 8s it reveals whatever is there.
-if (_drillEmbed) {
+if (_pendingDrillId) {
   setTimeout(() => document.documentElement.classList.add('drill-ready'), 8000);
 }
 
@@ -6219,7 +6219,7 @@ async function renderDrillBoard(boardState, name, frameCount) {
   }
   // The board is held hidden in embed mode until it actually holds the drill
   // (see html.drill-embed in styles.css), so reveal it now.
-  if (_drillEmbed) document.documentElement.classList.add('drill-ready');
+  document.documentElement.classList.add('drill-ready');
 
   // renderSharedPitch adds its own one-shot Play button for shared analyses.
   // A drill loops instead, so that button is replaced by a pause toggle.

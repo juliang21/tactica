@@ -533,6 +533,13 @@
       <div id="training-lib-depth" style="margin-top:18px"></div>
       <div id="training-lib-categories" style="margin-top:18px"></div>
     </div>
+    <!-- Beta: /drills-review.html. Usage only — the drills themselves are
+         counted by the Drill Library section above. -->
+    <div class="section" data-sec="library-beta">
+      <div class="section-header"><span class="icon">🔎</span> Drill Library (beta): Does anyone use it</div>
+      <div class="stats-grid" id="library-beta-stats"></div>
+      <div id="library-beta-funnel" style="margin-top:18px"></div>
+    </div>
     <div id="features-training"></div>
   </div>
 
@@ -942,6 +949,7 @@ window.applyDateFilter = function() {
   renderChart(filteredSessions, startStr, endStr);
   renderUsersTable(filteredUsers, filteredActions);
   renderFeaturesTab(filteredActions, activeUids.size);
+  renderLibraryBeta(filteredActions);
   renderReviewsTab(filteredActions);
   renderRetention();
 };
@@ -2167,6 +2175,65 @@ function renderZoneAnalytics(actions) {
 
   html += `</div>`;
   return html;
+}
+
+// ─── Drill Library (beta) ───────────────────────────────────────────────────
+// Three questions, in order: do coaches open it, do they open a drill once
+// they are in, and do they take one. Anything else is detail until those
+// three have answers.
+function renderLibraryBeta(actions) {
+  const el = document.getElementById('library-beta-stats');
+  const funnelEl = document.getElementById('library-beta-funnel');
+  if (!el) return;
+
+  const of = (name) => actions.filter(a => a.action === name);
+  const opens  = of('library_opened');
+  const drills = of('library_drill_opened');
+  const saves  = of('library_drill_saved');
+  const undos  = of('library_drill_removed');
+
+  const people = (rows) => new Set(rows.map(a => a.uid)).size;
+  // Same session key the rest of the dashboard uses, legacy fallback included.
+  const sess = (rows) => new Set(rows.map(a => a.sessionId || (a.uid + ':' + a.date))).size;
+
+  const card = (label, value, sub) =>
+    `<div class="stat-card"><div class="label">${label}</div>` +
+    `<div class="value">${value}</div><div class="sub">${sub || ''}</div></div>`;
+
+  const animatedSaves = saves.filter(a => a.meta && a.meta.animated).length;
+  const fromCard = saves.filter(a => a.meta && a.meta.from === 'card').length;
+
+  el.innerHTML =
+    card('Library Opened', opens.length, people(opens) + ' coaches · ' + sess(opens) + ' sessions') +
+    card('Drills Opened', drills.length, people(drills) + ' coaches') +
+    card('Drills Added', saves.length, people(saves) + ' coaches' + (undos.length ? ' · ' + undos.length + ' removed again' : '')) +
+    card('Added From The Card', saves.length ? Math.round((fromCard / saves.length) * 100) + '%' : '—',
+         'rest opened the drill first') +
+    card('Animated Drills Added', saves.length ? Math.round((animatedSaves / saves.length) * 100) + '%' : '—',
+         animatedSaves + ' of ' + saves.length);
+
+  // Where it leaks. Percentages are of the step before, which is the only
+  // reading that says what to fix.
+  if (funnelEl) {
+    const steps = [
+      ['Opened the library', opens.length],
+      ['Opened a drill', drills.length],
+      ['Added one', saves.length],
+    ];
+    const top = Math.max(1, opens.length);
+    funnelEl.innerHTML = steps.map(([label, n], i) => {
+      const prev = i ? steps[i - 1][1] : n;
+      const rate = i && prev ? Math.round((n / prev) * 100) + '% of previous' : '';
+      return `<div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+        <div style="width:170px;color:#ddd;font-size:13px">${label}</div>
+        <div style="flex:1;background:#1a1a1a;border-radius:6px;height:22px;overflow:hidden">
+          <div style="width:${Math.round((n / top) * 100)}%;background:#34D399;height:100%"></div>
+        </div>
+        <div style="width:150px;color:#aaa;font-size:12px">${n}${rate ? ' · ' + rate : ''}</div>
+      </div>`;
+    }).join('') +
+    (opens.length ? '' : '<div style="color:#777;font-size:12px;margin-top:8px">No library activity in this date range yet.</div>');
+  }
 }
 
 // ─── Reviews Tab ────────────────────────────────────────────────────────────
