@@ -122,12 +122,19 @@
     color: #e8e8e8; cursor: pointer; padding: 0;
     transition: all .15s;
   }
-  .card:hover .card-save { background: rgba(10,10,10,.82); border-color: rgba(255,255,255,.3); }
-  .card-save:hover:not(:disabled) { color: #0d1a12; background: #34D399; border-color: #34D399; }
+  /* :not(.is-saved) is load-bearing. A saved button is dark ink on green; the
+     card-hover rule used to repaint its background dark and leave the ink
+     dark too, so hovering a saved drill turned the bookmark into a black
+     square. Hover only restyles buttons that are still unsaved. */
+  .card:hover .card-save:not(.is-saved) { background: rgba(10,10,10,.82); border-color: rgba(255,255,255,.3); }
+  .card-save:hover:not(:disabled):not(.is-saved) { color: #0d1a12; background: #34D399; border-color: #34D399; }
   .card-save:disabled { cursor: default; }
   .card-save.is-saved {
     color: #0d1a12; background: #34D399; border-color: #34D399;
   }
+  /* Saved already means "done", so hovering it just lifts it slightly. */
+  .card:hover .card-save.is-saved,
+  .card-save.is-saved:hover { color: #0d1a12; background: #4ade9f; border-color: #4ade9f; }
   .card-save.is-busy { opacity: .6; cursor: progress; }
   .card-save svg { display: block; }
 
