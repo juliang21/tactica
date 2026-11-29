@@ -92,15 +92,29 @@ document.addEventListener('click', (e) => {
   }
 });
 
-export function openAuthModal(tab) {
-  document.getElementById('auth-modal').style.display = 'flex';
+// When the modal is the gate — a signed-out visitor arriving at /app/ — there
+// is nothing behind it to go back to, so the X and the backdrop must not
+// dismiss it. Pre-split this wall was the full-page #landing-gate, which lives
+// on the marketing page now. closeAuthModal(true) forces it shut; the auth
+// listener uses that once a user actually exists.
+let _authRequired = false;
+
+export function openAuthModal(tab, opts) {
+  _authRequired = !!(opts && opts.required);
+  const modal = document.getElementById('auth-modal');
+  modal.style.display = 'flex';
+  modal.classList.toggle('auth-required', _authRequired);
   switchAuthTab(tab === 'signup' ? 'signup' : 'signin');
   clearAuthMessage();
 }
 window.openAuthModal = openAuthModal;
 
-export function closeAuthModal() {
-  document.getElementById('auth-modal').style.display = 'none';
+export function closeAuthModal(force) {
+  if (_authRequired && force !== true) return;
+  _authRequired = false;
+  const modal = document.getElementById('auth-modal');
+  modal.style.display = 'none';
+  modal.classList.remove('auth-required');
   clearAuthMessage();
 }
 window.closeAuthModal = closeAuthModal;

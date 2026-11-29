@@ -35,7 +35,7 @@ import './features/feedback.js';
 import './features/bundles.js';
 import './features/zoom.js?v=2';
 import './features/notes.js';
-import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js';
+import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=2';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js';
 import { pitchMode } from './modes/pitch/config.js';
 import { imageMode } from './modes/image/config.js';
@@ -6311,7 +6311,7 @@ window.copyShareLink = copyShareLink;
 let _authInitialized = false;
 onAuthChange(async (user) => {
   updateAuthUI(user);
-  closeAuthModal();
+  closeAuthModal(true);
 
   // ─── Subscription listener ─────────────────────────────────────────────────
   if (user) {
@@ -6500,8 +6500,21 @@ onAuthChange(async (user) => {
       else showDesktopWelcome();
     }
   } else {
-    // Show landing gate when not authenticated
-    if (gate) gate.style.display = 'flex';
+    // Show landing gate when not authenticated.
+    // On / (pre-split, and still for anything that keeps the markup) the gate
+    // is the full marketing page. At /app/ the markup isn't there — marketing
+    // lives at the root now — so the auth modal IS the gate, and the landing
+    // CTAs say which tab to land on via ?auth=signup|signin.
+    if (gate) {
+      gate.style.display = 'flex';
+    } else {
+      let tab = 'signin';
+      try {
+        const a = new URLSearchParams(location.search).get('auth');
+        if (a === 'signup' || a === 'signin') tab = a;
+      } catch (e) {}
+      openAuthModal(tab, { required: true });
+    }
   }
   _authInitialized = true;
   await updateCurrentBar();

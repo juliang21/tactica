@@ -3387,6 +3387,11 @@ body.shared-view #canvas-wrap {
 
 /* ─── Auth Modal ────────────────────────────────────────────────────────── */
 #auth-modal { z-index: 2100; }
+/* Gate state: the modal stands in for the old full-page #landing-gate at /app/,
+   so there is nothing behind it to dismiss to. Hide the X; the backdrop click
+   is blocked in closeAuthModal(). */
+#auth-modal.auth-required .modal-close { display: none; }
+#auth-modal.auth-required { backdrop-filter: blur(6px); background: rgba(0,0,0,0.72); }
 .auth-modal-box {
   background: var(--panel); border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px; padding: var(--space-8) var(--space-6); width: 380px; max-width: 95vw;

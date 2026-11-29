@@ -112,7 +112,6 @@ def build(lang, tpl, dicts):
     d, en = dicts[lang], dicts['en']
     s = tpl
     title, desc = HEAD[lang]
-    app_href = '/app/' if lang == 'en' else '/app/?lang=%s' % lang
 
     s = s.replace('<html lang="en">', '<html lang="%s">' % lang)
     s = re.sub(r'<title>.*?</title>', '<title>%s</title>' % esc(title), s, count=1, flags=re.S)
@@ -137,7 +136,15 @@ def build(lang, tpl, dicts):
     s = re.sub(r'(<(?:span|a|p|strong|div|h1|h2)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)(.*?)(</(?:span|a|p|strong|div|h1|h2)>)',
                sub_text, s, flags=re.S)
 
-    s = s.replace('href="/app/"', 'href="%s"' % app_href)
+    # Append ?lang= to every /app/ link, keeping whatever query the template
+    # already carries (?auth=signup tells the app which tab to open).
+    def app_link(m):
+        href = m.group(1)
+        if lang == 'en':
+            return 'href="%s"' % href
+        sep = '&amp;' if '?' in href else '?'
+        return 'href="%s%slang=%s"' % (href, sep, lang)
+    s = re.sub(r'href="(/app/[^"]*)"', app_link, s)
     s = re.sub(r'<select class="lang-select[^>]*>.*?</select>', switcher(lang), s, flags=re.S)
     s = re.sub(r'\n?<script type="module" src="/js/i18n\.js[^"]*"></script>', '', s)
     return s
