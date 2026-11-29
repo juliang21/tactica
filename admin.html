@@ -399,6 +399,7 @@
 <div id="dashboard" style="display:none">
   <div class="admin-tabs">
     <button class="admin-tab active" onclick="switchAdminTab('overview')">Overview</button>
+    <button class="admin-tab" onclick="switchAdminTab('acquisition')">&#128228;&ensp;Acquisition</button>
     <button class="admin-tab" onclick="switchAdminTab('tactical')">⚽&ensp;Tactical Board</button>
     <button class="admin-tab" onclick="switchAdminTab('image')">🖼️&ensp;Image Analysis</button>
     <button class="admin-tab" onclick="switchAdminTab('training')">🏋️&ensp;Training</button>
@@ -437,14 +438,6 @@
     <div class="section" data-sec="languages">
       <div class="section-header"><span class="icon">&#127760;</span> Languages: What coaches read Táctica in</div>
       <div id="language-breakdown"></div>
-    </div>
-    <div class="section" data-sec="signup-sources">
-      <div class="section-header"><span class="icon">&#128228;</span> Sign-up Sources: Where new coaches came from</div>
-      <div id="signup-sources"></div>
-    </div>
-    <div class="section" data-sec="traffic">
-      <div class="section-header"><span class="icon">&#128268;</span> Site Traffic (GA4): New-visitor channel mix</div>
-      <div id="traffic-sources"></div>
     </div>
     <div class="section" data-sec="coach-level">
       <div class="section-header"><span class="icon">&#128100;</span> Coach-Level Data</div>
@@ -504,6 +497,20 @@
         </table>
       </div>
       <button class="refresh-btn" id="users-show-more" style="display:none;margin-top:12px;width:100%" onclick="showMoreUsers()">Show more</button>
+    </div>
+  </div>
+
+  <!-- ═══ ACQUISITION TAB ═══ -->
+  <!-- Where coaches come from. Both sections are rendered by applyDateFilter()
+       into their ids, so living in another tab changes nothing but the markup. -->
+  <div class="tab-content" id="tab-acquisition">
+    <div class="section" data-sec="signup-sources">
+      <div class="section-header"><span class="icon">&#128228;</span> Sign-up Sources: Where new coaches came from</div>
+      <div id="signup-sources"></div>
+    </div>
+    <div class="section" data-sec="traffic">
+      <div class="section-header"><span class="icon">&#128268;</span> Site Traffic (GA4): New-visitor channel mix</div>
+      <div id="traffic-sources"></div>
     </div>
   </div>
 
