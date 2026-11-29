@@ -3691,20 +3691,32 @@ body.shared-view #canvas-wrap {
 /* ── Drill viewer embedded in the library sheet (#/d/<id>/embed) ──────────
    Same route and same renderer as the full-page drill view; this strips the
    app frame so the <iframe> contains the board and nothing else. */
-body.drill-embed #topbar-right,
-body.drill-embed #share-banner,
-body.drill-embed #feedback-bubble,
-body.drill-embed #save-toast,
-body.drill-embed #notif-bar,
-body.drill-embed #mobile-panel-toggle,
-body.drill-embed #notes-toggle-btn,
-body.drill-embed .toolbar-toggle,
-body.drill-embed #zoom-controls { display: none !important; }
-body.drill-embed #canvas-wrap {
+/* Keyed on the class wherever it sits: an inline script in <head> puts it on
+   <html> before first paint, and app.js adds it to <body> once the route
+   confirms. Either ancestor matches, so the chrome is never drawn at all. */
+.drill-embed #toolbar,
+.drill-embed #side-panel,
+.drill-embed #mode-tabs-bar,
+.drill-embed .tool-logo,
+.drill-embed #topbar-right,
+.drill-embed #share-banner,
+.drill-embed #feedback-bubble,
+.drill-embed #save-toast,
+.drill-embed #notif-bar,
+.drill-embed #mobile-panel-toggle,
+.drill-embed #notes-toggle-btn,
+.drill-embed .toolbar-toggle,
+.drill-embed #zoom-controls { display: none !important; }
+.drill-embed #canvas-wrap {
   margin-top: 0;
   min-height: 100vh;
   padding: 0;
 }
-body.drill-embed { background: #11161f; }
+html.drill-embed, .drill-embed body { background: #11161f; }
 /* The loop toggle is the one control that stays — it is the whole point. */
-body.drill-embed .drill-loop-toggle { bottom: 12px; left: 12px; opacity: .85; }
+.drill-embed .drill-loop-toggle { bottom: 12px; left: 12px; opacity: .85; }
+
+/* Hold the board back until it holds the DRILL. Otherwise the default empty
+   pitch shows first and the coach watches it be replaced. */
+html.drill-embed #canvas-wrap { visibility: hidden; }
+html.drill-embed.drill-ready #canvas-wrap { visibility: visible; }

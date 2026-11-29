@@ -6128,6 +6128,14 @@ function getDrillIdFromHash() {
 }
 _pendingDrillId = getDrillIdFromHash();
 
+// The embed holds its board hidden until the drill is on it. Every path that
+// finishes clears that, but a path that never finishes — no session inside
+// the iframe, a callable that hangs — would leave a blank frame forever. A
+// blank frame explains nothing, so after 8s it reveals whatever is there.
+if (_drillEmbed) {
+  setTimeout(() => document.documentElement.classList.add('drill-ready'), 8000);
+}
+
 async function enterDrillView(drillId) {
   const gate = document.getElementById('landing-gate');
   const banner = document.getElementById('share-banner');
@@ -6148,6 +6156,8 @@ async function enterDrillView(drillId) {
     // with no idea why, so the reason goes on screen as well as in the log.
     console.warn('Failed to load drill view:', e);
     showNotification('Could not open that drill: ' + (e.message || e), 'error', 8000);
+    // Never leave the embed hidden on failure — a blank frame says nothing.
+    document.documentElement.classList.add('drill-ready');
     return false;
   }
 }
@@ -6207,6 +6217,9 @@ async function renderDrillBoard(boardState, name, frameCount) {
   if (claimed >= 2 && !animated) {
     console.warn('[drill] animation did not restore', { claimed, restored, elements });
   }
+  // The board is held hidden in embed mode until it actually holds the drill
+  // (see html.drill-embed in styles.css), so reveal it now.
+  if (_drillEmbed) document.documentElement.classList.add('drill-ready');
 
   // renderSharedPitch adds its own one-shot Play button for shared analyses.
   // A drill loops instead, so that button is replaced by a pause toggle.
