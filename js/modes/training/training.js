@@ -912,6 +912,9 @@ function buildDrillCard(d) {
   card.innerHTML = `
     <div class="drill-card-media">
       ${media}
+      <div class="drill-card-overlay">
+        <h3 class="drill-card-overlay-title">${escapeHtml(d.name || t('sb.untitledDrill'))}</h3>
+      </div>
       ${d.duration ? `<span class="drill-card-duration">${escapeHtml(String(d.duration))} min</span>` : ''}
       <div class="drill-card-actions">
         <button class="drill-card-copy" type="button" aria-label="${t('sb.duplicate')}" title="${t('sb.duplicate')}">
@@ -930,7 +933,6 @@ function buildDrillCard(d) {
     </div>
     <div class="drill-card-body">
       ${d.category ? `<span class="drill-card-phase">${escapeHtml(categoryLabel(d.category))}</span>` : ''}
-      <h3 class="drill-card-title">${escapeHtml(d.name || t('sb.untitledDrill'))}</h3>
       ${d.description ? `<p class="drill-card-desc">${escapeHtml(d.description)}</p>` : ''}
       <div class="drill-card-stats">
         ${d.numPlayers ? stat(ICONS.players, d.numPlayers, t('sb.players')) : ''}

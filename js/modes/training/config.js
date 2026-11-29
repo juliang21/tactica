@@ -3,7 +3,7 @@
 // Hides the pitch and shows a dedicated landing/builder UI.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { showTrainingShell, hideTrainingShell } from './training.js';
+import { showTrainingShell, hideTrainingShell } from './training.js?v=1';
 
 export const trainingMode = {
   id: 'training',

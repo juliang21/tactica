@@ -566,7 +566,46 @@ body.training-drill-mode #pitch-container {
   display: flex; align-items: center; justify-content: center;
   color: var(--text-dim);
 }
-.drill-card-thumb-empty svg { width: 38px; height: 27px; }
+/* Knocked back because the overlay title now sits right on top of it. */
+.drill-card-thumb-empty svg { width: 38px; height: 27px; opacity: 0.3; }
+/* The drill name sits ON the board. At thumbnail size the pitch is texture,
+   not information — the coach scans for the name, so it gets the real estate.
+   Its own class, not .drill-card-title: session cards have no media block and
+   keep using that one in the body. */
+.drill-card-overlay {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  /* Asymmetric on purpose: the title centres in the band BETWEEN the hover
+     actions (top-right, and permanently visible on touch — see the 720px
+     query) and the duration pill (bottom-left). Even padding let the two
+     collide on a 156px-wide phone card. */
+  padding: 40px 14px 32px;
+  /* Boards run from near-white to deep green, so legibility can't rely on the
+     image. The scrim is weighted to the bottom, where the duration pill is. */
+  background: linear-gradient(
+    to bottom,
+    rgba(5,9,7,0.20) 0%,
+    rgba(5,9,7,0.46) 46%,
+    rgba(5,9,7,0.74) 100%
+  );
+  pointer-events: none;
+}
+.drill-card-overlay-title {
+  margin: 0;
+  /* Outfit 800 is already loaded for the landing hero. */
+  font-family: 'Outfit', 'Manrope', system-ui, sans-serif;
+  font-size: 21px; font-weight: 800;
+  line-height: 1.1; letter-spacing: -0.015em;
+  text-transform: uppercase; text-align: center;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.55);
+  /* Two lines, then ellipsis — a long drill name must not grow the card. */
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* The pill and the hover buttons live above the scrim. */
+.drill-card-duration, .drill-card-actions { z-index: 2; }
 .drill-card-duration {
   position: absolute; left: 8px; bottom: 8px;
   font-size: 10.5px; font-weight: 700; color: #fff;
@@ -648,6 +687,11 @@ body.training-drill-mode #pitch-container {
   .lib-chips::-webkit-scrollbar { display: none; }
   .lib-sort > span { display: none; }
   .drill-card-body { padding: 10px 11px 11px; gap: 5px; }
+  /* Card drops to ~156px wide, media to ~97px tall. 13px keeps the title the
+     same share of the card as 21px does on desktop, and two lines still clear
+     the buttons and the pill. */
+  .drill-card-overlay { padding: 34px 8px 28px; }
+  .drill-card-overlay-title { font-size: 13px; letter-spacing: -0.01em; }
   .drill-card-title { font-size: 13px; }
   .drill-card-desc { -webkit-line-clamp: 2; font-size: 11px; }
   .drill-card-stats { gap: 9px; }
