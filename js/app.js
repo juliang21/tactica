@@ -6117,9 +6117,14 @@ function getShareIdFromHash() {
 // When the library goes public this swaps to a public doc and nothing else
 // here changes.
 let _pendingDrillId = null;
+let _drillEmbed = false;
 function getDrillIdFromHash() {
-  const match = window.location.hash.match(/^#\/d\/(.+)$/);
-  return match ? match[1] : null;
+  // #/d/<id> opens the drill full-page; #/d/<id>/embed is the same board with
+  // no app chrome, for the <iframe> inside the drill library's sheet.
+  const match = window.location.hash.match(/^#\/d\/([^/]+)(\/embed)?$/);
+  if (!match) return null;
+  _drillEmbed = !!match[2];
+  return match[1];
 }
 _pendingDrillId = getDrillIdFromHash();
 
@@ -6172,6 +6177,7 @@ async function renderDrillBoard(boardState, name, frameCount) {
   if (gate) gate.style.display = 'none';
   closeAuthModal(true);
   document.body.classList.add('shared-view');
+  if (_drillEmbed) document.body.classList.add('drill-embed');
   // Await it: the restore happens inside a dynamic import, and starting the
   // loop before the players exist animates nothing at all.
   await renderSharedPitch(boardState);
@@ -6185,7 +6191,9 @@ async function renderDrillBoard(boardState, name, frameCount) {
   const elements = (S.playersLayer ? S.playersLayer.childElementCount : 0) +
                    (S.objectsLayer ? S.objectsLayer.childElementCount : 0);
 
-  if (banner) {
+  if (banner && _drillEmbed) {
+    banner.style.display = 'none';
+  } else if (banner) {
     const textEl = document.getElementById('share-banner-text');
     if (textEl) {
       let label = name || 'Drill';

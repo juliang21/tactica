@@ -246,6 +246,15 @@
     display: flex; align-items: center; justify-content: center;
   }
   .sheet-board img { max-width: 100%; height: auto; display: block; }
+  /* An animated drill plays here rather than as a still. The iframe is the
+     app's own drill route in embed mode — the same renderer, so the loop and
+     the pause control come with it instead of being rebuilt in this page.
+     Only mounted for drills that actually animate, so a static drill never
+     pays for loading the app. */
+  .sheet-anim {
+    width: 100%; aspect-ratio: 16 / 10; border: 0; display: block;
+    background: #11161f;
+  }
   .sheet-board .empty { padding: 60px; text-align: center; color: #555; font-size: 13px; }
   .sheet-body { padding: 20px 22px 26px; }
   .field { margin-bottom: 18px; }
@@ -512,8 +521,12 @@ function openSheet(i, opts) {
     </div>
     <div class="sheet-scroll">
     <div class="sheet-board">
-      ${d.thumb ? `<img src="${escapeHtml(d.thumb)}" alt="Board for ${escapeHtml(d.name)}" id="sheet-board-img">`
-                : `<div class="empty">This drill has no saved board image.</div>`}
+      ${d.frameCount >= 2
+        ? `<iframe class="sheet-anim" id="sheet-anim" title="Animation for ${escapeHtml(d.name)}"
+                   src="/app/#/d/${encodeURIComponent(d.id)}/embed" loading="lazy"></iframe>`
+        : (d.thumb
+            ? `<img src="${escapeHtml(d.thumb)}" alt="Board for ${escapeHtml(d.name)}" id="sheet-board-img">`
+            : `<div class="empty">This drill has no saved board image.</div>`)}
     </div>
     <div class="sheet-body">
       <div class="field">
@@ -543,8 +556,8 @@ function openSheet(i, opts) {
       </button>
       ${d.frameCount >= 2 ? `
       <button class="btn" onclick="playThisDrill('${escapeHtml(d.id)}')">
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3l8 5-8 5V3z"/></svg>
-        Watch the animation
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5H13v3.5M13 2.5 8 7.5"/><path d="M12.5 9.5v3a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3"/></svg>
+        Open full size
         <span class="btn-steps">${d.frameCount} steps</span>
       </button>` : ''}
       <span class="btn-note" id="save-note">${opts && opts.keepNote ? escapeHtml(opts.keepNote) : (d.saves ? d.saves + (d.saves === 1 ? ' coach has' : ' coaches have') + ' added this' : '')}</span>
@@ -640,6 +653,10 @@ window.playThisDrill = function (drillId) {
 };
 
 window.closeSheet = function () {
+  // Tear the player down. A hidden iframe keeps running its loop, and after a
+  // few drills that is several copies of the app animating out of sight.
+  const anim = document.getElementById('sheet-anim');
+  if (anim) anim.remove();
   document.getElementById('sheet').classList.remove('open');
   document.body.style.overflow = '';
 };

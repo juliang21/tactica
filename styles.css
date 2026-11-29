@@ -3687,3 +3687,24 @@ body.shared-view #canvas-wrap {
    not a start button, so it must not disappear the moment you need it. */
 .drill-loop-toggle { opacity: 0.72; transition: opacity 0.15s, background 0.15s; }
 .drill-loop-toggle:hover { opacity: 1; }
+
+/* ── Drill viewer embedded in the library sheet (#/d/<id>/embed) ──────────
+   Same route and same renderer as the full-page drill view; this strips the
+   app frame so the <iframe> contains the board and nothing else. */
+body.drill-embed #topbar-right,
+body.drill-embed #share-banner,
+body.drill-embed #feedback-bubble,
+body.drill-embed #save-toast,
+body.drill-embed #notif-bar,
+body.drill-embed #mobile-panel-toggle,
+body.drill-embed #notes-toggle-btn,
+body.drill-embed .toolbar-toggle,
+body.drill-embed #zoom-controls { display: none !important; }
+body.drill-embed #canvas-wrap {
+  margin-top: 0;
+  min-height: 100vh;
+  padding: 0;
+}
+body.drill-embed { background: #11161f; }
+/* The loop toggle is the one control that stays — it is the whole point. */
+body.drill-embed .drill-loop-toggle { bottom: 12px; left: 12px; opacity: .85; }
