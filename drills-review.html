@@ -110,6 +110,27 @@
 
   .empty-state { color: #777; font-size: 13px; padding: 50px 0; text-align: center; }
 
+  /* Save, on the card. The sheet has the same action, but a coach browsing a
+     grid decides from the thumbnail — making them open a drill first to take
+     it is a step for nothing. */
+  .card-save {
+    position: absolute; top: 8px; right: 8px; z-index: 3;
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(10,10,10,.66); backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,.16);
+    color: #e8e8e8; cursor: pointer; padding: 0;
+    transition: all .15s;
+  }
+  .card:hover .card-save { background: rgba(10,10,10,.82); border-color: rgba(255,255,255,.3); }
+  .card-save:hover:not(:disabled) { color: #0d1a12; background: #34D399; border-color: #34D399; }
+  .card-save:disabled { cursor: default; }
+  .card-save.is-saved {
+    color: #0d1a12; background: #34D399; border-color: #34D399;
+  }
+  .card-save.is-busy { opacity: .6; cursor: progress; }
+  .card-save svg { display: block; }
+
   /* Save count. Only shown once a drill has been taken by 10 coaches — below
      that the number is noise, and a "2 saves" badge reads as a failure. */
   .saves-badge {
@@ -382,6 +403,14 @@ function renderGrid() {
       <div class="card${d.isCopy ? ' is-copy' : ''}" data-i="${idx}">
         <div class="card-media">
           ${media}
+          <button class="card-save${d.savedByMe ? ' is-saved' : ''}" data-save="${escapeHtml(d.id)}"
+                  title="${d.savedByMe ? 'Saved to your library' : 'Save to my library'}"
+                  aria-label="${d.savedByMe ? 'Saved to your library' : 'Save to my library'}">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="${d.savedByMe ? 'currentColor' : 'none'}"
+                 stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M4 2.2h8a.8.8 0 01.8.8v11l-4.8-2.9L3.2 14V3a.8.8 0 01.8-.8z"/>
+            </svg>
+          </button>
           ${d.isCopy ? `<span class="dup-badge">copy ${d.dupCount > 2 ? 'of ' + d.dupCount : ''}</span>` : ''}
           ${d.saves >= 10 ? `<span class="saves-badge" title="${d.saves} coaches saved this drill">
             <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a1 1 0 011 1v11l-5-3-5 3V3a1 1 0 011-1z"/></svg>
@@ -404,6 +433,13 @@ function renderGrid() {
       </div>`;
   }).join('');
   grid.onclick = (e) => {
+    const saveBtn = e.target.closest('[data-save]');
+    if (saveBtn) {
+      // Saving is not opening — the click stops here.
+      e.stopPropagation();
+      saveDrill(saveBtn.dataset.save, { button: saveBtn });
+      return;
+    }
     const c = e.target.closest('.card');
     if (c) openSheet(Number(c.dataset.i));
   };
@@ -454,9 +490,10 @@ function openSheet(i) {
       </div>
     </div>
     <div class="sheet-actions">
-      <button class="btn btn-primary" id="save-drill-btn" onclick="saveThisDrill('${escapeHtml(d.id)}')">
+      <button class="btn btn-primary" id="save-drill-btn" ${d.savedByMe ? 'disabled' : ''}
+              onclick="saveThisDrill('${escapeHtml(d.id)}')">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a1 1 0 011 1v11l-5-3-5 3V3a1 1 0 011-1z"/></svg>
-        Save to my library
+        ${d.savedByMe ? 'Saved' : 'Save to my library'}
       </button>
       <button class="btn" onclick="playThisDrill('${escapeHtml(d.id)}')">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3l8 5-8 5V3z"/></svg>
@@ -479,28 +516,43 @@ function openSheet(i) {
   }
 }
 
-// Copies the drill into the signed-in coach's own library. The counter lives
-// server-side, so the number that comes back is the authoritative one.
-window.saveThisDrill = async function (drillId) {
-  const btn = document.getElementById('save-drill-btn');
-  const note = document.getElementById('save-note');
-  if (btn) { btn.disabled = true; btn.lastChild.textContent = ' Saving…'; }
+// Copies the drill into the signed-in coach's own library. One function for
+// both entry points — the button on the card and the one in the sheet — so
+// they can never disagree about what saving does or what state it left behind.
+// The counter comes back from the server, which is the authoritative count.
+async function saveDrill(drillId, { button, sheetBtn, note } = {}) {
+  const d = _drills.find(x => x.id === drillId);
+  if (d && d.savedByMe) return;            // already taken, nothing to do
+
+  if (button) { button.disabled = true; button.classList.add('is-busy'); }
+  if (sheetBtn) { sheetBtn.disabled = true; sheetBtn.lastChild.textContent = ' Saving…'; }
+
   try {
     const call = httpsCallable(functions, 'saveDrillToMyLibrary', { timeout: 60000 });
     const res = (await call({ drillId })).data;
+    if (d) { d.saves = res.saves; d.savedByMe = true; }
     if (note) { note.textContent = 'Saved to your library · ' + res.saves + ' total'; note.className = 'btn-note ok'; }
-    if (btn) btn.lastChild.textContent = ' Saved';
-    // Keep the grid honest without a refetch — the badge appears at 10.
-    const d = _drills.find(x => x.id === drillId);
-    if (d) { d.saves = res.saves; renderGrid(); }
+    if (sheetBtn) sheetBtn.lastChild.textContent = ' Saved';
+    // Repaint so the card button fills in and the badge appears at 10.
+    renderGrid();
   } catch (e) {
-    if (btn) { btn.disabled = false; btn.lastChild.textContent = ' Save to my library'; }
+    const already = /already yours/i.test(e.message || '');
+    if (already && d) { d.savedByMe = true; renderGrid(); }
+    if (button) { button.disabled = false; button.classList.remove('is-busy'); }
+    if (sheetBtn) { sheetBtn.disabled = false; sheetBtn.lastChild.textContent = ' Save to my library'; }
     if (note) {
-      note.textContent = /already yours/i.test(e.message || '')
-        ? 'This one is already yours' : 'Could not save: ' + (e.message || e);
+      note.textContent = already ? 'This one is already yours' : 'Could not save: ' + (e.message || e);
       note.className = 'btn-note err';
     }
+    if (!note && !already) alert('Could not save: ' + (e.message || e));
   }
+}
+
+window.saveThisDrill = function (drillId) {
+  saveDrill(drillId, {
+    sheetBtn: document.getElementById('save-drill-btn'),
+    note: document.getElementById('save-note'),
+  });
 };
 
 // The review page has no renderer. The app does — and its shared-analysis
