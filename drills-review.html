@@ -224,6 +224,9 @@
   }
   .sheet-head h2 { font-family: 'Outfit', sans-serif; font-size: 21px; font-weight: 800; color: #fff; line-height: 1.2; }
   .sheet-head .sub { color: #777; font-size: 11.5px; margin-top: 6px; }
+  .translate-note { color: #34D399; }
+  .translate-note a { color: #9a9a9a; text-decoration: underline; }
+  .translate-note a:hover { color: #e4e4e4; }
   .sheet-close {
     margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.14);
     color: #bbb; width: 30px; height: 30px; border-radius: 8px; cursor: pointer;
@@ -345,7 +348,22 @@ onAuthStateChanged(auth, (user) => {
 // page?" is answerable by looking, instead of by trusting a hard reload —
 // GitHub Pages serves this HTML with max-age=600 and a stale copy has
 // already cost several rounds of debugging.
-const BUILD = 'b7';
+const BUILD = 'b8';
+
+// What to translate INTO. The app stores the coach's chosen language under
+// tactica_lang (js/i18n.js owns that key); fall back to the browser. A drill
+// already in this language is left alone — the server detects that.
+function targetLang() {
+  try {
+    const stored = localStorage.getItem('tactica_lang');
+    if (stored) return stored;
+  } catch (e) {}
+  return (navigator.language || 'en').split('-')[0];
+}
+// Per-drill: 'original' | 'translated'. A coach who asks to see the original
+// of one drill has not asked to stop translating the rest.
+const _showOriginal = new Set();
+const _translations = new Map();   // drillId -> { translated, sourceLanguage }
 
 let _me = null;
 function track(action, meta) {
@@ -545,9 +563,10 @@ function openSheet(i, opts) {
   const equip = Object.entries(d.equipment || {})
     .filter(([, n]) => n > 0)
     .map(([k, n]) => `${n}× ${k.replace(/-/g, ' ')}`);
-  const field = (k, v) =>
+  const field = (k, v, key) =>
     `<div class="field"><div class="k">${k}</div>` +
-    `<div class="v${v ? '' : ' none'}">${v ? escapeHtml(v) : 'not filled in'}</div></div>`;
+    `<div class="v${v ? '' : ' none'}"${key ? ` data-tfield="${key}"` : ''}>` +
+    `${v ? escapeHtml(v) : 'not filled in'}</div></div>`;
 
   document.getElementById('sheet-inner').innerHTML = `
     <div class="sheet-head">
@@ -555,6 +574,7 @@ function openSheet(i, opts) {
         <h2>${escapeHtml(d.name || 'Untitled')}</h2>
         <div class="sub">${escapeHtml(d.category)} ·
           saved ${d.updatedAt ? new Date(d.updatedAt).toLocaleDateString() : '—'}</div>
+        <div class="sub translate-note" id="translate-note"></div>
       </div>
       <button class="sheet-close" onclick="closeSheet()">✕</button>
     </div>
@@ -576,9 +596,9 @@ function openSheet(i, opts) {
           <div><span>Equipment</span>${equip.length ? escapeHtml(equip.join(', ')) : '—'}</div>
         </div>
       </div>
-      ${field('Description', d.description)}
-      ${field('Coaching points', d.coachingPoints)}
-      ${field('Variants', d.variants)}
+      ${field('Description', d.description, 'description')}
+      ${field('Coaching points', d.coachingPoints, 'coachingPoints')}
+      ${field('Variants', d.variants, 'variants')}
       <div class="field">
         <div class="k">Objectives</div>
         ${objs.length
@@ -602,6 +622,7 @@ function openSheet(i, opts) {
     </div>`;
   document.getElementById('sheet').classList.add('open');
   document.body.style.overflow = 'hidden';
+  maybeTranslate(d);
   // naturalWidth is only known after decode, so cap on load rather than
   // guessing from the capture size — old and new drills differ.
   const bi = document.getElementById('sheet-board-img');
@@ -680,6 +701,68 @@ async function saveDrill(drillId, { button, sheetBtn, note } = {}) {
     if (!note && !already) alert((undo ? 'Could not remove: ' : 'Could not save: ') + (e.message || e));
   }
 }
+
+// Translate the open drill, once, then repaint the sheet from cache.
+async function maybeTranslate(d) {
+  const target = targetLang();
+  if (!d || _showOriginal.has(d.id)) return;
+  if (_translations.has(d.id)) { paintTranslation(d); return; }
+
+  const note = document.getElementById('translate-note');
+  if (note) note.textContent = 'Translating…';
+  try {
+    const call = httpsCallable(functions, 'translateDrill', { timeout: 30000 });
+    const res = (await call({ drillId: d.id, target })).data;
+    if (res.unavailable || res.sameLanguage || !res.translated ||
+        !Object.keys(res.translated).length) {
+      _translations.set(d.id, null);        // nothing to show; don't ask again
+      if (note) note.textContent = '';
+      return;
+    }
+    _translations.set(d.id, res);
+    paintTranslation(d);
+  } catch (e) {
+    _translations.set(d.id, null);
+    if (note) note.textContent = '';
+  }
+}
+
+// Swap the text in place rather than re-rendering the sheet: the animation
+// is an iframe, and re-rendering would restart it.
+function paintTranslation(d) {
+  const t = _translations.get(d.id);
+  const note = document.getElementById('translate-note');
+  const show = t && !_showOriginal.has(d.id);
+  const src = show ? t.translated : d;
+
+  const set = (sel, value) => {
+    const el = document.querySelector(sel);
+    if (el) el.textContent = (value && String(value).trim()) || 'not filled in';
+    if (el) el.classList.toggle('none', !(value && String(value).trim()));
+  };
+  const h2 = document.querySelector('.sheet-inner h2');
+  if (h2) h2.textContent = (src.name || d.name || 'Untitled');
+  set('[data-tfield="description"]', src.description !== undefined ? src.description : d.description);
+  set('[data-tfield="coachingPoints"]', src.coachingPoints !== undefined ? src.coachingPoints : d.coachingPoints);
+  set('[data-tfield="variants"]', src.variants !== undefined ? src.variants : d.variants);
+
+  if (note && t) {
+    const from = t.sourceLanguage ? t.sourceLanguage.toUpperCase() : 'the original';
+    note.innerHTML = show
+      ? `Translated from ${escapeHtml(from)} · <a href="#" data-toggle-original="${escapeHtml(d.id)}">show original</a>`
+      : `Showing the original · <a href="#" data-toggle-original="${escapeHtml(d.id)}">show translation</a>`;
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-toggle-original]');
+  if (!a) return;
+  e.preventDefault();
+  const id = a.dataset.toggleOriginal;
+  if (_showOriginal.has(id)) _showOriginal.delete(id); else _showOriginal.add(id);
+  const d = _drills.find(x => x.id === id);
+  if (d) paintTranslation(d);
+});
 
 window.saveThisDrill = function (drillId) {
   saveDrill(drillId, {
