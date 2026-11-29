@@ -265,7 +265,7 @@ async function load() {
 
 function renderMeta(res) {
   const withDesc = _drills.filter(d => d.description).length;
-  const coaches = new Set(_drills.map(d => d.uid)).size;
+  const coaches = new Set(_drills.map(d => d.coach)).size;
   const parts = [
     `<strong>${res.categorisedTotal} categorised drills</strong>`,
     `from ${coaches} coaches`,
@@ -383,7 +383,7 @@ function openSheet(i) {
       <div>
         <h2>${escapeHtml(d.name || 'Untitled')}</h2>
         <div class="sub">${escapeHtml(d.category)} ·
-          ${escapeHtml(d.email || d.uid)} ·
+          ${escapeHtml(d.coach || 'unknown')} ·
           saved ${d.updatedAt ? new Date(d.updatedAt).toLocaleDateString() : '—'}</div>
       </div>
       <button class="sheet-close" onclick="closeSheet()">✕</button>
