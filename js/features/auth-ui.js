@@ -1,7 +1,7 @@
 // ─── Auth UI Module ──────────────────────────────────────────────────────────
 // Extracted from app.js — handles auth modal, menu, sign-in/up/out UI.
 // ──────────────────────────────────────────────────────────────────────────────
-import { signInWithGoogle, signUpWithEmail, signInWithEmail, sendPasswordReset, signOut } from '../auth.js';
+import { signInWithGoogle, signUpWithEmail, signInWithEmail, sendPasswordReset, signOut, consumeGoogleRedirect } from '../auth.js';
 import { trackSignUp, trackSignIn, trackSignOut } from '../analytics.js';
 import { t } from '../i18n.js?v=7';   // same ?v everywhere — i18n is stateful
 
@@ -154,11 +154,24 @@ function clearAuthMessage() {
 
 async function doGoogleSignIn() {
   clearAuthMessage();
-  const { user, error } = await signInWithGoogle();
+  const { user, isNewUser, error } = await signInWithGoogle();
   if (error) showAuthMessage(error, 'error');
-  else if (user) trackSignIn('google');
+  else if (user) trackGoogleAuth(isNewUser);
 }
 window.doGoogleSignIn = doGoogleSignIn;
+
+// A first-time Google account is a sign-up, not a login. GA's `sign_up` is the
+// conversion event, so filing these under `login` made it count email-only.
+function trackGoogleAuth(isNewUser) {
+  if (isNewUser) trackSignUp('google');
+  else trackSignIn('google');
+}
+
+// Pick up a sign-in that came back via the popup-blocked redirect fallback.
+// Resolves to null on a normal page load, so it is a no-op for everyone else.
+consumeGoogleRedirect().then((r) => {
+  if (r && r.user) trackGoogleAuth(r.isNewUser);
+}).catch(() => {});
 
 async function doEmailSignIn() {
   clearAuthMessage();

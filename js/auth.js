@@ -4,6 +4,8 @@ import {
   onAuthStateChanged,
   signInWithPopup,
   signInWithRedirect,
+  getRedirectResult,
+  getAdditionalUserInfo,
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -23,15 +25,37 @@ export function onAuthChange(callback) {
 export async function signInWithGoogle() {
   try {
     const result = await signInWithPopup(auth, googleProvider);
-    return { user: result.user, error: null };
+    // Google is one button for both cases, so the caller can't tell a new
+    // account from a returning one. Firebase can: without this, every Google
+    // sign-up was reported to GA as a `login` and the `sign_up` event only
+    // ever counted email registrations.
+    return { user: result.user, isNewUser: _isNew(result), error: null };
   } catch (e) {
     // If popup blocked, try redirect
     if (e.code === 'auth/popup-blocked') {
       await signInWithRedirect(auth, googleProvider);
-      return { user: null, error: null };
+      return { user: null, isNewUser: false, error: null };
     }
-    return { user: null, error: friendlyError(e.code) };
+    return { user: null, isNewUser: false, error: friendlyError(e.code) };
   }
+}
+
+function _isNew(result) {
+  try {
+    const info = getAdditionalUserInfo(result);
+    return !!(info && info.isNewUser);
+  } catch (e) { return false; }
+}
+
+// The popup-blocked fallback above sends the browser away and back. Nothing
+// used to collect the result on the way back, so a redirect sign-in logged no
+// analytics event at all — it just silently appeared as an auth state change.
+export async function consumeGoogleRedirect() {
+  try {
+    const result = await getRedirectResult(auth);
+    if (!result || !result.user) return null;
+    return { user: result.user, isNewUser: _isNew(result) };
+  } catch (e) { return null; }
 }
 
 // ─── Email/Password Sign Up ─────────────────────────────────────────────────

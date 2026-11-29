@@ -46,6 +46,26 @@ try {
 } catch (e) {}
 </script>
 
+<!-- Google Analytics. Inline here because the marketing pages load no JS
+     modules — gtag otherwise only ever initialised inside js/analytics.js,
+     which rides on js/app.js and so exists only at /app/. Without this, GA
+     saw every session start at /app/ with tactica.football as the referrer,
+     dropped it as a self-referral, and filed the whole funnel as (direct).
+     Config mirrors initGA() in js/analytics.js. Do NOT add this to
+     app/index.html — analytics.js already does it there, and two configs
+     double-count the pageview. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6HX9DJLME1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-6HX9DJLME1', {
+    custom_map: { dimension1: 'tool_name' },
+    tool_name: 'tactica',
+    send_page_view: true
+  });
+</script>
+
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Táctica">
@@ -323,7 +343,7 @@ try {
   })();
 
   (function () {
-    fetch('data/trust.json?ts=' + Date.now())
+    fetch('/data/trust.json?ts=' + Date.now())
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { window.__applyTrustStats(d); })
       .catch(function () {})
