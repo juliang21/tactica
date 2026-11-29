@@ -361,10 +361,15 @@ async function load() {
 function renderMeta(res) {
   const withDesc = _drills.filter(d => d.description).length;
   const coaches = new Set(_drills.map(d => d.coach)).size;
+  // Counted from what the page actually received, not from a separate
+  // aggregate — if the server stops sending frameCount this reads 0 and says
+  // so, instead of the grid quietly showing no animation markers.
+  const withAnim = _drills.filter(d => (d.frameCount || 0) >= 2).length;
   const parts = [
     `<strong>${res.categorisedTotal} categorised drills</strong>`,
     `from ${coaches} coaches`,
     `· ${withDesc} also have a description (${pct(withDesc, res.returned)}%)`,
+    `· <strong>${withAnim}</strong> animate`,
   ];
   // The size of a real library is the count of DISTINCT drills, not of rows.
   if (typeof res.uniqueCount === 'number') {
