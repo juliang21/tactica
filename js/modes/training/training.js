@@ -699,15 +699,18 @@ async function captureBoardThumb() {
       img.onerror = () => { clearTimeout(t); rej(new Error('thumb decode failed')); };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
     });
-    // 560px: sharp on a retina library card AND ~170 dpi at the size it prints
-    // in the session PDF. Still ~20 KB as JPEG, so the drill doc stays small.
-    const W = 560, H = Math.max(1, Math.round(W * h / w));
+    // 1120px: 560 was sized for the library card and the session PDF, and it
+    // is sharp at both — but a drill opened full-width in a review or library
+    // view is shown at roughly double that and visibly softens. Capturing at
+    // 2x costs ~35 KB more per drill (still far under the 1 MB doc limit) and
+    // removes the upscale everywhere the board is shown large.
+    const W = 1120, H = Math.max(1, Math.round(W * h / w));
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#1a1f2e'; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(img, 0, 0, W, H);
-    return canvas.toDataURL('image/jpeg', 0.65);
+    return canvas.toDataURL('image/jpeg', 0.62);
   } catch (e) {
     console.warn('[training] thumb capture failed:', e);
     return null;

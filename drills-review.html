@@ -149,8 +149,15 @@
     font-size: 15px; line-height: 1; flex-shrink: 0;
   }
   .sheet-close:hover { color: #fff; border-color: rgba(255,255,255,.35); }
-  .sheet-board { background: #1a1f2e; }
-  .sheet-board img { width: 100%; display: block; }
+  /* Existing drills were captured at 560px (new ones are 1120 — see
+     captureBoardThumb). Stretching a 560px capture across an 860px sheet is
+     what made the board look soft, so the image is never shown above its own
+     natural width; it sits centred on the board surround instead. */
+  .sheet-board {
+    background: #11161f;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sheet-board img { max-width: 100%; height: auto; display: block; }
   .sheet-board .empty { padding: 60px; text-align: center; color: #555; font-size: 13px; }
   .sheet-body { padding: 20px 22px 26px; }
   .field { margin-bottom: 18px; }
@@ -389,7 +396,7 @@ function openSheet(i) {
       <button class="sheet-close" onclick="closeSheet()">✕</button>
     </div>
     <div class="sheet-board">
-      ${d.thumb ? `<img src="${escapeHtml(d.thumb)}" alt="Board for ${escapeHtml(d.name)}">`
+      ${d.thumb ? `<img src="${escapeHtml(d.thumb)}" alt="Board for ${escapeHtml(d.name)}" id="sheet-board-img">`
                 : `<div class="empty">This drill has no saved board image.</div>`}
     </div>
     <div class="sheet-body">
@@ -413,6 +420,17 @@ function openSheet(i) {
     </div>`;
   document.getElementById('sheet').classList.add('open');
   document.body.style.overflow = 'hidden';
+  // naturalWidth is only known after decode, so cap on load rather than
+  // guessing from the capture size — old and new drills differ.
+  const bi = document.getElementById('sheet-board-img');
+  if (bi) {
+    // min(), not a bare pixel cap: a 1120px capture must still shrink to fit a
+    // narrow sheet, it just must never be stretched ABOVE its own pixels.
+    const cap = () => {
+      if (bi.naturalWidth) bi.style.maxWidth = 'min(100%, ' + bi.naturalWidth + 'px)';
+    };
+    if (bi.complete) cap(); else bi.onload = cap;
+  }
 }
 
 window.closeSheet = function () {
