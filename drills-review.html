@@ -420,15 +420,16 @@ function renderGrid() {
         <div class="card-media">
           ${media}
           <button class="card-save${d.savedByMe ? ' is-saved' : ''}" data-save="${escapeHtml(d.id)}"
-                  title="${d.savedByMe ? 'Saved to your library' : 'Save to my library'}"
-                  aria-label="${d.savedByMe ? 'Saved to your library' : 'Save to my library'}">
+                  title="${d.savedByMe ? 'In my drills — click to remove the copy' : 'Add to my drills'}"
+                  aria-pressed="${d.savedByMe ? 'true' : 'false'}"
+                  aria-label="${d.savedByMe ? 'Remove from my drills' : 'Add to my drills'}">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="${d.savedByMe ? 'currentColor' : 'none'}"
                  stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
               <path d="M4 2.2h8a.8.8 0 01.8.8v11l-4.8-2.9L3.2 14V3a.8.8 0 01.8-.8z"/>
             </svg>
           </button>
           ${d.isCopy ? `<span class="dup-badge">copy ${d.dupCount > 2 ? 'of ' + d.dupCount : ''}</span>` : ''}
-          ${d.saves >= 10 ? `<span class="saves-badge" title="${d.saves} coaches saved this drill">
+          ${d.saves >= 10 ? `<span class="saves-badge" title="${d.saves} coaches added this drill to their own">
             <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a1 1 0 011 1v11l-5-3-5 3V3a1 1 0 011-1z"/></svg>
             ${d.saves}</span>` : ''}
           <div class="card-overlay"><h3>${escapeHtml(d.name || 'Untitled')}</h3></div>
@@ -461,7 +462,7 @@ function renderGrid() {
   };
 }
 
-function openSheet(i) {
+function openSheet(i, opts) {
   const d = _drills[i];
   if (!d) return;
   const objs = objList(d);
@@ -508,16 +509,16 @@ function openSheet(i) {
     </div>
     </div><!-- /sheet-scroll -->
     <div class="sheet-actions">
-      <button class="btn btn-primary" id="save-drill-btn" ${d.savedByMe ? 'disabled' : ''}
+      <button class="btn ${d.savedByMe ? '' : 'btn-primary'}" id="save-drill-btn"
               onclick="saveThisDrill('${escapeHtml(d.id)}')">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a1 1 0 011 1v11l-5-3-5 3V3a1 1 0 011-1z"/></svg>
-        ${d.savedByMe ? 'Saved' : 'Save to my library'}
+        ${d.savedByMe ? 'Remove from my drills' : 'Add to my drills'}
       </button>
       <button class="btn" onclick="playThisDrill('${escapeHtml(d.id)}')">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3l8 5-8 5V3z"/></svg>
         Open board &amp; animation
       </button>
-      <span class="btn-note" id="save-note">${d.saves ? d.saves + (d.saves === 1 ? ' coach has' : ' coaches have') + ' saved this' : ''}</span>
+      <span class="btn-note" id="save-note">${opts && opts.keepNote ? escapeHtml(opts.keepNote) : (d.saves ? d.saves + (d.saves === 1 ? ' coach has' : ' coaches have') + ' added this' : '')}</span>
     </div>`;
   document.getElementById('sheet').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -538,31 +539,61 @@ function openSheet(i) {
 // both entry points — the button on the card and the one in the sheet — so
 // they can never disagree about what saving does or what state it left behind.
 // The counter comes back from the server, which is the authoritative count.
+// One toggle for both directions and both entry points — the bookmark on the
+// card and the button in the sheet — so they cannot disagree about what state
+// a drill is in. The server returns the authoritative count either way.
 async function saveDrill(drillId, { button, sheetBtn, note } = {}) {
   const d = _drills.find(x => x.id === drillId);
-  if (d && d.savedByMe) return;            // already taken, nothing to do
+  const undo = !!(d && d.savedByMe);
+  const fn = undo ? 'unsaveDrillFromMyLibrary' : 'saveDrillToMyLibrary';
 
   if (button) { button.disabled = true; button.classList.add('is-busy'); }
-  if (sheetBtn) { sheetBtn.disabled = true; sheetBtn.lastChild.textContent = ' Saving…'; }
+  if (sheetBtn) { sheetBtn.disabled = true; sheetBtn.lastChild.textContent = undo ? ' Removing…' : ' Adding…'; }
 
   try {
-    const call = httpsCallable(functions, 'saveDrillToMyLibrary', { timeout: 60000 });
-    const res = (await call({ drillId })).data;
-    if (d) { d.saves = res.saves; d.savedByMe = true; }
-    if (note) { note.textContent = 'Saved to your library · ' + res.saves + ' total'; note.className = 'btn-note ok'; }
-    if (sheetBtn) sheetBtn.lastChild.textContent = ' Saved';
-    // Repaint so the card button fills in and the badge appears at 10.
+    const call = httpsCallable(functions, fn, { timeout: 60000 });
+    let res = (await call({ drillId })).data;
+
+    // A copy you have since edited is your own work, so the server will not
+    // delete it on a plain click. Ask, then say plainly what is at stake.
+    if (res && res.needsConfirm) {
+      const ok = confirm(
+        'You have edited your copy of this drill since adding it.\n\n' +
+        'Removing it deletes YOUR version and the changes you made. ' +
+        'The original stays with the coach who wrote it.\n\nRemove it anyway?');
+      if (!ok) {
+        if (button) { button.disabled = false; button.classList.remove('is-busy'); }
+        if (sheetBtn) { sheetBtn.disabled = false; sheetBtn.lastChild.textContent = ' Remove from my drills'; }
+        if (note) { note.textContent = 'Kept in your drills'; note.className = 'btn-note'; }
+        return;
+      }
+      res = (await call({ drillId, force: true })).data;
+    }
+    if (d) { d.saves = res.saves; d.savedByMe = !undo; }
+    if (note) {
+      note.textContent = undo
+        ? 'Removed from your drills'
+        : 'Added to your drills · ' + res.saves + ' total';
+      note.className = 'btn-note ok';
+    }
+    // Repaint: the bookmark fills or empties, the badge crosses 10 either way,
+    // and the sheet button relabels from the same state.
     renderGrid();
+    if (sheetBtn && document.getElementById('sheet').classList.contains('open')) {
+      const i = _drills.findIndex(x => x.id === drillId);
+      if (i >= 0) openSheet(i, { keepNote: note ? note.textContent : '' });
+    }
   } catch (e) {
     const already = /already yours/i.test(e.message || '');
     if (already && d) { d.savedByMe = true; renderGrid(); }
     if (button) { button.disabled = false; button.classList.remove('is-busy'); }
-    if (sheetBtn) { sheetBtn.disabled = false; sheetBtn.lastChild.textContent = ' Save to my library'; }
+    if (sheetBtn) { sheetBtn.disabled = false; sheetBtn.lastChild.textContent = undo ? ' Remove from my drills' : ' Add to my drills'; }
     if (note) {
-      note.textContent = already ? 'This one is already yours' : 'Could not save: ' + (e.message || e);
+      note.textContent = already ? 'This one is already yours'
+        : (undo ? 'Could not remove: ' : 'Could not save: ') + (e.message || e);
       note.className = 'btn-note err';
     }
-    if (!note && !already) alert('Could not save: ' + (e.message || e));
+    if (!note && !already) alert((undo ? 'Could not remove: ' : 'Could not save: ') + (e.message || e));
   }
 }
 
