@@ -915,7 +915,6 @@ function buildDrillCard(d) {
       <div class="drill-card-overlay">
         <h3 class="drill-card-overlay-title">${escapeHtml(d.name || t('sb.untitledDrill'))}</h3>
       </div>
-      ${d.duration ? `<span class="drill-card-duration">${escapeHtml(String(d.duration))} min</span>` : ''}
       <div class="drill-card-actions">
         <button class="drill-card-copy" type="button" aria-label="${t('sb.duplicate')}" title="${t('sb.duplicate')}">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
