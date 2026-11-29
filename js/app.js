@@ -6556,8 +6556,25 @@ window.copyShareLink = copyShareLink;
 
 // ─── Auth State Listener ────────────────────────────────────────────────────
 let _authInitialized = false;
+// The Drill Library reads other coaches' drills, so while it is in beta the
+// entry point is shown only to the accounts the server already allows. The
+// real gate is REVIEW_ADMINS in functions/index.js — this just avoids
+// offering a door that would answer "Access denied". Fifth copy of the list;
+// the others are ADMIN_EMAILS in admin.html, isAdmin() in firestore.rules,
+// REVIEW_ADMINS in functions/index.js and ADMIN_EMAILS in drills-review.html.
+const LIBRARY_BETA_EMAILS = ['juliangenoud@gmail.com', 'carolina.pan.c@gmail.com'];
+function updateLibraryEntry(user) {
+  const card = document.getElementById('training-library-card');
+  if (!card) return;
+  const show = !!(user && LIBRARY_BETA_EMAILS.includes(user.email));
+  card.style.display = show ? '' : 'none';
+  const row = card.parentElement;
+  if (row) row.classList.toggle('has-lib', show);
+}
+
 onAuthChange(async (user) => {
   updateAuthUI(user);
+  updateLibraryEntry(user);
   closeAuthModal(true);
 
   // ─── Subscription listener ─────────────────────────────────────────────────

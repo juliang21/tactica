@@ -1007,3 +1007,23 @@ body.training-session-mode #topbar-session-save-btn { display: inline-flex !impo
   .ps-fval { color: #14181a; }
   .ps-foot { margin-top: 16px; font-size: 10px; color: #9aa0a6; text-align: center; }
 }
+
+/* ── Drill Library card (beta) ─────────────────────────────────────────────
+   A third action alongside New Drill and New Session. The row is a two-up
+   grid; with the library card present it becomes three-up, and the existing
+   720px query still collapses all of them to one column. */
+.training-actions.has-lib { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1100px) {
+  .training-actions.has-lib { grid-template-columns: 1fr 1fr; }
+}
+
+/* The other two cards are <button>; this one is an <a> because it opens a
+   page, so it needs the text-level defaults knocked back. */
+a.training-action-card-lib { text-decoration: none; color: inherit; display: block; }
+
+.training-beta-tag {
+  display: inline-block; vertical-align: 2px; margin-left: 7px;
+  font-size: 9px; font-weight: 800; letter-spacing: 0.08em;
+  color: #0d1a12; background: var(--accent);
+  padding: 2px 6px; border-radius: 4px;
+}

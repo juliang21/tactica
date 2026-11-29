@@ -50,7 +50,7 @@ try {
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=61">
-<link rel="stylesheet" href="/js/modes/training/training.css?v=14">
+<link rel="stylesheet" href="/js/modes/training/training.css?v=15">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -765,6 +765,49 @@ try {
             <span class="training-action-go"><span data-i18n="sb.planSession">Plan a session</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h9M8 4l4 4-4 4"/></svg></span>
           </span>
         </button>
+        <!-- Drill Library (beta). Hidden until app.js confirms an admin
+             account — the library reads other coaches' drills, so it stays
+             behind the same gate as the page it opens. -->
+        <a class="training-action-card training-action-card-lib" id="training-library-card"
+           href="/drills-review.html" target="_blank" rel="noopener" style="display:none">
+          <span class="training-action-art">
+            <svg class="ta-pitch" viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A library of drills from other coaches">
+              <rect width="360" height="180" fill="#0c120b"/>
+              <g>
+                <rect x="14" y="22" width="100" height="62" rx="4" fill="#3a7a38"/>
+                <rect x="14" y="22" width="100" height="62" rx="4" fill="none" stroke="rgba(255,255,255,.16)"/>
+                <circle cx="44" cy="46" r="5" fill="#8B5CF6" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>
+                <circle cx="78" cy="62" r="5" fill="#FBBF24" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>
+                <rect x="128" y="22" width="100" height="62" rx="4" fill="#347032"/>
+                <rect x="128" y="22" width="100" height="62" rx="4" fill="none" stroke="rgba(255,255,255,.16)"/>
+                <circle cx="160" cy="58" r="5" fill="#8B5CF6" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>
+                <circle cx="196" cy="42" r="5" fill="#FBBF24" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>
+                <rect x="242" y="22" width="100" height="62" rx="4" fill="#3a7a38"/>
+                <rect x="242" y="22" width="100" height="62" rx="4" fill="none" stroke="rgba(255,255,255,.16)"/>
+                <circle cx="272" cy="50" r="5" fill="#FBBF24" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>
+                <circle cx="310" cy="64" r="5" fill="#8B5CF6" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>
+                <rect x="14" y="96" width="100" height="62" rx="4" fill="#347032"/>
+                <rect x="14" y="96" width="100" height="62" rx="4" fill="none" stroke="rgba(255,255,255,.16)"/>
+                <circle cx="52" cy="126" r="5" fill="#8B5CF6" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>
+                <rect x="128" y="96" width="100" height="62" rx="4" fill="#3a7a38"/>
+                <rect x="128" y="96" width="100" height="62" rx="4" fill="none" stroke="rgba(255,255,255,.16)"/>
+                <circle cx="168" cy="118" r="5" fill="#FBBF24" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>
+                <circle cx="200" cy="138" r="5" fill="#8B5CF6" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>
+                <rect x="242" y="96" width="100" height="62" rx="4" fill="#347032"/>
+                <rect x="242" y="96" width="100" height="62" rx="4" fill="none" stroke="rgba(255,255,255,.16)"/>
+                <circle cx="286" cy="122" r="5" fill="#8B5CF6" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>
+              </g>
+            </svg>
+          </span>
+          <span class="training-action-body">
+            <span class="training-action-chip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>
+            </span>
+            <span class="training-action-title">Drill Library <span class="training-beta-tag">BETA</span></span>
+            <span class="training-action-desc">Browse drills other coaches have built, watch the animation, and add the ones you like to your own drills.</span>
+            <span class="training-action-go">Browse the library <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h9M8 4l4 4-4 4"/></svg></span>
+          </span>
+        </a>
       </div>
 
       <div class="training-library">
@@ -2920,7 +2963,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=8"></script>
-<script type="module" src="/js/app.js?v=111"></script>
+<script type="module" src="/js/app.js?v=112"></script>
 </body>
 </html>
 
