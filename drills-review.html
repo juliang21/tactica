@@ -110,6 +110,22 @@
 
   .empty-state { color: #777; font-size: 13px; padding: 50px 0; text-align: center; }
 
+  /* A copy is still shown — hiding it would misrepresent what is in the
+     library — but it recedes, so the eye counts originals. */
+  .card.is-copy { opacity: .62; }
+  .card.is-copy:hover { opacity: 1; }
+  .dup-badge {
+    position: absolute; top: 8px; left: 8px; z-index: 2;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    color: #fbbf24; background: rgba(20,16,4,.82); backdrop-filter: blur(3px);
+    border: 1px solid rgba(251,191,36,.3); padding: 3px 7px; border-radius: 5px;
+  }
+  .toggle {
+    margin-left: auto; display: flex; align-items: center; gap: 7px;
+    color: #888; font-size: 12px; cursor: pointer; user-select: none;
+  }
+  .toggle input { accent-color: #34D399; cursor: pointer; }
+
   /* Detail */
   .sheet {
     position: fixed; inset: 0; z-index: 100; display: none;
@@ -227,6 +243,7 @@ onAuthStateChanged(auth, (user) => {
 
 let _drills = [];
 let _filter = 'All';
+let _hideCopies = false;
 
 async function load() {
   document.getElementById('loading').textContent = 'Loading drills…';
@@ -250,15 +267,26 @@ function renderMeta(res) {
   const withDesc = _drills.filter(d => d.description).length;
   const coaches = new Set(_drills.map(d => d.uid)).size;
   const parts = [
-    `<strong>${res.returned} categorised drills</strong>`,
+    `<strong>${res.categorisedTotal} categorised drills</strong>`,
     `from ${coaches} coaches`,
     `· ${withDesc} also have a description (${pct(withDesc, res.returned)}%)`,
-    `· boards are the saved thumbnail, not a live render`,
   ];
-  if (res.truncated) {
-    parts.push(`<span class="warn">· showing the ${res.returned} most recently edited of ${res.categorisedTotal}</span>`);
+  // The size of a real library is the count of DISTINCT drills, not of rows.
+  if (typeof res.uniqueCount === 'number') {
+    parts.push(`· <strong>${res.uniqueCount} unique</strong>`);
+    if (res.duplicateCount > 0) {
+      parts.push(`<span class="warn">(${res.duplicateCount} duplicate${res.duplicateCount === 1 ? '' : 's'})</span>`);
+    }
+    parts.push(`· <strong>${res.uniqueShareable} unique + described</strong> — the real library size`);
   }
+  if (res.truncated) {
+    parts.push(`<span class="warn">· showing the ${res.returned} most recently edited</span>`);
+  }
+  parts.push(`<label class="toggle"><input type="checkbox" id="hide-copies"> Hide copies</label>`);
   document.getElementById('meta').innerHTML = parts.join(' ');
+  const cb = document.getElementById('hide-copies');
+  cb.checked = _hideCopies;
+  cb.onchange = () => { _hideCopies = cb.checked; renderChips(); renderGrid(); };
 }
 
 function pct(n, total) { return total ? Math.round((n / total) * 100) : 0; }
@@ -271,15 +299,19 @@ function objList(d) {
   return [...(o.general || []), ...(o.offensive || []), ...(o.defensive || [])];
 }
 
+function visible() {
+  return _hideCopies ? _drills.filter(d => !d.isCopy) : _drills;
+}
+
 function renderChips() {
   const counts = {};
-  _drills.forEach(d => { counts[d.category] = (counts[d.category] || 0) + 1; });
+  visible().forEach(d => { counts[d.category] = (counts[d.category] || 0) + 1; });
   const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
   const chip = (label, n) =>
     `<button class="chip${_filter === label ? ' active' : ''}" data-cat="${escapeHtml(label)}">` +
     `${escapeHtml(label)}<span class="n">${n}</span></button>`;
   document.getElementById('chips').innerHTML =
-    chip('All', _drills.length) + cats.map(c => chip(c, counts[c])).join('');
+    chip('All', visible().length) + cats.map(c => chip(c, counts[c])).join('');
   document.getElementById('chips').onclick = (e) => {
     const b = e.target.closest('.chip');
     if (!b) return;
@@ -290,7 +322,8 @@ function renderChips() {
 }
 
 function renderGrid() {
-  const list = _filter === 'All' ? _drills : _drills.filter(d => d.category === _filter);
+  const base = visible();
+  const list = _filter === 'All' ? base : base.filter(d => d.category === _filter);
   const grid = document.getElementById('grid');
   if (!list.length) {
     grid.innerHTML = '<div class="empty-state">No drills in this category.</div>';
@@ -307,9 +340,10 @@ function renderGrid() {
     const flag = (ok, label) => `<span class="flag ${ok ? 'yes' : 'no'}">${ok ? '✓' : '✕'} ${label}</span>`;
     const objCount = objList(d).length;
     return `
-      <div class="card" data-i="${idx}">
+      <div class="card${d.isCopy ? ' is-copy' : ''}" data-i="${idx}">
         <div class="card-media">
           ${media}
+          ${d.isCopy ? `<span class="dup-badge">copy ${d.dupCount > 2 ? 'of ' + d.dupCount : ''}</span>` : ''}
           <div class="card-overlay"><h3>${escapeHtml(d.name || 'Untitled')}</h3></div>
         </div>
         <div class="card-body">
