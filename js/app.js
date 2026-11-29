@@ -6176,12 +6176,28 @@ async function renderDrillBoard(boardState, name, frameCount) {
   // loop before the players exist animates nothing at all.
   await renderSharedPitch(boardState);
 
-  const animated = (frameCount || (boardState && boardState.frames || []).length) >= 2;
+  // Report what the RESTORE produced, not what the drill claimed. frames is
+  // the module state playAllSteps actually reads, so if the two disagree the
+  // banner says so instead of leaving a board that mysteriously sits still.
+  const claimed = frameCount || (boardState && boardState.frames || []).length;
+  const restored = Array.isArray(frames) ? frames.length : 0;
+  const animated = restored >= 2;
+  const elements = (S.playersLayer ? S.playersLayer.childElementCount : 0) +
+                   (S.objectsLayer ? S.objectsLayer.childElementCount : 0);
 
   if (banner) {
     const textEl = document.getElementById('share-banner-text');
-    if (textEl) textEl.textContent = name || 'Drill';
+    if (textEl) {
+      let label = name || 'Drill';
+      if (animated) label += ` · ${restored} steps`;
+      else if (claimed >= 2) label += ` · ${claimed} steps did not load (restored ${restored}, ${elements} elements)`;
+      else label += ' · no animation';
+      textEl.textContent = label;
+    }
     banner.style.display = 'block';
+  }
+  if (claimed >= 2 && !animated) {
+    console.warn('[drill] animation did not restore', { claimed, restored, elements });
   }
 
   // renderSharedPitch adds its own one-shot Play button for shared analyses.
