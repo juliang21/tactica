@@ -6595,18 +6595,15 @@ window.copyShareLink = copyShareLink;
 
 // ─── Auth State Listener ────────────────────────────────────────────────────
 let _authInitialized = false;
-// The Drill Library reads other coaches' drills, so while it is in beta the
-// entry point is shown only to the accounts the server already allows. The
-// real gate is REVIEW_ADMINS in functions/index.js — this just avoids
-// offering a door that would answer "Access denied". Fifth copy of the list;
-// the others are ADMIN_EMAILS in admin.html, isAdmin() in firestore.rules,
-// REVIEW_ADMINS in functions/index.js and ADMIN_EMAILS in drills-review.html.
-const LIBRARY_BETA_EMAILS = ['juliangenoud@gmail.com', 'carolina.pan.c@gmail.com'];
+// The Drill Library is open to every signed-in coach. It is still gated on
+// being signed in, because the server is: requireCoach() in
+// functions/index.js is the real check, and showing the door to a signed-out
+// visitor would only lead to "Sign in first".
 // onAuthChange can fire more than once; the mode param applies on the first
 // pass only, or a coach who navigates away gets yanked back.
 let _modeParamApplied = false;
 function updateLibraryEntry(user) {
-  const show = !!(user && LIBRARY_BETA_EMAILS.includes(user.email));
+  const show = !!user;
   const card = document.getElementById('training-library-card');
   if (card) {
     card.style.display = show ? '' : 'none';

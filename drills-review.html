@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Táctica · Drill Review</title>
+<title>Táctica · Drill Library</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Outfit:wght@800;900&display=swap" rel="stylesheet">
 <style>
   /* ─────────────────────────────────────────────────────────────────────────
@@ -270,7 +270,7 @@
 
 <div class="header">
   <h1>TÁCTICA</h1>
-  <span class="badge">DRILL REVIEW</span>
+  <span class="badge">DRILL LIBRARY</span>
   <div class="spacer"></div>
   <!-- The library usually opens in its own tab, so "back" cannot mean the
        browser's back button. This goes to Session Builder directly, which
@@ -284,9 +284,10 @@
 <div class="loading" id="loading">Loading…</div>
 
 <div class="auth-gate" id="auth-gate" style="display:none">
-  <h2>Admin access required</h2>
-  <p>Sign in with an admin Google account.</p>
-  <button onclick="doSignIn()">Sign in with Google</button>
+  <h2>Sign in to browse the Drill Library</h2>
+  <p>Drills built by other coaches — browse them, watch the animations,
+     and add the ones you like to your own drills.</p>
+  <button onclick="doSignIn()">Continue with Google</button>
 </div>
 
 <div id="main" style="display:none">
@@ -318,10 +319,9 @@ import { logAction } from '/js/firestore.js?v=9';
 // failure, not a clear error.
 const functions = getFunctions(app, 'europe-west1');
 
-// The page gate. The REAL gate is server-side in listDrillsForReview; this one
-// only decides what to render. Mirror of ADMIN_EMAILS in admin.html,
-// isAdmin() in firestore.rules, and REVIEW_ADMINS in functions/index.js.
-const ADMIN_EMAILS = ['juliangenoud@gmail.com', 'carolina.pan.c@gmail.com'];
+// Signed in is the whole requirement. The REAL gate is requireCoach() in
+// functions/index.js; this only decides what to render, and a signed-out
+// visitor gets the sign-in card rather than an empty grid.
 
 window.doSignIn = async function () {
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
@@ -330,17 +330,13 @@ window.doSignIn = async function () {
 
 onAuthStateChanged(auth, (user) => {
   document.getElementById('loading').style.display = 'none';
-  if (user && ADMIN_EMAILS.includes(user.email)) {
+  if (user) {
     _me = user;
     document.getElementById('auth-gate').style.display = 'none';
     load();
   } else {
     document.getElementById('auth-gate').style.display = 'block';
     document.getElementById('main').style.display = 'none';
-    if (user) {
-      document.querySelector('.auth-gate p').textContent =
-        'Access denied. ' + user.email + ' is not an admin.';
-    }
   }
 });
 
