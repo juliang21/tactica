@@ -265,7 +265,7 @@ let _libraryOptOut = false;
 window.__libraryOptOut = () => _libraryOptOut;
 
 async function loadLibraryPreference(user) {
-  const row = document.getElementById('app-menu-library-share');
+  const row = document.getElementById('app-menu-settings');
   const divider = document.getElementById('app-menu-library-divider');
   const show = !!user;
   if (row) row.style.display = show ? '' : 'none';
@@ -275,6 +275,60 @@ async function loadLibraryPreference(user) {
   const cb = document.getElementById('library-share-toggle');
   if (cb) cb.checked = !_libraryOptOut;   // the switch reads "share", the flag stores "opt out"
 }
+
+// ─── Settings panel ─────────────────────────────────────────────────────────
+// Which groups a coach left open, so the panel reopens the way they left it.
+const SETTINGS_OPEN_KEY = 'tactica_settings_open_v1';
+
+window.toggleSettingsGroup = function (head) {
+  const group = head.closest('.settings-group');
+  if (!group) return;
+  const collapsed = group.dataset.collapsed === '1';
+  group.dataset.collapsed = collapsed ? '' : '1';
+  head.setAttribute('aria-expanded', String(collapsed));
+  try {
+    const state = JSON.parse(localStorage.getItem(SETTINGS_OPEN_KEY) || '{}');
+    state[group.dataset.group] = collapsed;   // now open if it was collapsed
+    localStorage.setItem(SETTINGS_OPEN_KEY, JSON.stringify(state));
+  } catch (e) {}
+};
+
+window.openSettings = function () {
+  const modal = document.getElementById('settings-modal');
+  if (!modal) return;
+  // Restore collapse state; a group with no saved preference starts open,
+  // because a settings panel that opens empty looks broken.
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(SETTINGS_OPEN_KEY) || '{}'); } catch (e) {}
+  modal.querySelectorAll('.settings-group').forEach(g => {
+    const open = state[g.dataset.group] !== false;
+    g.dataset.collapsed = open ? '' : '1';
+    const head = g.querySelector('.settings-group-head');
+    if (head) head.setAttribute('aria-expanded', String(open));
+    // The count is derived, so a new row never needs the number updating.
+    const n = g.querySelectorAll('.setting-row').length;
+    const badge = g.querySelector('.settings-group-count');
+    if (badge) badge.textContent = String(n);
+  });
+  modal.style.display = 'flex';
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'feature_settings_opened', {}).catch(() => {});
+};
+
+window.closeSettings = function () {
+  const modal = document.getElementById('settings-modal');
+  if (modal) modal.style.display = 'none';
+};
+
+document.addEventListener('click', (e) => {
+  const modal = document.getElementById('settings-modal');
+  if (modal && e.target === modal) window.closeSettings();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const modal = document.getElementById('settings-modal');
+  if (modal && modal.style.display === 'flex') window.closeSettings();
+});
 
 window.setLibraryShareAccount = async function (share) {
   const u = getCurrentUser();
@@ -298,18 +352,29 @@ window.setLibraryShareAccount = async function (share) {
 
 
 // ─── Crop the pitch ─────────────────────────────────────────────────────────
-// Drag a rectangle; the board then shows only that part. The crop is a
-// viewBox (see pitch.js), so nothing on the board moves, markings stay real
-// rather than redrawn, and exports follow automatically.
+// Drag a rectangle, then confirm it. The drag only PROPOSES the area: the
+// rest of the pitch stays on screen, dimmed, with handles to adjust, until
+// the coach says yes. Cropping is destructive to the view — everything
+// outside vanishes — and a drag that ends a few pixels off should not be
+// final.
 //
-// Entering crop mode takes over the pointer with capture-phase listeners:
-// the select tool's marquee and every placement handler live on the same
-// SVG, and a drag meant to frame the final third must not also drop a player
-// in it.
+// Confirm with Enter or the tick; cancel with Escape or the cross.
+//
+// Capture-phase listeners take the pointer while this is running: the select
+// tool's marquee and every placement handler live on the same SVG, and a
+// drag meant to frame the final third must not also drop a player in it.
 let _cropping = false;
 let _cropStart = null;
-let _cropRectEl = null;
-const CROP_MIN = 40;   // smaller than this is a mis-click, not a crop
+let _cropSel = null;        // {x,y,w,h} once proposed
+let _cropLayer = null;      // <g> holding the dim, the rect and the handles
+let _cropDragging = null;   // 'new' | 'move' | handle name
+
+const CROP_MIN = 40;
+const HANDLES = [
+  ['nw', 0, 0], ['n', 0.5, 0], ['ne', 1, 0],
+  ['w', 0, 0.5],               ['e', 1, 0.5],
+  ['sw', 0, 1], ['s', 0.5, 1], ['se', 1, 1],
+];
 
 function cropPoint(e) {
   const p = S.getSVGPoint(e);
@@ -320,57 +385,174 @@ function cropPoint(e) {
   };
 }
 
+function drawCropOverlay() {
+  // Remove by class, not just the tracked node: this redraws on every
+  // mousemove, and one missed reference leaves a stack of overlays behind
+  // that each add their own handles.
+  S.svg.querySelectorAll('.crop-overlay').forEach(n => n.remove());
+  _cropLayer = null;
+  if (!_cropSel) return;
+
+  const vb = S.svg.viewBox.baseVal;
+  const ns = 'http://www.w3.org/2000/svg';
+  const g = document.createElementNS(ns, 'g');
+  g.setAttribute('class', 'crop-overlay');
+
+  // Dim everything outside the selection with four rects rather than a mask:
+  // the rest of the pitch stays readable, which is the point of confirming.
+  const { x, y, w, h } = _cropSel;
+  [[vb.x, vb.y, vb.width, y - vb.y],
+   [vb.x, y + h, vb.width, vb.y + vb.height - (y + h)],
+   [vb.x, y, x - vb.x, h],
+   [x + w, y, vb.x + vb.width - (x + w), h]].forEach(([rx, ry, rw, rh]) => {
+    if (rw <= 0 || rh <= 0) return;
+    const r = document.createElementNS(ns, 'rect');
+    r.setAttribute('x', rx); r.setAttribute('y', ry);
+    r.setAttribute('width', rw); r.setAttribute('height', rh);
+    r.setAttribute('fill', 'rgba(5,9,7,0.62)');
+    r.setAttribute('pointer-events', 'none');
+    g.appendChild(r);
+  });
+
+  const box = document.createElementNS(ns, 'rect');
+  box.setAttribute('x', x); box.setAttribute('y', y);
+  box.setAttribute('width', w); box.setAttribute('height', h);
+  box.setAttribute('fill', 'transparent');
+  box.setAttribute('stroke', '#34D399');
+  box.setAttribute('stroke-width', '2');
+  box.setAttribute('data-crop-move', '1');
+  box.setAttribute('style', 'cursor:move');
+  g.appendChild(box);
+
+  const hs = Math.max(7, Math.min(w, h) * 0.04);
+  HANDLES.forEach(([name, fx, fy]) => {
+    const r = document.createElementNS(ns, 'rect');
+    r.setAttribute('x', x + w * fx - hs / 2);
+    r.setAttribute('y', y + h * fy - hs / 2);
+    r.setAttribute('width', hs); r.setAttribute('height', hs);
+    r.setAttribute('fill', '#34D399');
+    r.setAttribute('stroke', '#0d1a12');
+    r.setAttribute('stroke-width', '1');
+    r.setAttribute('data-crop-handle', name);
+    const cur = /^(nw|se)$/.test(name) ? 'nwse-resize'
+              : /^(ne|sw)$/.test(name) ? 'nesw-resize'
+              : /^(n|s)$/.test(name) ? 'ns-resize' : 'ew-resize';
+    r.setAttribute('style', 'cursor:' + cur);
+    g.appendChild(r);
+  });
+
+  _cropLayer = g;
+  S.svg.appendChild(g);
+  positionCropBar();
+}
+
+// The confirm/cancel pair, in HTML above the pitch so it stays legible at
+// any zoom rather than scaling with the board.
+function positionCropBar() {
+  let bar = document.getElementById('crop-confirm-bar');
+  if (!_cropSel) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'crop-confirm-bar';
+    bar.className = 'crop-confirm-bar';
+    bar.innerHTML =
+      '<span class="crop-bar-hint">Adjust the area, then</span>' +
+      '<button type="button" class="crop-bar-btn crop-bar-ok" title="Apply crop (Enter)">' +
+        '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg> Crop</button>' +
+      '<button type="button" class="crop-bar-btn crop-bar-cancel" title="Cancel (Esc)">' +
+        '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
+    bar.querySelector('.crop-bar-ok').onclick = confirmCrop;
+    bar.querySelector('.crop-bar-cancel').onclick = exitCropMode;
+    (document.getElementById('pitch-container') || document.body).appendChild(bar);
+  }
+  const rect = S.svg.getBoundingClientRect();
+  const vb = S.svg.viewBox.baseVal;
+  const scale = rect.width / vb.width;
+  const left = (_cropSel.x - vb.x + _cropSel.w / 2) * scale;
+  const top = (_cropSel.y - vb.y) * scale;
+  bar.style.left = left + 'px';
+  bar.style.top = Math.max(6, top - 46) + 'px';
+}
+
+function clampSel(sel) {
+  const vb = S.svg.viewBox.baseVal;
+  let { x, y, w, h } = sel;
+  w = Math.max(CROP_MIN, w); h = Math.max(CROP_MIN, h);
+  x = Math.max(vb.x, Math.min(x, vb.x + vb.width - w));
+  y = Math.max(vb.y, Math.min(y, vb.y + vb.height - h));
+  return { x, y, w, h };
+}
+
 function cropDown(e) {
   if (!_cropping) return;
   e.preventDefault(); e.stopPropagation();
+  const handle = e.target.getAttribute && e.target.getAttribute('data-crop-handle');
+  const onBox = e.target.getAttribute && e.target.getAttribute('data-crop-move');
   _cropStart = cropPoint(e);
-  if (_cropRectEl) _cropRectEl.remove();
-  _cropRectEl = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-  _cropRectEl.setAttribute('class', 'crop-preview');
-  _cropRectEl.setAttribute('fill', 'rgba(52,211,153,0.12)');
-  _cropRectEl.setAttribute('stroke', '#34D399');
-  _cropRectEl.setAttribute('stroke-width', '2');
-  _cropRectEl.setAttribute('stroke-dasharray', '7 5');
-  _cropRectEl.setAttribute('pointer-events', 'none');
-  S.svg.appendChild(_cropRectEl);
+  if (handle) { _cropDragging = handle; _cropStart.sel = { ..._cropSel }; return; }
+  if (onBox)  { _cropDragging = 'move'; _cropStart.sel = { ..._cropSel }; return; }
+  _cropDragging = 'new';
+  _cropSel = null;
+  drawCropOverlay();
 }
 
 function cropMove(e) {
-  if (!_cropping || !_cropStart || !_cropRectEl) return;
+  if (!_cropping || !_cropStart || !_cropDragging) return;
   e.preventDefault(); e.stopPropagation();
   const p = cropPoint(e);
-  const x = Math.min(_cropStart.x, p.x), y = Math.min(_cropStart.y, p.y);
-  const w = Math.abs(p.x - _cropStart.x), h = Math.abs(p.y - _cropStart.y);
-  _cropRectEl.setAttribute('x', x); _cropRectEl.setAttribute('y', y);
-  _cropRectEl.setAttribute('width', w); _cropRectEl.setAttribute('height', h);
+
+  if (_cropDragging === 'new') {
+    _cropSel = {
+      x: Math.min(_cropStart.x, p.x), y: Math.min(_cropStart.y, p.y),
+      w: Math.abs(p.x - _cropStart.x), h: Math.abs(p.y - _cropStart.y),
+    };
+  } else if (_cropDragging === 'move') {
+    const s0 = _cropStart.sel;
+    _cropSel = clampSel({ x: s0.x + (p.x - _cropStart.x), y: s0.y + (p.y - _cropStart.y), w: s0.w, h: s0.h });
+  } else {
+    const s0 = _cropStart.sel;
+    let { x, y, w, h } = s0;
+    const n = _cropDragging;
+    if (n.includes('w')) { const nx = Math.min(p.x, x + w - CROP_MIN); w += x - nx; x = nx; }
+    if (n.includes('e')) { w = Math.max(CROP_MIN, p.x - x); }
+    if (n.includes('n')) { const ny = Math.min(p.y, y + h - CROP_MIN); h += y - ny; y = ny; }
+    if (n.includes('s')) { h = Math.max(CROP_MIN, p.y - y); }
+    _cropSel = clampSel({ x, y, w, h });
+  }
+  drawCropOverlay();
 }
 
-async function cropUp(e) {
-  if (!_cropping || !_cropStart) return;
+function cropUp(e) {
+  if (!_cropping || !_cropDragging) return;
   e.preventDefault(); e.stopPropagation();
-  const p = cropPoint(e);
-  const x = Math.min(_cropStart.x, p.x), y = Math.min(_cropStart.y, p.y);
-  const w = Math.abs(p.x - _cropStart.x), h = Math.abs(p.y - _cropStart.y);
-  _cropStart = null;
-  if (_cropRectEl) { _cropRectEl.remove(); _cropRectEl = null; }
+  const wasNew = _cropDragging === 'new';
+  _cropDragging = null; _cropStart = null;
 
-  if (w < CROP_MIN || h < CROP_MIN) {
+  // A new selection that is too small is a mis-click, not a proposal.
+  if (wasNew && _cropSel && (_cropSel.w < CROP_MIN || _cropSel.h < CROP_MIN)) {
+    _cropSel = null;
+    drawCropOverlay();
     showNotification('Drag a larger area to crop.', 'info', 2500);
-    return;   // stay in crop mode so they can simply try again
+    return;
   }
+  drawCropOverlay();
+}
+
+async function confirmCrop() {
+  if (!_cropSel) return;
+  const sel = { ..._cropSel };
+  const vb = S.svg.viewBox.baseVal;
+  const areaPct = Math.round((sel.w * sel.h) / (vb.width * vb.height) * 100);
   exitCropMode();
   S.pushUndo();
   const { setPitchCrop } = await import('./pitch.js');
-  setPitchCrop({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
+  setPitchCrop({ x: Math.round(sel.x), y: Math.round(sel.y), w: Math.round(sel.w), h: Math.round(sel.h) });
   maybeSendPitchSnapshot();
   const u = getCurrentUser();
   if (u) {
     logAction(u.uid, u.email, 'feature_pitch_crop', {
       layout: S.currentPitchLayout,
-      w: Math.round(w), h: Math.round(h),
-      // Share of the layout kept, which is the interesting part: is a coach
-      // framing a corner or trimming an edge?
-      areaPct: Math.round((w * h) / (S.svg.viewBox.baseVal.width * S.svg.viewBox.baseVal.height) * 100),
+      w: Math.round(sel.w), h: Math.round(sel.h), areaPct,
     }).catch(() => {});
   }
   showNotification('Pitch cropped — Reset crop in the Pitch tab to undo.', 'success', 3500);
@@ -379,36 +561,35 @@ async function cropUp(e) {
 function enterCropMode() {
   if (_cropping) return;
   _cropping = true;
+  _cropSel = null;
   document.body.classList.add('cropping-pitch');
   deselect();
   S.svg.addEventListener('mousedown', cropDown, true);
   S.svg.addEventListener('mousemove', cropMove, true);
   S.svg.addEventListener('mouseup', cropUp, true);
-  document.addEventListener('keydown', cropEsc, true);
-  showNotification('Drag on the pitch to choose the area. Esc to cancel.', 'info', 4000);
+  document.addEventListener('keydown', cropKeys, true);
+  showNotification('Drag the area to keep, adjust it, then press Enter.', 'info', 4500);
 }
 
 function exitCropMode() {
   if (!_cropping) return;
   _cropping = false;
+  _cropSel = null; _cropStart = null; _cropDragging = null;
   document.body.classList.remove('cropping-pitch');
   S.svg.removeEventListener('mousedown', cropDown, true);
   S.svg.removeEventListener('mousemove', cropMove, true);
   S.svg.removeEventListener('mouseup', cropUp, true);
-  document.removeEventListener('keydown', cropEsc, true);
-  if (_cropRectEl) { _cropRectEl.remove(); _cropRectEl = null; }
-  _cropStart = null;
+  document.removeEventListener('keydown', cropKeys, true);
+  if (_cropLayer) { _cropLayer.remove(); _cropLayer = null; }
+  const bar = document.getElementById('crop-confirm-bar');
+  if (bar) bar.remove();
 }
 
-function cropEsc(e) {
-  if (e.key !== 'Escape') return;
-  e.preventDefault(); e.stopPropagation();
-  exitCropMode();
+function cropKeys(e) {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); exitCropMode(); return; }
+  if (e.key === 'Enter' && _cropSel) { e.preventDefault(); e.stopPropagation(); confirmCrop(); }
 }
 
-// One button, two jobs: crop when there is none, reset when there is. A
-// coach who has cropped wants the way back more than a second crop, and can
-// crop again immediately afterwards.
 window.togglePitchCrop = async function () {
   const { clearPitchCrop } = await import('./pitch.js');
   if (S.pitchCrop) {
