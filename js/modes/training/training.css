@@ -237,7 +237,8 @@ body.training-mode #topbar-export-btn { display: none !important; }
    Training (landing, drill editor, session editor). */
 body.training-mode #notes-toggle-btn,
 body.training-mode #notes-panel { display: none !important; }
-body.training-mode #topbar-drill-save-btn { display: none !important; }
+body.training-mode #topbar-drill-save-btn,
+body.training-mode #drill-share-pill { display: none !important; }
 
 
 /* ═══ DRILL EDITOR ═════════════════════════════════════════════════════════ */
@@ -270,6 +271,9 @@ body.training-drill-mode #topbar-save-btn { display: none !important; }
 body.training-drill-mode #topbar-export-btn { display: none !important; }
 body.training-drill-mode #topbar-drill-save-btn,
 body.training-drill-mode #topbar-drill-back-btn { display: inline-flex !important; }
+/* The share choice travels with the save button: both appear only in the
+   drill editor, where the drill is actually being written. */
+body.training-drill-mode #drill-share-pill { display: inline-flex !important; }
 /* Hide the right-panel Edit Team tab in drill mode (drills don't have team rosters) */
 body.training-drill-mode #tab-players { display: none !important; }
 
@@ -706,7 +710,8 @@ body.training-session-mode #current-analysis-bar { display: none !important; }
 body.training-session-mode #topbar-share-btn { display: none !important; }
 body.training-session-mode #topbar-save-btn { display: none !important; }
 body.training-session-mode #topbar-export-btn { display: none !important; }
-body.training-session-mode #topbar-drill-save-btn { display: none !important; }
+body.training-session-mode #topbar-drill-save-btn,
+body.training-session-mode #drill-share-pill { display: none !important; }
 body.training-session-mode #topbar-session-save-btn { display: inline-flex !important; }
 
 .training-session-editor {
@@ -1081,3 +1086,7 @@ a.training-action-card-lib { text-decoration: none; color: inherit; display: blo
   color: #0d1a12; background: var(--accent);
   padding: 2px 6px; border-radius: 4px;
 }
+
+/* Signed out there is nothing to share, so the pill goes — this beats the
+   mode rules above because it is both later and more specific. */
+body.training-drill-mode #drill-share-pill.is-hidden { display: none !important; }

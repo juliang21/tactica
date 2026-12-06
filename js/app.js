@@ -29,7 +29,7 @@ import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAn
 import { onAuthChange, getCurrentUser } from './auth.js';
 // access-check.js kept for future reactivation (Turkey/email blocking disabled)
 // import { shouldBlockUser, shouldBlockAnonymous, showMaintenanceOverlay, isBlockedEmail } from './access-check.js';
-import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnalysis, markUserReviewed, getLandingStats } from './firestore.js?v=9';
+import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnalysis, markUserReviewed, getLandingStats, getLibraryOptOut, setLibraryOptOut } from './firestore.js?v=9';
 import { hideUpgradePrompt, setUserTier, updateLockedUI, initSubscriptionListener, stopSubscriptionListener, startCheckout, openManageSubscription, isPro } from './subscription.js';
 import './features/feedback.js';
 import './features/bundles.js';
@@ -256,6 +256,46 @@ window.layerBringToFront = layerBringToFront;
 window.layerBringForward = layerBringForward;
 window.layerSendBackward = layerSendBackward;
 window.layerSendToBack = layerSendToBack;
+
+// ─── Drill Library participation ────────────────────────────────────────────
+// The account switch. Its value is cached here because the per-drill
+// checkbox needs it as a default every time a drill is opened, and that must
+// not be a network round trip each time.
+let _libraryOptOut = false;
+window.__libraryOptOut = () => _libraryOptOut;
+
+async function loadLibraryPreference(user) {
+  const row = document.getElementById('app-menu-library-share');
+  const divider = document.getElementById('app-menu-library-divider');
+  const show = !!user;
+  if (row) row.style.display = show ? '' : 'none';
+  if (divider) divider.style.display = show ? '' : 'none';
+  if (!show) return;
+  _libraryOptOut = await getLibraryOptOut(user.uid);
+  const cb = document.getElementById('library-share-toggle');
+  if (cb) cb.checked = !_libraryOptOut;   // the switch reads "share", the flag stores "opt out"
+}
+
+window.setLibraryShareAccount = async function (share) {
+  const u = getCurrentUser();
+  if (!u) return;
+  _libraryOptOut = !share;
+  try {
+    await setLibraryOptOut(u.uid, !share);
+    showNotification(share
+      ? 'Your drills can appear in the Drill Library.'
+      : 'Your drills are out of the Drill Library. Drills other coaches already saved stay with them.',
+      'success', 4500);
+    logAction(u.uid, u.email, 'library_share_account', { share }).catch(() => {});
+  } catch (e) {
+    _libraryOptOut = share;   // put it back; the write did not land
+    const cb = document.getElementById('library-share-toggle');
+    if (cb) cb.checked = !_libraryOptOut;
+    showNotification('Could not save that setting. Please try again.', 'error', 4000);
+  }
+};
+
+
 
 // ─── Crop the pitch ─────────────────────────────────────────────────────────
 // Drag a rectangle; the board then shows only that part. The crop is a
@@ -6749,6 +6789,7 @@ function updateLibraryEntry(user) {
 onAuthChange(async (user) => {
   updateAuthUI(user);
   updateLibraryEntry(user);
+  loadLibraryPreference(user);
   closeAuthModal(true);
 
   // ─── Subscription listener ─────────────────────────────────────────────────

@@ -623,7 +623,40 @@ function blankDrill() {
 // The drill name input lives at the top of the Drill tab in the left panel.
 function drillNameEl() { return document.getElementById('drill-name-input-panel'); }
 
+// ─── Drill Library: this drill's choice ─────────────────────────────────────
+// Three states, stored as libraryShare: true, false, or absent meaning
+// "whatever the account says". The checkbox only ever shows two, so an
+// untouched drill keeps following the account — change the account setting
+// and every drill that never made its own choice follows.
+let _drillShareChoice = null;   // null = inherit
+
+function accountSharesDrills() {
+  try { return !(window.__libraryOptOut && window.__libraryOptOut()); }
+  catch (e) { return true; }
+}
+
+function syncDrillShareUI() {
+  const pill = document.getElementById('drill-share-pill');
+  const cb = document.getElementById('drill-share-toggle');
+  if (!pill || !cb) return;
+  // CSS drives visibility by mode with !important, so signed-out hiding goes
+  // through a class rather than an inline style it would lose to.
+  pill.classList.toggle('is-hidden', !getCurrentUser());
+  cb.checked = _drillShareChoice === null ? accountSharesDrills() : _drillShareChoice;
+}
+
+export function setDrillShareChoice(share) {
+  _drillShareChoice = !!share;
+  syncDrillShareUI();
+  track('library_share_drill', { share: !!share });
+}
+window.setDrillShareChoice = setDrillShareChoice;
+
 function applyDrillToForm(drill) {
+  // An existing drill shows its own choice; a new one starts on the account's.
+  _drillShareChoice = (drill && typeof drill.libraryShare === 'boolean')
+    ? drill.libraryShare : null;
+  syncDrillShareUI();
   const nameEl = drillNameEl();
   if (nameEl) nameEl.value = drill.name || '';
   document.getElementById('drill-num-players').value = drill.numPlayers ?? 10;
@@ -658,7 +691,12 @@ function readDrillFromForm() {
     offensive: tagsFor('offensive'),
     defensive: tagsFor('defensive'),
   };
-  return { name, numPlayers, duration, category, description, coachingPoints, variants, objectives, equipment: countEquipment() };
+  // Only written when the coach actually chose for this drill. Leaving it
+  // absent is what keeps the drill following the account setting.
+  const libraryShare = _drillShareChoice;
+  return { name, numPlayers, duration, category, description, coachingPoints, variants,
+           objectives, equipment: countEquipment(),
+           ...(libraryShare === null ? {} : { libraryShare }) };
 }
 
 // ─── Auto equipment list ─────────────────────────────────────────────────────

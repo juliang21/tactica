@@ -259,3 +259,22 @@ function sanitizeData(data) {
   }
   return clean;
 }
+
+// ─── Drill Library participation ────────────────────────────────────────────
+// Account-level switch, stored on the coach's own user doc so the rules
+// already allow them to write it. Absent means taking part: that is the
+// state every drill saved before the library existed is in, and flipping
+// the meaning of "absent" would silently withdraw them all.
+export async function getLibraryOptOut(uid) {
+  try {
+    const snap = await getDoc(doc(db, 'tactica_users', uid));
+    return !!(snap.exists() && snap.data().libraryOptOut === true);
+  } catch (e) {
+    return false;
+  }
+}
+
+export async function setLibraryOptOut(uid, optedOut) {
+  const ref = doc(db, 'tactica_users', uid);
+  await setDoc(ref, { libraryOptOut: !!optedOut, libraryOptOutAt: Date.now() }, { merge: true });
+}
