@@ -100,9 +100,19 @@ export function togglePitchFlip() {
 
 // ─── Rebuild from current toggle states ─────────────────────────────────────
 export function updatePitchFromToggles() {
-  const layout = getToggledLayout();
+  applyLayout(getToggledLayout());
+}
+
+// The one place a layout change happens. Both entry points go through it —
+// the panel's toggles and the loader below — because the crop has to be
+// dropped on a change and doing that in only one of them meant picking a new
+// pitch size while a crop was active left the old rectangle framing the new
+// drawing.
+function applyLayout(layout) {
+  if (S.currentPitchLayout !== layout) S.setPitchCropState(null);
   S.setCurrentPitchLayout(layout);
   rebuildPitch();
+  syncCropUI();
 }
 
 // ─── Legacy setPitch (used by storage.js for loading saved analyses) ────────
@@ -111,7 +121,9 @@ export function setPitch(layout, flipped) {
   if (layout.startsWith('half-h')) {
     layout = layout.replace('half-h', 'half-v');
   }
-  S.setCurrentPitchLayout(layout);
+  // A crop is a rectangle of a particular layout. Carrying it onto a
+  // different one would frame something the coach never chose — applyLayout
+  // at the end of this function drops it.
   S.setPitchFlipped(!!flipped);
 
   // Sync toggles to match the loaded layout
@@ -150,7 +162,7 @@ export function setPitch(layout, flipped) {
   if (gridVEl) gridVEl.checked = hasGridV;
   if (goalsEl) goalsEl.checked = hasGoals;
 
-  rebuildPitch();
+  applyLayout(layout);
 }
 
 export function setPitchColor(dotEl) {
@@ -203,6 +215,43 @@ export function setPitchLineColor(dotEl) {
   rebuildPitch();
 }
 
+// ─── Crop ───────────────────────────────────────────────────────────────────
+// Working on part of a pitch — a final third, a wide channel — without
+// drawing a new layout for every shape a coach might want. The crop is just
+// a viewBox, so the markings underneath are the real ones, clipped.
+function applyCropToSvg(svgEl, fullW, fullH) {
+  const c = S.pitchCrop;
+  if (!c) return;
+  // Clamp to the layout it was taken from. A saved crop can outlive a layout
+  // change or a migration, and a viewBox outside the drawing shows nothing.
+  const x = Math.max(0, Math.min(c.x, fullW - 20));
+  const y = Math.max(0, Math.min(c.y, fullH - 20));
+  const w = Math.max(20, Math.min(c.w, fullW - x));
+  const h = Math.max(20, Math.min(c.h, fullH - y));
+  svgEl.setAttribute('width', Math.round(w));
+  svgEl.setAttribute('height', Math.round(h));
+  svgEl.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+}
+
+// Set or clear the crop and redraw. Pass null to go back to the full pitch:
+// nothing on the board moves, the window just widens again.
+export function setPitchCrop(rect) {
+  S.setPitchCropState(rect || null);
+  rebuildPitch();
+  syncCropUI();
+}
+export function clearPitchCrop() { setPitchCrop(null); }
+
+// The panel shows one of two things: "Crop pitch" or "Reset crop".
+export function syncCropUI() {
+  const btn = document.getElementById('pitch-crop-btn');
+  if (!btn) return;
+  const on = !!S.pitchCrop;
+  btn.classList.toggle('active', on);
+  const label = btn.querySelector('.pitch-crop-label');
+  if (label) label.textContent = on ? 'Reset crop' : 'Crop pitch';
+}
+
 export function rebuildPitch() {
   if (S.appMode === 'image') return;
 
@@ -247,6 +296,10 @@ export function rebuildPitch() {
   svgEl.setAttribute('width', W);
   svgEl.setAttribute('height', H);
   svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  // A crop narrows the window onto this same drawing. It is applied AFTER the
+  // layout sets the full box, because rebuildPitch runs on every colour,
+  // grid and goal change and would otherwise silently undo the crop.
+  applyCropToSvg(svgEl, W, H);
   fitPitchToViewport();
 
   // Update stripe pattern — 9 stripes per half (18 total on a full pitch).

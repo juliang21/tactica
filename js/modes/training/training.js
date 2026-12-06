@@ -269,8 +269,10 @@ async function applyBoardState(state) {
   if (!state) { silentClearPitch(); return; }
   // Pitch layout/colors are global; we restore them too so the drill loads consistently.
   if (state.pitchLayout) {
-    const { setPitch } = await import('../../pitch.js');
+    const { setPitch, setPitchCrop } = await import('../../pitch.js');
     setPitch(state.pitchLayout, state.pitchFlipped);
+    // After setPitch, which clears the crop whenever the layout changes.
+    if (state.pitchCrop) setPitchCrop(state.pitchCrop);
   }
   if (state.pitchColors) {
     S.pitchColors.s1 = state.pitchColors.s1;

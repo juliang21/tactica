@@ -25,6 +25,13 @@ export let arrowStart = null;
 export let arrowPreview = null;
 export let currentPitchLayout = 'full-h';
 export let pitchFlipped = false;
+// A crop is a sub-rectangle of the CURRENT layout, in pitch coordinates:
+// {x, y, w, h} or null. It is applied as the SVG's viewBox, which means
+// elements keep the coordinates they were placed at, exports pick it up for
+// free (export.js reads viewBox), and clearing it restores the full pitch
+// with nothing moved. Changing layout drops it — a crop of a full pitch
+// means nothing on a half one.
+export let pitchCrop = null;
 export let pitchColors = { s1: '#3a7a38', s2: '#367035', line: 'rgba(255,255,255,0.55)' };
 export let exportFmt = 'png';
 
@@ -104,6 +111,7 @@ export function setArrowStart(v) { arrowStart = v; }
 export function setArrowPreview(v) { arrowPreview = v; }
 export function setCurrentPitchLayout(v) { currentPitchLayout = v; }
 export function setPitchFlipped(v) { pitchFlipped = v; }
+export function setPitchCropState(v) { pitchCrop = v; }
 export function setExportFmt(v) { exportFmt = v; }
 export let dragSvg = null;
 export function setDragSvg(v) { dragSvg = v; }

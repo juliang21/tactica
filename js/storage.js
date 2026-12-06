@@ -46,6 +46,9 @@ export function captureState() {
     appMode: S.appMode,
     pitchLayout: S.currentPitchLayout,
     pitchFlipped: S.pitchFlipped || false,
+    // Null when the whole pitch is in view. Saved with the layout it belongs
+    // to, so a reload frames exactly what the coach framed.
+    pitchCrop: S.pitchCrop || null,
     pitchColors: { ...S.pitchColors },
     teamColors: { ...S.teamColors },
     gkColors: { ...S.gkColors },
@@ -185,8 +188,11 @@ export async function loadAnalysis(id, onReady) {
 
   const d = analysis.data;
   if (d.pitchLayout) {
-    import('./pitch.js').then(({ setPitch }) => {
+    import('./pitch.js').then(({ setPitch, setPitchCrop }) => {
       setPitch(d.pitchLayout, d.pitchFlipped);
+      // After setPitch: it clears any crop when the layout changes, so
+      // restoring first would be undone.
+      if (d.pitchCrop) setPitchCrop(d.pitchCrop);
       if (d.pitchColors) {
         S.pitchColors.s1 = d.pitchColors.s1;
         S.pitchColors.s2 = d.pitchColors.s2;

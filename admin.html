@@ -1272,6 +1272,7 @@ function renderFeatureStats(actions, activeUsers) {
   const features = [
     ['Element Selected', 'element_selected'], ['Element Inserted', 'element_inserted'],
     ['Toolbar Toggle', 'feature_toolbar_toggle'], ['Pitch Change', 'feature_pitch_change'],
+    ['Pitch Crop', 'feature_pitch_crop'],
     ['Image Upload', 'feature_image_upload'], ['Formation', 'feature_formation'],
     ['Club Team', 'feature_club_team'], ['National Team', 'feature_national_team'],
     ['Custom Color', 'feature_custom_color'], ['Animation', 'feature_animation'],
@@ -1340,6 +1341,10 @@ const FEATURE_CONFIGS_TACTICAL = [
     { label: 'Share', action: 'share_created', metaKey: null, filterFn: inMode('pitch') },
   ]},
   { label: 'Pitch Type', action: 'feature_pitch_change', metaKey: 'type', filterFn: a => inMode('pitch')(a) && a.meta && a.meta.type },
+  // Broken down by the layout being cropped: which presets leave coaches
+  // reaching for a shape the grid does not offer is the question worth
+  // answering here — the answer may be a preset we should just ship.
+  { label: 'Pitch Crop', action: 'feature_pitch_crop', metaKey: 'layout', filterFn: inMode('pitch') },
   { label: 'Pitch Color', action: 'feature_pitch_color', metaKey: 'color', filterFn: a => inMode('pitch')(a) && a.meta && a.meta.color,
     legacyAction: 'feature_pitch_change', legacyFilterFn: a => inMode('pitch')(a) && a.meta && a.meta.color,
     normalizeFn: (counts, sessionSets, userSets) => {

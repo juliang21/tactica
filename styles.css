@@ -3729,3 +3729,17 @@ html.drill-route #notes-toggle-btn,
 html.drill-route #mobile-panel-toggle { display: none !important; }
 html.drill-route #canvas-wrap { visibility: hidden; }
 html.drill-route.drill-ready #canvas-wrap { visibility: visible; }
+
+/* ── Crop the pitch ──────────────────────────────────────────────────────
+   The button lives with Flip direction and lights up while a crop is in
+   force, because that state is otherwise invisible once you stop looking at
+   the board. */
+.pitch-crop-btn.active {
+  color: var(--accent);
+  border-color: rgba(52,211,153,0.45);
+  background: rgba(52,211,153,0.10);
+}
+/* While choosing the area the pitch is a canvas, not a board: a crosshair,
+   and nothing underneath reacting to the drag. */
+body.cropping-pitch #pitch-svg { cursor: crosshair; }
+body.cropping-pitch #pitch-svg [data-type] { pointer-events: none !important; }

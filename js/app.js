@@ -257,6 +257,133 @@ window.layerBringForward = layerBringForward;
 window.layerSendBackward = layerSendBackward;
 window.layerSendToBack = layerSendToBack;
 
+// ─── Crop the pitch ─────────────────────────────────────────────────────────
+// Drag a rectangle; the board then shows only that part. The crop is a
+// viewBox (see pitch.js), so nothing on the board moves, markings stay real
+// rather than redrawn, and exports follow automatically.
+//
+// Entering crop mode takes over the pointer with capture-phase listeners:
+// the select tool's marquee and every placement handler live on the same
+// SVG, and a drag meant to frame the final third must not also drop a player
+// in it.
+let _cropping = false;
+let _cropStart = null;
+let _cropRectEl = null;
+const CROP_MIN = 40;   // smaller than this is a mis-click, not a crop
+
+function cropPoint(e) {
+  const p = S.getSVGPoint(e);
+  const vb = S.svg.viewBox.baseVal;
+  return {
+    x: Math.max(vb.x, Math.min(p.x, vb.x + vb.width)),
+    y: Math.max(vb.y, Math.min(p.y, vb.y + vb.height)),
+  };
+}
+
+function cropDown(e) {
+  if (!_cropping) return;
+  e.preventDefault(); e.stopPropagation();
+  _cropStart = cropPoint(e);
+  if (_cropRectEl) _cropRectEl.remove();
+  _cropRectEl = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  _cropRectEl.setAttribute('class', 'crop-preview');
+  _cropRectEl.setAttribute('fill', 'rgba(52,211,153,0.12)');
+  _cropRectEl.setAttribute('stroke', '#34D399');
+  _cropRectEl.setAttribute('stroke-width', '2');
+  _cropRectEl.setAttribute('stroke-dasharray', '7 5');
+  _cropRectEl.setAttribute('pointer-events', 'none');
+  S.svg.appendChild(_cropRectEl);
+}
+
+function cropMove(e) {
+  if (!_cropping || !_cropStart || !_cropRectEl) return;
+  e.preventDefault(); e.stopPropagation();
+  const p = cropPoint(e);
+  const x = Math.min(_cropStart.x, p.x), y = Math.min(_cropStart.y, p.y);
+  const w = Math.abs(p.x - _cropStart.x), h = Math.abs(p.y - _cropStart.y);
+  _cropRectEl.setAttribute('x', x); _cropRectEl.setAttribute('y', y);
+  _cropRectEl.setAttribute('width', w); _cropRectEl.setAttribute('height', h);
+}
+
+async function cropUp(e) {
+  if (!_cropping || !_cropStart) return;
+  e.preventDefault(); e.stopPropagation();
+  const p = cropPoint(e);
+  const x = Math.min(_cropStart.x, p.x), y = Math.min(_cropStart.y, p.y);
+  const w = Math.abs(p.x - _cropStart.x), h = Math.abs(p.y - _cropStart.y);
+  _cropStart = null;
+  if (_cropRectEl) { _cropRectEl.remove(); _cropRectEl = null; }
+
+  if (w < CROP_MIN || h < CROP_MIN) {
+    showNotification('Drag a larger area to crop.', 'info', 2500);
+    return;   // stay in crop mode so they can simply try again
+  }
+  exitCropMode();
+  S.pushUndo();
+  const { setPitchCrop } = await import('./pitch.js');
+  setPitchCrop({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) });
+  maybeSendPitchSnapshot();
+  const u = getCurrentUser();
+  if (u) {
+    logAction(u.uid, u.email, 'feature_pitch_crop', {
+      layout: S.currentPitchLayout,
+      w: Math.round(w), h: Math.round(h),
+      // Share of the layout kept, which is the interesting part: is a coach
+      // framing a corner or trimming an edge?
+      areaPct: Math.round((w * h) / (S.svg.viewBox.baseVal.width * S.svg.viewBox.baseVal.height) * 100),
+    }).catch(() => {});
+  }
+  showNotification('Pitch cropped — Reset crop in the Pitch tab to undo.', 'success', 3500);
+}
+
+function enterCropMode() {
+  if (_cropping) return;
+  _cropping = true;
+  document.body.classList.add('cropping-pitch');
+  deselect();
+  S.svg.addEventListener('mousedown', cropDown, true);
+  S.svg.addEventListener('mousemove', cropMove, true);
+  S.svg.addEventListener('mouseup', cropUp, true);
+  document.addEventListener('keydown', cropEsc, true);
+  showNotification('Drag on the pitch to choose the area. Esc to cancel.', 'info', 4000);
+}
+
+function exitCropMode() {
+  if (!_cropping) return;
+  _cropping = false;
+  document.body.classList.remove('cropping-pitch');
+  S.svg.removeEventListener('mousedown', cropDown, true);
+  S.svg.removeEventListener('mousemove', cropMove, true);
+  S.svg.removeEventListener('mouseup', cropUp, true);
+  document.removeEventListener('keydown', cropEsc, true);
+  if (_cropRectEl) { _cropRectEl.remove(); _cropRectEl = null; }
+  _cropStart = null;
+}
+
+function cropEsc(e) {
+  if (e.key !== 'Escape') return;
+  e.preventDefault(); e.stopPropagation();
+  exitCropMode();
+}
+
+// One button, two jobs: crop when there is none, reset when there is. A
+// coach who has cropped wants the way back more than a second crop, and can
+// crop again immediately afterwards.
+window.togglePitchCrop = async function () {
+  const { clearPitchCrop } = await import('./pitch.js');
+  if (S.pitchCrop) {
+    S.pushUndo();
+    clearPitchCrop();
+    maybeSendPitchSnapshot();
+    const u = getCurrentUser();
+    if (u) logAction(u.uid, u.email, 'feature_pitch_crop_reset', {}).catch(() => {});
+    return;
+  }
+  enterCropMode();
+};
+
+
+
 // ─── Lock in place ──────────────────────────────────────────────────────────
 // A zone is the case that needs this. It is a big translucent shape and it
 // catches every click inside its bounds, so dropping players "on" a rondo
@@ -6336,8 +6463,10 @@ async function enterSharedView(shareId) {
 function renderSharedPitch(data) {
   if (!data) return Promise.resolve();
   // Use the same restore logic as loadAnalysis in storage.js
-  const pitchReady = import('./pitch.js').then(({ setPitch }) => {
+  const pitchReady = import('./pitch.js').then(({ setPitch, setPitchCrop }) => {
     setPitch(data.pitchLayout || 'full-h');
+    // setPitch drops the crop on a layout change, so this comes after it.
+    if (data.pitchCrop) setPitchCrop(data.pitchCrop);
     if (data.pitchColors) {
       S.pitchColors.s1 = data.pitchColors.s1;
       S.pitchColors.s2 = data.pitchColors.s2;
