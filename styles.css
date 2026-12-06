@@ -558,6 +558,14 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
   padding: var(--space-4);
   border-bottom: 1px solid var(--border);
 }
+/* The Edit Team pane stacks four sections of controls; at 16px all round it
+   ran well past a laptop screen. Trimming the vertical padding only keeps
+   the horizontal rhythm intact. */
+#pane-players .panel-section { padding-top: 11px; padding-bottom: 11px; }
+/* .field-group is a flex column, so the space between its label and its
+   control is `gap`, not a margin — overriding margin-bottom did nothing. */
+#pane-players .field-group { gap: 5px; margin-bottom: 11px; }
+#pane-players .field-group:last-child { margin-bottom: 0; }
 .panel-section:last-child { border-bottom: none; }
 /* Image Analysis panel: a bit more breathing room between the few sections
    so they don't read as cramped. */
@@ -832,7 +840,16 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
 .name-color-row { display: flex; gap: 6px; flex-wrap: wrap; }
 /* 4px: swatches are one control (a palette), not a list of separate ones.
    Also load-bearing — a row has ~1px of slack, so a wider gap re-wraps it. */
-.picker-row { display: flex; gap: var(--space-1); align-items: center; flex-wrap: wrap; padding: 0 var(--space-0); }
+/* Eight swatches plus the + button did not fit the panel at 28px, so every
+   colour row silently wrapped to two lines — 60px of panel for one row of
+   circles, twice over. 24px with a tighter gap fits them all on one line and
+   halves the row. The wrap stays as a fallback for a narrower panel. */
+.picker-row {
+  display: flex; gap: 5px; align-items: center; flex-wrap: wrap;
+  padding: 0 var(--space-0);
+}
+.picker-row .custom-swatch,
+.picker-row .color-swatch.mini { width: 24px; height: 24px; }
 .color-swatch.mini { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; }
 .no-bg-swatch {
   background: transparent !important;
