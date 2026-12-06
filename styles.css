@@ -1365,18 +1365,27 @@ input[type=range]::-webkit-slider-thumb {
 .pitch-visual-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 5px;
 }
+/* Not square. The icons are pitches — wider than tall, or at most as tall as
+   wide — so aspect-ratio: 1 was padding empty space above and below every
+   one of ten tiles and pushing Crop and Flip below the fold. A fixed height
+   that fits the tallest icon says the same thing in two thirds of the room. */
 .pitch-visual-btn {
   display: flex; align-items: center; justify-content: center;
-  padding: 8px 4px;
+  height: 40px; padding: 4px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-dim);
   cursor: pointer;
   transition: all 0.15s;
-  aspect-ratio: 1;
+}
+/* The icons carry their own width/height attributes, which would overflow
+   the shorter tile; let them scale down and keep their proportions. */
+.pitch-visual-btn svg {
+  max-width: 100%; max-height: 100%;
+  width: auto; height: auto;
 }
 .pitch-visual-btn:hover {
   border-color: var(--text-dim);
