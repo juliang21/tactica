@@ -344,11 +344,15 @@ onAuthStateChanged(auth, (user) => {
 // Three questions this beta has to answer: do coaches open the library, do
 // they open a drill once there, and do they take one. Logged with mode
 // 'training' so the admin groups them with the rest of Session Builder.
-// Bumped by hand on each change. Printed on screen so "is this the new
-// page?" is answerable by looking, instead of by trusting a hard reload —
-// GitHub Pages serves this HTML with max-age=600 and a stale copy has
-// already cost several rounds of debugging.
-const BUILD = 'b9';
+// Bumped by hand on each change. GitHub Pages serves this HTML with
+// max-age=600, so "is this the new page?" is a real question — but it is OUR
+// question, not a coach's. It goes to the console and onto <html> as a
+// data attribute, never into anything on screen.
+const BUILD = 'b10';
+try {
+  document.documentElement.dataset.build = BUILD;
+  console.info('[drill library] build', BUILD);
+} catch (e) {}
 
 // What to translate INTO. The app stores the coach's chosen language under
 // tactica_lang (js/i18n.js owns that key); fall back to the browser. A drill
@@ -387,13 +391,13 @@ const EMBED_CB = Date.now();
 
 async function load() {
   const el = document.getElementById('loading');
-  el.textContent = 'Loading drills… (build ' + BUILD + ')';
+  el.textContent = 'Loading drills…';
   el.style.display = 'block';
 
   // A call that never settles used to leave "Loading…" on screen for two
   // minutes with nothing to go on. Say so at 12s, and say what to check.
   const watchdog = setTimeout(() => {
-    el.innerHTML = 'Still waiting on the server (build ' + BUILD + ').<br>' +
+    el.innerHTML = 'Still waiting on the server.<br>' +
       '<span style="font-size:12px;color:#888">listDrillsForReview has not responded. ' +
       'If this never clears, the Console will have the reason.</span>';
   }, 12000);
@@ -413,7 +417,7 @@ async function load() {
   } catch (e) {
     clearTimeout(watchdog);
     document.getElementById('loading').innerHTML =
-      'Could not load drills (build ' + BUILD + '): ' + escapeHtml(e.message || String(e));
+      'Could not load drills: ' + escapeHtml(e.message || String(e));
   }
 }
 
@@ -431,7 +435,6 @@ function renderMeta(res) {
     `from ${coaches} coaches`,
     `· ${withDesc} also have a description (${pct(withDesc, res.returned)}%)`,
     `· <strong>${withAnim}</strong> animate`,
-    `<span style="color:#555">· build ${BUILD}</span>`,
   ];
   // The size of a real library is the count of DISTINCT drills, not of rows.
   if (typeof res.uniqueCount === 'number') {

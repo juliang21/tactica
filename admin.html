@@ -1769,16 +1769,17 @@ function renderTrainingLibraryStats() {
       <div class="sub">${t.avgDrillsPerSession || 0} drills per session</div></div>
     <div class="stat-card"><div class="label">Drills but No Session</div><div class="value">${t.coachesDrillsButNoSession || 0}</div>
       <div class="sub">${sessionRate}% of drill-makers compose a session</div></div>
-    <div class="stat-card"><div class="label">Avg Drill Length</div><div class="value">${t.avgDurationMin || 0}<span style="font-size:14px"> min</span></div></div>
-    <div class="stat-card"><div class="label">Snapshot Age</div><div class="value">${ago === null ? '—' : ago + 'h'}</div>
-      <div class="sub">refreshes daily</div></div>`;
+    <div class="stat-card"><div class="label">Avg Drill Length</div><div class="value">${t.avgDurationMin || 0}<span style="font-size:14px"> min</span></div></div>`;
 
   // Library depth — the curve that decides where a free-tier cap would sit.
   const buckets = t.depthBuckets || {};
   const order = ['1-4', '5-19', '20+'];
   const totalCoaches = order.reduce((n, k) => n + (buckets[k] || 0), 0);
   const maxB = Math.max(1, ...order.map(k => buckets[k] || 0));
-  let dHtml = `<div style="color:#888;font-size:11px;margin-bottom:8px">Library depth: How many drills each coach has &middot; all-time &middot; sets where a free cap would bite</div>`;
+  let dHtml = `<div style="color:#666;font-size:10.5px;margin-bottom:12px">`
+    + `Daily snapshot of the whole library${ago === null ? '' : ', refreshed ' + ago + 'h ago'}`
+    + ` &middot; not filtered by the date picker above</div>`;
+  dHtml += `<div style="color:#888;font-size:11px;margin-bottom:8px">Library depth: How many drills each coach has &middot; all-time &middot; sets where a free cap would bite</div>`;
   order.forEach(k => {
     const v = buckets[k] || 0;
     const share = totalCoaches ? Math.round((v / totalCoaches) * 100) : 0;
