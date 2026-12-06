@@ -68,7 +68,7 @@ try {
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=66">
-<link rel="stylesheet" href="/js/modes/training/training.css?v=15">
+<link rel="stylesheet" href="/js/modes/training/training.css?v=18">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -583,6 +583,34 @@ try {
       </div>
     </div>
 
+    <!-- Drill Library promo. Shown at most 3 times, never alongside the
+         first-run welcome overlay, and never again once dismissed for good. -->
+    <div id="library-promo-overlay" class="training-welcome-overlay" style="display:none">
+      <div class="training-welcome-card library-promo-card">
+        <button class="training-welcome-close" onclick="dismissLibraryPromo()" aria-label="Close">&times;</button>
+        <div class="training-welcome-eyebrow">New in Session Builder</div>
+        <h2 class="training-welcome-title">The Drill Library is open.</h2>
+        <p class="training-welcome-sub">
+          <strong id="library-promo-count">Drills</strong> built by other coaches — browse them,
+          watch the animations, and add the ones you like straight to your own drills.
+        </p>
+        <div class="library-promo-art">
+          <span class="library-promo-chip">Warm-up</span>
+          <span class="library-promo-chip">Possession</span>
+          <span class="library-promo-chip">Small-sided game</span>
+          <span class="library-promo-chip">Phase of play</span>
+          <span class="library-promo-chip">Technical</span>
+        </div>
+        <div class="training-welcome-actions library-promo-actions">
+          <label class="library-promo-never">
+            <input type="checkbox" id="library-promo-never">
+            <span>Don't show this again</span>
+          </label>
+          <button class="training-welcome-btn" onclick="openLibraryFromPromo()">Browse the library</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ── DRILL EDITOR VIEW ── -->
     <div class="training-drill-editor" data-training-view="drill-editor" style="display:none">
       <!-- Left panel: Insert toolbox + back link to library -->
@@ -821,7 +849,7 @@ try {
             <span class="training-action-chip">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>
             </span>
-            <span class="training-action-title">Drill Library <span class="training-beta-tag">BETA</span></span>
+            <span class="training-action-title">Drill Library <span class="training-beta-tag">NEW</span></span>
             <span class="training-action-desc">Browse drills other coaches have built, watch the animation, and add the ones you like to your own drills.</span>
             <span class="training-action-go">Browse the library <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h9M8 4l4 4-4 4"/></svg></span>
           </span>
@@ -1129,6 +1157,19 @@ try {
 
   <!-- ══ TAB: DRILL (Training drill metadata) ══ -->
   <div id="pane-drill" class="tab-pane" style="display:none">
+    <!-- Standing entry to the library, in the builder itself: the moment a
+         coach is laying out a drill is the moment another coach's version of
+         it is worth a look. Hidden until app.js confirms access. -->
+    <a class="drill-lib-link" id="drill-lib-link" href="/drills-review.html" target="_blank" rel="noopener" style="display:none">
+      <span class="drill-lib-ico">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>
+      </span>
+      <span class="drill-lib-text">
+        <strong>Drill Library</strong>
+        <span>Browse drills from other coaches</span>
+      </span>
+      <span class="drill-lib-new">NEW</span>
+    </a>
     <div class="panel-section">
       <div class="drill-meta-section">
         <label class="drill-meta-label"><span data-i18n="form.drill-name">Drill name</span></label>
@@ -2981,7 +3022,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=8"></script>
-<script type="module" src="/js/app.js?v=117"></script>
+<script type="module" src="/js/app.js?v=120"></script>
 </body>
 </html>
 

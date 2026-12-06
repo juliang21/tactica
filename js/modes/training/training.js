@@ -40,6 +40,29 @@ function getShell() {
 // ─── Shell show/hide (called by mode registry) ──────────────────────────────
 const WELCOME_KEY = 'tactica_training_welcome_seen_v1';
 
+// ─── Drill Library promo ────────────────────────────────────────────────────
+// Shown when a coach opens Session Builder, at most three times, never again
+// once they opt out or follow it through. It is an announcement, not a
+// gate: every path out of it is one click, and the permanent rail on the
+// hero means dismissing it never costs them the library.
+const PROMO_COUNT_KEY = 'tactica_library_promo_shown_v1';
+const PROMO_DONE_KEY  = 'tactica_library_promo_done_v1';
+const PROMO_MAX_SHOWS = 3;
+
+function promoShownCount() {
+  try { return parseInt(localStorage.getItem(PROMO_COUNT_KEY) || '0', 10) || 0; }
+  catch (e) { return PROMO_MAX_SHOWS; }   // storage blocked → behave as "seen"
+}
+
+// Rounded DOWN to the nearest 50 and only claimed from 50 up, so the number
+// is one the library can always honour. 87 drills says "50+", not "nearly
+// 100" — a promo that oversells is worse than one that says nothing.
+function promoCountLabel(n) {
+  const floored = Math.floor((Number(n) || 0) / 50) * 50;
+  if (floored < 50) return 'Drills';
+  return floored + '+ drills';
+}
+
 export function showTrainingShell() {
   const shell = getShell();
   if (!shell) return;
@@ -56,6 +79,7 @@ export function showTrainingShell() {
   renderLibrary();
   // Show the welcome overlay on first entry
   maybeShowWelcome();
+  maybeShowLibraryPromo();
 }
 
 function maybeShowWelcome() {
@@ -66,6 +90,64 @@ function maybeShowWelcome() {
   if (overlay) overlay.style.display = 'flex';
   track('training_welcome_shown');
 }
+
+async function maybeShowLibraryPromo() {
+  // The promo only exists where the library does — same element app.js
+  // reveals for the standing entry in the builder.
+  const entry = document.getElementById('drill-lib-link');
+  if (!entry || entry.style.display === 'none') return;
+
+  // Never two modals at once: the first-run welcome owns the first visit.
+  const welcome = document.getElementById('training-welcome-overlay');
+  if (welcome && welcome.style.display === 'flex') return;
+
+  try { if (localStorage.getItem(PROMO_DONE_KEY)) return; } catch (e) { return; }
+  const shown = promoShownCount();
+  if (shown >= PROMO_MAX_SHOWS) return;
+
+  const overlay = document.getElementById('library-promo-overlay');
+  if (!overlay) return;
+  overlay.style.display = 'flex';
+  try { localStorage.setItem(PROMO_COUNT_KEY, String(shown + 1)); } catch (e) {}
+  track('library_promo_shown', { shownCount: shown + 1 });
+
+  // The count is cosmetic, so it is fetched after the promo is already up —
+  // a slow read must not delay or block the announcement.
+  try {
+    const { getLandingStats } = await import('../../firestore.js?v=9');
+    const stats = await getLandingStats();
+    const label = promoCountLabel(stats && stats.libraryDrills);
+    const el = document.getElementById('library-promo-count');
+    if (el) el.textContent = label;
+    const entryCount = document.querySelector('#drill-lib-link .drill-lib-text span');
+    if (entryCount && label !== 'Drills') entryCount.textContent = label + ' from other coaches';
+  } catch (e) {}
+}
+
+function closeLibraryPromo(done) {
+  const overlay = document.getElementById('library-promo-overlay');
+  if (overlay) overlay.style.display = 'none';
+  const never = document.getElementById('library-promo-never');
+  if (done || (never && never.checked)) {
+    try { localStorage.setItem(PROMO_DONE_KEY, '1'); } catch (e) {}
+  }
+}
+
+export function dismissLibraryPromo() {
+  const never = document.getElementById('library-promo-never');
+  track('library_promo_dismissed', { never: !!(never && never.checked) });
+  closeLibraryPromo(false);
+}
+window.dismissLibraryPromo = dismissLibraryPromo;
+
+export function openLibraryFromPromo() {
+  track('library_promo_opened');
+  // Following it through is the strongest "yes" there is, so it never asks
+  // again regardless of the checkbox.
+  closeLibraryPromo(true);
+  window.open('/drills-review.html', '_blank', 'noopener');
+}
+window.openLibraryFromPromo = openLibraryFromPromo;
 
 export function dismissTrainingWelcome() {
   const overlay = document.getElementById('training-welcome-overlay');

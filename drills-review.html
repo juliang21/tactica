@@ -32,6 +32,15 @@
   .header h1 { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 3px; color: #e2e2e2; }
   .header .badge { font-size: 10px; background: rgba(52,211,153,0.15); color: #34D399; padding: 3px 8px; border-radius: 6px; font-weight: 600; letter-spacing: 1px; }
   .header .spacer { flex: 1; }
+  .header-back {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.5px; font-weight: 600; color: #bdbdbd; text-decoration: none;
+    padding: 7px 13px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.14); background: #1b1b1b;
+    transition: all .15s;
+  }
+  .header-back:hover { color: #fff; border-color: rgba(255,255,255,.32); background: #242424; }
+  .header-back svg { display: block; }
 
   .loading { text-align: center; padding: 60px; color: #888; font-size: 14px; }
   .auth-gate { text-align: center; padding: 80px 20px; }
@@ -44,12 +53,6 @@
     box-shadow: 0 4px 16px rgba(52,211,153,0.35);
   }
 
-  .meta-bar {
-    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
-    margin: 20px 0 6px; color: #888; font-size: 12px;
-  }
-  .meta-bar strong { color: #e0e0e0; font-size: 13px; font-weight: 600; }
-  .warn { color: #fbbf24; }
 
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 22px; }
   .chip {
@@ -193,11 +196,6 @@
     color: #fbbf24; background: rgba(20,16,4,.82); backdrop-filter: blur(3px);
     border: 1px solid rgba(251,191,36,.3); padding: 3px 7px; border-radius: 5px;
   }
-  .toggle {
-    margin-left: auto; display: flex; align-items: center; gap: 7px;
-    color: #888; font-size: 12px; cursor: pointer; user-select: none;
-  }
-  .toggle input { accent-color: #34D399; cursor: pointer; }
 
   /* Detail */
   /* The sheet is a fixed-height column, not a long scrolling page: the board
@@ -274,6 +272,13 @@
   <h1>TÁCTICA</h1>
   <span class="badge">DRILL REVIEW</span>
   <div class="spacer"></div>
+  <!-- The library usually opens in its own tab, so "back" cannot mean the
+       browser's back button. This goes to Session Builder directly, which
+       also works when a coach lands here from a bookmark or a shared link. -->
+  <a class="header-back" href="/app/?mode=training">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H4M8 4L4 8l4 4"/></svg>
+    Session Builder
+  </a>
 </div>
 
 <div class="loading" id="loading">Loading…</div>
@@ -285,7 +290,6 @@
 </div>
 
 <div id="main" style="display:none">
-  <div class="meta-bar" id="meta"></div>
   <div class="chips" id="chips"></div>
   <div class="grid" id="grid"></div>
 </div>
@@ -409,7 +413,6 @@ async function load() {
     _drills = res.drills || [];
     document.getElementById('loading').style.display = 'none';
     document.getElementById('main').style.display = 'block';
-    renderMeta(res);
     renderChips();
     renderGrid();
     track('library_opened', { drills: res.returned, animated: _drills.filter(d => (d.frameCount || 0) >= 2).length });
@@ -421,40 +424,12 @@ async function load() {
   }
 }
 
-function renderMeta(res) {
-  const withDesc = _drills.filter(d => d.description).length;
-  // Server-side count: the page is never sent anything that identifies an
-  // author, so it cannot derive this itself — and should not be able to.
-  const coaches = res.coachCount || 0;
-  // Counted from what the page actually received, not from a separate
-  // aggregate — if the server stops sending frameCount this reads 0 and says
-  // so, instead of the grid quietly showing no animation markers.
-  const withAnim = _drills.filter(d => (d.frameCount || 0) >= 2).length;
-  const parts = [
-    `<strong>${res.categorisedTotal} categorised drills</strong>`,
-    `from ${coaches} coaches`,
-    `· ${withDesc} also have a description (${pct(withDesc, res.returned)}%)`,
-    `· <strong>${withAnim}</strong> animate`,
-  ];
-  // The size of a real library is the count of DISTINCT drills, not of rows.
-  if (typeof res.uniqueCount === 'number') {
-    parts.push(`· <strong>${res.uniqueCount} unique</strong>`);
-    if (res.duplicateCount > 0) {
-      parts.push(`<span class="warn">(${res.duplicateCount} duplicate${res.duplicateCount === 1 ? '' : 's'})</span>`);
-    }
-    parts.push(`· <strong>${res.uniqueShareable} unique + described</strong> — the real library size`);
-  }
-  if (res.truncated) {
-    parts.push(`<span class="warn">· showing the ${res.returned} most recently edited</span>`);
-  }
-  parts.push(`<label class="toggle"><input type="checkbox" id="hide-copies"> Hide copies</label>`);
-  document.getElementById('meta').innerHTML = parts.join(' ');
-  const cb = document.getElementById('hide-copies');
-  cb.checked = _hideCopies;
-  cb.onchange = () => { _hideCopies = cb.checked; renderChips(); renderGrid(); };
-}
-
-function pct(n, total) { return total ? Math.round((n / total) * 100) : 0; }
+// NOTE: the header used to carry the whole audit — categorised vs unique vs
+// described, duplicate counts, how many animate, a Hide-copies toggle. Every
+// one was a question about whether a library was worth building, not a
+// question a coach browsing drills has, so the bar is gone. The server still
+// returns those counts and they still drive the grid; they are just not
+// printed at anybody.
 
 // The function normalises all three objective arrays, but this page also has to
 // survive whatever shape an older client wrote. One missing key should not take

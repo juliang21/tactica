@@ -6602,13 +6602,22 @@ let _authInitialized = false;
 // the others are ADMIN_EMAILS in admin.html, isAdmin() in firestore.rules,
 // REVIEW_ADMINS in functions/index.js and ADMIN_EMAILS in drills-review.html.
 const LIBRARY_BETA_EMAILS = ['juliangenoud@gmail.com', 'carolina.pan.c@gmail.com'];
+// onAuthChange can fire more than once; the mode param applies on the first
+// pass only, or a coach who navigates away gets yanked back.
+let _modeParamApplied = false;
 function updateLibraryEntry(user) {
-  const card = document.getElementById('training-library-card');
-  if (!card) return;
   const show = !!(user && LIBRARY_BETA_EMAILS.includes(user.email));
-  card.style.display = show ? '' : 'none';
-  const row = card.parentElement;
-  if (row) row.classList.toggle('has-lib', show);
+  const card = document.getElementById('training-library-card');
+  if (card) {
+    card.style.display = show ? '' : 'none';
+    const row = card.parentElement;
+    if (row) row.classList.toggle('has-lib', show);
+  }
+  // The standing entry inside the drill builder. maybeShowLibraryPromo()
+  // reads this to decide whether the promo applies at all, so the two can
+  // never disagree about who has the library.
+  const link = document.getElementById('drill-lib-link');
+  if (link) link.style.display = show ? '' : 'none';
 }
 
 onAuthChange(async (user) => {
@@ -6833,6 +6842,24 @@ onAuthChange(async (user) => {
   }
   _authInitialized = true;
   await updateCurrentBar();
+
+  // ?mode=training lands straight in Session Builder. The Drill Library opens
+  // in its own tab and needs a way back; without this, "back to Session
+  // Builder" could only reach the Tactical Board and leave the coach to find
+  // the tab again themselves. Applied once, and the param is cleared so a
+  // reload or a later mode switch is not undone by the URL.
+  if (user && !_modeParamApplied) {
+    _modeParamApplied = true;
+    try {
+      const m = new URLSearchParams(location.search).get('mode');
+      if (m === 'training' && getActiveModeId() !== 'training') {
+        switchMode('training');
+        const url = new URL(location.href);
+        url.searchParams.delete('mode');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+    } catch (e) {}
+  }
 });
 
 // ─── Collapsible panel sections ─────────────────────────────────────────────
