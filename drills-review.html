@@ -80,6 +80,18 @@
     position: absolute; inset: 0; display: flex; align-items: center;
     justify-content: center; color: #555; font-size: 12px;
   }
+  /* The placeholder is the board's own colour rather than a grey box, so a
+     grid part-way through loading reads as drills, not as gaps. */
+  .card-thumb {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, #2b6b43, #1d4a30);
+  }
+  .card-thumb.is-empty { background: #1a1f2e; }
+  .card-thumb-img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    animation: thumbIn .18s ease-out;
+  }
+  @keyframes thumbIn { from { opacity: 0; } to { opacity: 1; } }
   .card-overlay {
     position: absolute; inset: 0; display: flex; align-items: center;
     justify-content: center; padding: 18px 14px;
@@ -348,7 +360,7 @@ onAuthStateChanged(auth, (user) => {
 // max-age=600, so "is this the new page?" is a real question — but it is OUR
 // question, not a coach's. It goes to the console and onto <html> as a
 // data attribute, never into anything on screen.
-const BUILD = 'b10';
+const BUILD = 'b11';
 try {
   document.documentElement.dataset.build = BUILD;
   console.info('[drill library] build', BUILD);
@@ -369,6 +381,79 @@ function targetLang() {
 const _showOriginal = new Set();
 const _translations = new Map();   // drillId -> { translated, sourceLanguage }
 const _titles = new Map();         // drillId -> translated card title
+
+// ─── Thumbnails, on demand ──────────────────────────────────────────────────
+// The list arrives without images. Cards start as a plain board-coloured
+// panel and fill in as they come near the viewport, so a coach reads the
+// first screen immediately instead of waiting for a hundred pictures they
+// may never scroll to.
+const _thumbs = new Map();     // drillId -> data URL
+const _thumbWanted = new Set();// queued, not yet asked for
+let _thumbTimer = null;
+let _thumbObserver = null;
+
+function queueThumb(id) {
+  if (!id || _thumbs.has(id) || _thumbWanted.has(id)) return;
+  _thumbWanted.add(id);
+  // Coalesce: scrolling reveals cards in bursts, and one request of 30 beats
+  // thirty requests of one.
+  clearTimeout(_thumbTimer);
+  _thumbTimer = setTimeout(fetchQueuedThumbs, 90);
+}
+
+async function fetchQueuedThumbs() {
+  const ids = [..._thumbWanted].slice(0, 30);
+  if (!ids.length) return;
+  ids.forEach(id => _thumbWanted.delete(id));
+  try {
+    const call = httpsCallable(functions, 'getDrillThumbs', { timeout: 30000 });
+    const res = (await call({ ids })).data;
+    const got = (res && res.thumbs) || {};
+    for (const id of ids) {
+      // Remember the misses too, as null: a drill with no saved board must
+      // not be asked for again on every scroll.
+      _thumbs.set(id, got[id] || null);
+      paintThumb(id);
+    }
+  } catch (e) {
+    // Leave them unqueued and unpainted; the placeholder is a fine resting
+    // state and a later scroll will try again.
+    ids.forEach(id => _thumbWanted.delete(id));
+  }
+  if (_thumbWanted.size) fetchQueuedThumbs();
+}
+
+function paintThumb(id) {
+  const url = _thumbs.get(id);
+  document.querySelectorAll(`[data-thumb-for="${CSS.escape(id)}"]`).forEach(holder => {
+    if (!url) { holder.classList.add('is-empty'); return; }
+    if (holder.querySelector('img')) return;
+    const img = document.createElement('img');
+    img.className = 'card-thumb-img';
+    img.alt = '';
+    img.src = url;
+    holder.appendChild(img);
+    holder.classList.add('is-loaded');
+  });
+}
+
+// One observer for the whole grid, re-pointed after every render.
+function observeThumbs() {
+  if (!_thumbObserver) {
+    _thumbObserver = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        queueThumb(en.target.dataset.thumbFor);
+        _thumbObserver.unobserve(en.target);
+      });
+    }, { rootMargin: '400px 0px' });   // a screen ahead, so it is loaded by arrival
+  }
+  document.querySelectorAll('[data-thumb-for]').forEach(el => {
+    const id = el.dataset.thumbFor;
+    if (_thumbs.has(id)) { paintThumb(id); return; }
+    _thumbObserver.observe(el);
+  });
+}
 
 let _me = null;
 function track(action, meta) {
@@ -469,9 +554,8 @@ function renderGrid() {
     const idx = _drills.indexOf(d);
     // The thumb is written by our own canvas code, but it still lands in an
     // HTML attribute, so it gets escaped like every other coach-supplied field.
-    const media = d.thumb
-      ? `<img src="${escapeHtml(d.thumb)}" alt="" loading="lazy">`
-      : `<div class="empty">no saved board</div>`;
+    // No src yet — observeThumbs() fills this in when the card nears view.
+    const media = `<div class="card-thumb" data-thumb-for="${escapeHtml(d.id)}"></div>`;
     // What a library would gate on, visible at a glance.
     const flag = (ok, label) => `<span class="flag ${ok ? 'yes' : 'no'}">${ok ? '✓' : '✕'} ${label}</span>`;
     const objCount = objList(d).length;
@@ -512,6 +596,7 @@ function renderGrid() {
         </div>
       </div>`;
   }).join('');
+  observeThumbs();
   grid.onclick = (e) => {
     const saveBtn = e.target.closest('[data-save]');
     if (saveBtn) {
@@ -559,9 +644,9 @@ function openSheet(i, opts) {
       ${d.frameCount >= 2
         ? `<iframe class="sheet-anim" id="sheet-anim" title="Animation for ${escapeHtml(d.name)}"
                    src="/app/?e=${EMBED_CB}#/d/${encodeURIComponent(d.id)}/embed" loading="lazy"></iframe>`
-        : (d.thumb
-            ? `<img src="${escapeHtml(d.thumb)}" alt="Board for ${escapeHtml(d.name)}" id="sheet-board-img">`
-            : `<div class="empty">This drill has no saved board image.</div>`)}
+        : (_thumbs.get(d.id)
+            ? `<img src="${escapeHtml(_thumbs.get(d.id))}" alt="Board for ${escapeHtml(d.name)}" id="sheet-board-img">`
+            : `<div class="empty" id="sheet-board-empty">Loading board…</div>`)}
     </div>
     <div class="sheet-body">
       <div class="field">
@@ -599,6 +684,25 @@ function openSheet(i, opts) {
   document.getElementById('sheet').classList.add('open');
   document.body.style.overflow = 'hidden';
   maybeTranslate(d);
+  // A coach can open a card faster than it scrolls into view, and the sheet
+  // needs the same image. Fetch it now and swap the placeholder.
+  if (d.frameCount < 2 && !_thumbs.has(d.id)) {
+    queueThumb(d.id);
+    const fill = setInterval(() => {
+      if (!_thumbs.has(d.id)) return;
+      clearInterval(fill);
+      const ph = document.getElementById('sheet-board-empty');
+      const url = _thumbs.get(d.id);
+      if (!ph) return;
+      if (!url) { ph.textContent = 'This drill has no saved board image.'; return; }
+      const img = document.createElement('img');
+      img.id = 'sheet-board-img'; img.alt = 'Board for ' + (d.name || 'drill');
+      img.src = url;
+      img.onload = () => { img.style.maxWidth = 'min(100%, ' + img.naturalWidth + 'px)'; };
+      ph.replaceWith(img);
+    }, 120);
+    setTimeout(() => clearInterval(fill), 15000);
+  }
   // naturalWidth is only known after decode, so cap on load rather than
   // guessing from the capture size — old and new drills differ.
   const bi = document.getElementById('sheet-board-img');
