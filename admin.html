@@ -1469,6 +1469,18 @@ function buildPieSVG(slices, size = 80) {
 }
 
 function renderPitchAnalytics(items, isSnapshot) {
+  // One reading per session. A snapshot is re-sent when a coach crops or
+  // resets, so without this a session that cropped would be counted twice —
+  // once as its preset and once as "cropped". The last one is the truth.
+  if (isSnapshot) {
+    const latest = new Map();
+    items.forEach(a => {
+      const key = a.sessionId || (a.uid + ':' + a.date);
+      const prev = latest.get(key);
+      if (!prev || (a.timestamp || 0) >= (prev.timestamp || 0)) latest.set(key, a);
+    });
+    items = [...latest.values()];
+  }
   const total = items.length;
   if (total === 0) return '';
 
@@ -1560,6 +1572,8 @@ function renderPitchAnalytics(items, isSnapshot) {
 
   // Human-readable labels
   function describeLayout(lay) {
+    // A crop is not a preset, so none of the parsing below applies to it.
+    if (lay === 'cropped') return 'Cropped to a custom area';
     const isV = (/full-v|half-v/).test(lay);
     const parts = [];
     parts.push(lay.startsWith('half') ? 'Half' : 'Full');

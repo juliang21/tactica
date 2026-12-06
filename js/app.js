@@ -547,7 +547,7 @@ async function confirmCrop() {
   S.pushUndo();
   const { setPitchCrop } = await import('./pitch.js');
   setPitchCrop({ x: Math.round(sel.x), y: Math.round(sel.y), w: Math.round(sel.w), h: Math.round(sel.h) });
-  maybeSendPitchSnapshot();
+  maybeSendPitchSnapshot({ force: true });
   const u = getCurrentUser();
   if (u) {
     logAction(u.uid, u.email, 'feature_pitch_crop', {
@@ -595,7 +595,7 @@ window.togglePitchCrop = async function () {
   if (S.pitchCrop) {
     S.pushUndo();
     clearPitchCrop();
-    maybeSendPitchSnapshot();
+    maybeSendPitchSnapshot({ force: true });
     const u = getCurrentUser();
     if (u) logAction(u.uid, u.email, 'feature_pitch_crop_reset', {}).catch(() => {});
     return;
@@ -1293,18 +1293,28 @@ window.deleteSelected = function() {
 window.switchTab = switchTab;
 // ─── Pitch state snapshot (once per session, on first meaningful interaction) ──
 let _pitchSnapshotSent = false;
-function maybeSendPitchSnapshot() {
-  if (_pitchSnapshotSent) return;
+// `force` re-sends even though one has already gone this session. A crop is
+// a change of pitch, not a tweak to one, and the admin reads the LAST
+// snapshot per session — so a forced one replaces the earlier reading
+// instead of adding a second.
+function maybeSendPitchSnapshot(opts) {
+  if (_pitchSnapshotSent && !(opts && opts.force)) return;
   const u = getCurrentUser();
   if (!u) return;
   _pitchSnapshotSent = true;
+  const cropped = !!S.pitchCrop;
   const lay = S.currentPitchLayout;
   const isV = (/full-v|half-v/).test(lay);
   const stripes = document.getElementById('pitch-toggle-stripes')?.checked ?? true;
   const selectedColor = document.querySelector('.pitch-color-dot.selected');
   const selectedLine = document.querySelector('.pitch-line-dot.selected');
   logAction(u.uid, u.email, 'pitch_state_snapshot', {
-    layout: lay,
+    // A cropped board is its own shape, so it reports as one rather than as
+    // the preset it was cut from. baseLayout keeps that preset, which is
+    // what says WHICH presets people outgrow.
+    layout: cropped ? 'cropped' : lay,
+    baseLayout: lay,
+    cropped,
     orientation: isV ? 'vertical' : 'horizontal',
     size: lay.startsWith('half') ? 'half' : 'full',
     goals: !lay.includes('-ng'),
