@@ -203,6 +203,24 @@
     transition: transform 0.1s;
   }
   .ke-slot:hover .ke-dot { transform: translate(-50%, -50%) scale(1.45); }
+  /* Legend that is also the filter. One row above the plot, so identity is
+     never carried by colour alone and turning a series off is where you were
+     already looking to find out what the colours mean. */
+  .ke-legend { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 2px; }
+  .ke-legend-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #1e1e1e; border: 1px solid rgba(255,255,255,0.1);
+    color: #888; font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 14px; cursor: pointer; transition: all .15s;
+  }
+  .ke-legend-chip:hover { border-color: rgba(255,255,255,0.26); color: #ccc; }
+  .ke-legend-chip.on { color: #e4e4e4; border-color: rgba(255,255,255,0.22); }
+  /* Off is readable, not invisible: a chip you cannot see is a series you
+     cannot turn back on. */
+  .ke-legend-chip.off .ke-legend-key { opacity: .3; }
+  .ke-legend-key { width: 16px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+  .ke-legend-n { color: #777; font-weight: 500; }
+
   .chart-labels { display: flex; gap: 4px; margin-top: 6px; }
   .chart-labels span { flex: 1; text-align: center; font-size: 8px; color: #555; }
 
@@ -425,6 +443,7 @@
     <div class="section" data-sec="wau">
       <div class="section-header"><span class="icon">📈</span> Weekly Active Coaches: Distinct coaches who opened Táctica each week</div>
       <div class="chart-container">
+        <div class="ke-legend" id="wau-legend"></div>
         <div class="ke-plot" id="wau-plot"></div>
         <div class="chart-labels" id="wau-labels"></div>
         <div id="wau-foot" style="color:#888;font-size:11px;margin-top:10px"></div>
@@ -2501,16 +2520,66 @@ function renderChart(sessions, startStr, endStr) {
 // trend is the point; clipping it to the picker would make it meaningless.
 const WAU_WEEKS = 12;
 
+// The breakdown. "New" is a coach whose account was created inside the same
+// week they were active in — so a week's New is, in practice, that week's
+// sign-ups who actually opened the app. "Returning" is everyone else active
+// that week, meaning they signed up in some earlier week and came back.
+//
+// The two are disjoint and sum exactly to the total: every active coach
+// either joined this week or did not. A coach with no firstSeen on record
+// counts as returning — an account old enough to be missing that field is
+// not a new sign-up.
+//
+// Palette: the series are told apart by hue AND by line weight and dash,
+// because green and amber sit close together for a protanope (separation
+// ~10 where the target is 12) and the legend is the only other cue.
+const WAU_SERIES = [
+  { key: 'total',     label: 'All active',   color: '#34D399', dash: '',    width: 2 },
+  { key: 'returning', label: 'Returning',    color: '#818CF8', dash: '',    width: 1.75 },
+  { key: 'new',       label: 'New sign-ups', color: '#FBBF24', dash: '5 3', width: 1.75 },
+];
+const WAU_SEL_KEY = 'tactica_admin_wau_series';
+
+function wauSelection() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(WAU_SEL_KEY));
+    if (Array.isArray(raw) && raw.length) {
+      const known = raw.filter(k => WAU_SERIES.some(sr => sr.key === k));
+      if (known.length) return new Set(known);
+    }
+  } catch (e) { /* a corrupt preference is not worth a broken chart */ }
+  return new Set(WAU_SERIES.map(sr => sr.key));
+}
+let _wauSel = null;
+
+window.toggleWauSeries = function (key) {
+  if (!_wauSel) _wauSel = wauSelection();
+  if (_wauSel.has(key)) _wauSel.delete(key); else _wauSel.add(key);
+  // Never leave nothing on screen: turning the last series off turns it back
+  // on rather than blanking the chart.
+  if (!_wauSel.size) _wauSel.add(key);
+  try { localStorage.setItem(WAU_SEL_KEY, JSON.stringify([..._wauSel])); } catch (e) {}
+  renderWau();
+};
+
 function renderWau() {
   const plotEl = document.getElementById('wau-plot');
   const labelsEl = document.getElementById('wau-labels');
   const footEl = document.getElementById('wau-foot');
+  const legendEl = document.getElementById('wau-legend');
   if (!plotEl) return;
+  if (!_wauSel) _wauSel = wauSelection();
 
   const excludeMe = document.getElementById('exclude-me')?.checked;
   const adminUids = excludeMe
     ? new Set((_allUsers || []).filter(u => ADMIN_EMAILS.includes(u.email)).map(u => u.uid))
     : new Set();
+
+  // uid -> the Monday of the week they signed up in.
+  const joinedWeek = new Map();
+  (_allUsers || []).forEach(u => {
+    if (u.uid && u.firstSeen) joinedWeek.set(u.uid, mondayOf(u.firstSeen));
+  });
 
   const thisMonday = mondayOf(Date.now());
   const weeks = [];
@@ -2527,62 +2596,105 @@ function renderWau() {
     if (w) w.uids.add(sess.uid);
   });
 
-  const counts = weeks.map(w => w.uids.size);
-  const maxCount = Math.max(1, ...counts);
+  // Split each week's actives once, then read the three series off it.
+  weeks.forEach(w => {
+    w.new = 0; w.returning = 0;
+    w.uids.forEach(uid => {
+      if (joinedWeek.get(uid) === w.start) w.new++; else w.returning++;
+    });
+    w.total = w.uids.size;
+  });
+
+  const n = weeks.length;
+  const series = WAU_SERIES.filter(sr => _wauSel.has(sr.key))
+    .map(sr => ({ ...sr, counts: weeks.map(w => w[sr.key]) }));
+
+  // One axis for all of them, scaled to whatever is actually on screen.
+  const maxCount = Math.max(1, ...series.flatMap(sr => sr.counts));
 
   // Same geometry as the Key Event trend: fixed viewBox for the line, HTML
   // slots on top so dots stay round and hit-targets stay bigger than the marks.
   const W = 720, H = 120, PAD_T = 12;
-  const n = weeks.length;
   const xFor = i => (i + 0.5) * (W / n);
   const yFor = c => H - (c / maxCount) * (H - PAD_T);
-  const pts = counts.map((c, i) => [xFor(i), yFor(c)]);
 
-  // The current week is still filling, so it is drawn as a dashed tail with a
-  // hollow dot — provisional, never a solid line implying a real drop.
-  const solid = pts.slice(0, n - 1);
-  const linePath = monotonePath(solid);
-  const areaPath = solid.length > 1
-    ? `${linePath} L ${solid[solid.length - 1][0].toFixed(1)} ${H} L ${solid[0][0].toFixed(1)} ${H} Z`
-    : '';
-  const tail = solid.length
-    ? `M ${solid[solid.length - 1][0].toFixed(1)} ${solid[solid.length - 1][1].toFixed(1)} L ${pts[n - 1][0].toFixed(1)} ${pts[n - 1][1].toFixed(1)}`
-    : '';
+  // The current week is still filling, so every series is drawn as a dashed
+  // tail into a hollow dot — provisional, never a solid line implying a drop.
+  // The area fill is only for a lone total: under two or three lines it is
+  // just a wash that hides them.
+  const fillTotal = series.length === 1 && series[0].key === 'total';
+  let paths = '';
+  series.forEach(sr => {
+    const pts = sr.counts.map((c, i) => [xFor(i), yFor(c)]);
+    const solid = pts.slice(0, n - 1);
+    const linePath = monotonePath(solid);
+    if (fillTotal && solid.length > 1) {
+      const area = `${linePath} L ${solid[solid.length - 1][0].toFixed(1)} ${H} L ${solid[0][0].toFixed(1)} ${H} Z`;
+      paths += `<path d="${area}" fill="rgba(52,211,153,0.10)"/>`;
+    }
+    paths += `<path d="${linePath}" fill="none" stroke="${sr.color}" stroke-width="${sr.width}"` +
+      `${sr.dash ? ` stroke-dasharray="${sr.dash}"` : ''}` +
+      ` vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (solid.length) {
+      const a = solid[solid.length - 1], b = pts[n - 1];
+      paths += `<path d="M ${a[0].toFixed(1)} ${a[1].toFixed(1)} L ${b[0].toFixed(1)} ${b[1].toFixed(1)}"` +
+        ` fill="none" stroke="${sr.color}" stroke-width="${sr.width}" stroke-dasharray="4 4"` +
+        ` vector-effect="non-scaling-stroke" stroke-linecap="round" opacity="0.7"/>`;
+    }
+  });
 
   let slots = '';
   labelsEl.innerHTML = '';
   weeks.forEach((w, i) => {
-    const c = w.uids.size;
     const inProgress = i === n - 1;
     const label = new Date(w.start).toLocaleDateString('en', { month: 'short', day: 'numeric' });
-    const topPct = (yFor(c) / H) * 100;
-    const dotStyle = inProgress
-      ? `top:${topPct.toFixed(2)}%;background:#1a1a1a;border-color:#34D399`
-      : `top:${topPct.toFixed(2)}%`;
-    slots += `<div class="ke-slot"><span class="ke-dot" style="${dotStyle}"></span>` +
-      `<div class="tooltip">Week of ${label}: ${c} active ${c === 1 ? 'coach' : 'coaches'}` +
-      `${inProgress ? ' (in progress)' : ''}</div></div>`;
+    let dots = '';
+    series.forEach(sr => {
+      const topPct = (yFor(sr.counts[i]) / H) * 100;
+      // In-progress weeks get a hollow dot in the series colour.
+      const bg = inProgress ? '#1a1a1a' : sr.color;
+      dots += `<span class="ke-dot" style="top:${topPct.toFixed(2)}%;background:${bg};border-color:${inProgress ? sr.color : '#1a1a1a'}"></span>`;
+    });
+    // Every visible series is named in the tooltip, so the numbers never
+    // depend on telling two colours apart.
+    const lines = series.map(sr => `${sr.label}: ${sr.counts[i]}`).join(' · ');
+    slots += `<div class="ke-slot">${dots}` +
+      `<div class="tooltip">Week of ${label} — ${lines}${inProgress ? ' (in progress)' : ''}</div></div>`;
     labelsEl.innerHTML += `<span>${label}</span>`;
   });
 
   plotEl.innerHTML = `
     <svg class="ke-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      ${areaPath ? `<path d="${areaPath}" fill="rgba(52,211,153,0.10)"/>` : ''}
-      <path d="${linePath}" fill="none" stroke="#34D399" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
-      ${tail ? `<path d="${tail}" fill="none" stroke="#34D399" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke" stroke-linecap="round" opacity="0.7"/>` : ''}
+      ${paths}
     </svg>
     <div class="ke-slots">${slots}</div>`;
 
-  const done = counts.slice(0, -1);
+  // The legend carries each series' last COMPLETED week, so the chips answer
+  // "how many" without hunting for the second-to-last dot.
+  if (legendEl) {
+    legendEl.innerHTML = WAU_SERIES.map(sr => {
+      const on = _wauSel.has(sr.key);
+      const done = weeks.slice(0, -1);
+      const last = done.length ? done[done.length - 1][sr.key] : 0;
+      return `<button class="ke-legend-chip ${on ? 'on' : 'off'}" onclick="toggleWauSeries('${sr.key}')"` +
+        ` aria-pressed="${on}" title="${on ? 'Hide' : 'Show'} ${sr.label}">` +
+        `<span class="ke-legend-key" style="background:${sr.color}"></span>` +
+        `${sr.label}<span class="ke-legend-n">${last}</span></button>`;
+    }).join('');
+  }
+
+  const done = weeks.slice(0, -1);
   const last = done[done.length - 1];
   const prev = done[done.length - 2];
   let delta = '';
-  if (typeof last === 'number' && typeof prev === 'number' && prev > 0) {
-    const d = Math.round(((last - prev) / prev) * 100);
-    delta = ` · last completed week ${last} (${d >= 0 ? '+' : ''}${d}% WoW)`;
+  if (last && prev && prev.total > 0) {
+    const d = Math.round(((last.total - prev.total) / prev.total) * 100);
+    delta = ` · last completed week ${last.total} (${d >= 0 ? '+' : ''}${d}% WoW`;
+    delta += last.total ? `, ${last.new} new / ${last.returning} returning)` : ')';
   }
   footEl.textContent = `Distinct coaches with at least one session, Mon–Sun · last ${WAU_WEEKS} weeks`
     + ' · independent of the date filter above'
+    + ' · New = signed up that same week; Returning = signed up earlier and came back; the two sum to the total'
     + ` · dashed tail is the current week, still in progress${delta}`
     + (excludeMe ? ' · admin accounts excluded' : '');
 }
