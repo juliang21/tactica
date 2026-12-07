@@ -54,7 +54,38 @@
   }
 
 
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 22px; }
+  /* The category filter is how a coach moves around a hundred drills, and it
+     used to scroll away after the first row of cards — changing category meant
+     scrolling all the way back to the top first. It now rides along at the top
+     of the viewport. The negative side margins bleed it across the body's 32px
+     gutters, so cards pass UNDER it instead of beside it. */
+  .chips {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 20;
+    margin: 16px -32px 22px; padding: 13px 32px;
+    background: rgba(18,18,18,.94); backdrop-filter: blur(10px);
+    /* Many categories wrap to several rows; capped so the bar can never eat
+       the screen, and scrolls inside itself if it would. */
+    max-height: 40vh; overflow-y: auto;
+  }
+  /* box-shadow, not a border: a border would add a pixel of height the moment
+     it appears and nudge the whole grid down as you scroll. */
+  .chips.is-stuck {
+    box-shadow: 0 1px 0 rgba(255,255,255,.08), 0 12px 22px -14px rgba(0,0,0,.85);
+  }
+  /* On a phone ten categories wrap to five rows — 170px of a pinned bar, a
+     fifth of the screen, permanently. Below 700px it becomes one swipeable
+     row instead, so the bar costs ~44px however many categories there are. */
+  @media (max-width: 700px) {
+    body { padding: 18px; }
+    .chips {
+      margin: 14px -18px 18px; padding: 11px 18px;
+      flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: 0 0 auto; }
+  }
   .chip {
     background: #1a1a1a; border: 1px solid rgba(255,255,255,0.09);
     color: #bbb; font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 600;
@@ -360,7 +391,7 @@ onAuthStateChanged(auth, (user) => {
 // max-age=600, so "is this the new page?" is a real question — but it is OUR
 // question, not a coach's. It goes to the console and onto <html> as a
 // data attribute, never into anything on screen.
-const BUILD = 'b11';
+const BUILD = 'b12';
 try {
   document.documentElement.dataset.build = BUILD;
   console.info('[drill library] build', BUILD);
@@ -496,6 +527,7 @@ async function load() {
     document.getElementById('main').style.display = 'block';
     renderChips();
     renderGrid();
+    watchStuck();
     track('library_opened', { drills: res.returned, animated: _drills.filter(d => (d.frameCount || 0) >= 2).length });
     translateTitles();
   } catch (e) {
@@ -539,7 +571,21 @@ function renderChips() {
     _filter = b.dataset.cat;
     renderChips();
     renderGrid();
+    // Changing category from half-way down a long grid would otherwise leave
+    // you looking at the middle of a list you have just replaced.
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+}
+
+// The bar only earns its shadow once it is actually pinned; flat against the
+// page it should look like part of the page.
+function watchStuck() {
+  const chips = document.getElementById('chips');
+  if (!chips) return;
+  const paint = () => chips.classList.toggle('is-stuck', chips.getBoundingClientRect().top <= 0.5);
+  window.addEventListener('scroll', paint, { passive: true });
+  window.addEventListener('resize', paint);
+  paint();
 }
 
 function renderGrid() {
