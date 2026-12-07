@@ -2636,6 +2636,85 @@ body.shared-view #canvas-wrap {
 }
 .share-banner-copy:hover { background: #e0e0e0; }
 
+/* ── Shared drill card ──────────────────────────────────────────────────────
+   The written drill, beside the board, on the page a coach sends to someone
+   who has never heard of Táctica. The board shows the movement; this is the
+   part that shows it is a tool for planning sessions, not a drawing app.
+   Folds shut for anyone who just wants to watch. */
+#shared-drill-card {
+  position: fixed; z-index: 400;
+  left: 16px; bottom: 16px; width: 330px; max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 140px);
+  display: flex; flex-direction: column;
+  background: rgba(20,20,20,.94); backdrop-filter: blur(12px);
+  border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 18px 44px -18px rgba(0,0,0,.85);
+  overflow: hidden;
+}
+.sdc-toggle {
+  display: flex; align-items: center; gap: 10px; flex: 0 0 auto;
+  width: 100%; padding: 12px 14px; text-align: left;
+  background: none; border: none; cursor: pointer;
+  font-family: 'Outfit', sans-serif; color: var(--text);
+}
+.sdc-title {
+  flex: 1; font-size: 15px; font-weight: 800; line-height: 1.2;
+  letter-spacing: -.01em; text-transform: uppercase; overflow-wrap: anywhere;
+}
+.sdc-chev {
+  width: 12px; height: 12px; flex-shrink: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23999' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M3 7.5 6 4.5 9 7.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition: transform .2s ease;
+}
+#shared-drill-card.is-closed .sdc-chev { transform: rotate(180deg); }
+.sdc-panel {
+  padding: 0 14px 14px; overflow-y: auto; min-height: 0;
+  font-family: 'Manrope', sans-serif;
+}
+#shared-drill-card.is-closed .sdc-panel { display: none; }
+.sdc-meta {
+  font-size: 11px; font-weight: 600; letter-spacing: .03em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 11px;
+}
+.sdc-section { margin-bottom: 11px; }
+.sdc-label {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;
+}
+.sdc-body { font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
+.sdc-list { margin: 0; padding-left: 16px; }
+.sdc-list li { margin-bottom: 2px; }
+.sdc-cta {
+  width: 100%; margin-top: 4px; padding: 10px 14px;
+  border: none; border-radius: 8px; cursor: pointer;
+  background: var(--accent); color: #000;
+  font-family: 'Manrope', sans-serif; font-size: 12.5px; font-weight: 700;
+  transition: background .15s;
+}
+.sdc-cta:hover { background: var(--accent-hover); }
+/* The loop's pause toggle lives bottom-left of the board, which is exactly
+   where the card now is. On a shared drill it moves to the other corner. */
+/* Bottom-left is where the drill card now is, and bottom-right is the zoom
+   bar, so the pause toggle sits just above the zoom bar on the right. */
+body.shared-drill-view .drill-loop-toggle,
+body.shared-drill-view .shared-play-btn { left: auto; right: 16px; bottom: 64px; }
+/* "Leave feedback" is for coaches who use Táctica. On a shared drill the
+   reader may never have seen it before, and the only thing we want from them
+   is the sign-up. (body.shared-view already means to hide this, but its rule
+   targets .fb-bubble and the button is #feedback-bubble — left alone here so
+   shared ANALYSES keep behaving exactly as they do today.) */
+body.shared-drill-view #feedback-bubble { display: none !important; }
+
+/* On a phone the card would sit on top of the board it is describing, so it
+   becomes a sheet along the bottom edge instead, closed by default — the
+   board gets the screen, and the text is one tap away. */
+@media (max-width: 760px) {
+  #shared-drill-card {
+    left: 10px; right: 10px; bottom: 10px; width: auto;
+    max-height: 56vh;
+  }
+}
+
 /* ── Share Modals ── */
 .share-confirm-modal {
   z-index: 800;

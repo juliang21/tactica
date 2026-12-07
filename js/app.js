@@ -6476,12 +6476,18 @@ function getShareIdFromHash() {
 // here changes.
 let _pendingDrillId = null;
 let _drillEmbed = false;
+let _drillShared = false;
+let _drillRendered = false;
+let _sharedDrillMeta = null;
 function getDrillIdFromHash() {
   // #/d/<id> opens the drill full-page; #/d/<id>/embed is the same board with
-  // no app chrome, for the <iframe> inside the drill library's sheet.
-  const match = window.location.hash.match(/^#\/d\/([^/]+)(\/embed)?$/);
+  // no app chrome, for the <iframe> inside the drill library's sheet;
+  // #/d/<id>/shared is the link a coach sends to someone else, which has to
+  // work for a visitor who has no account yet.
+  const match = window.location.hash.match(/^#\/d\/([^/]+)(?:\/(embed|shared))?$/);
   if (!match) return null;
-  _drillEmbed = !!match[2];
+  _drillEmbed = match[2] === 'embed';
+  _drillShared = match[2] === 'shared';
   return match[1];
 }
 _pendingDrillId = getDrillIdFromHash();
@@ -6501,13 +6507,19 @@ async function enterDrillView(drillId) {
     const { getFunctions, httpsCallable } =
       await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js');
     const { app } = await import('./firebase-config.js');
-    const call = httpsCallable(getFunctions(app, 'europe-west1'), 'getDrillBoard');
+    // A shared link lands on someone who is usually signed out, so it goes to
+    // the public callable. The in-app library view keeps the gated one.
+    const fnName = _drillShared ? 'getSharedDrillBoard' : 'getDrillBoard';
+    const call = httpsCallable(getFunctions(app, 'europe-west1'), fnName);
     const res = (await call({ drillId })).data;
     if (!res || !res.boardState) {
       showNotification('That drill has no saved board.', 'error', 6000);
       return false;
     }
+    if (_drillShared) _sharedDrillMeta = res;
     await renderDrillBoard(res.boardState, res.name, res.frameCount);
+    _drillRendered = true;
+    if (_drillShared) enterSharedDrillView(res);
     return true;
   } catch (e) {
     // Falling through silently leaves the coach on a blank Tactical Board
@@ -6561,6 +6573,13 @@ async function renderDrillBoard(boardState, name, frameCount) {
 
   if (banner && _drillEmbed) {
     banner.style.display = 'none';
+  } else if (banner && _drillShared) {
+    // A stranger's first second on this page should say what they are looking
+    // at and who made it possible — not report step counts at them.
+    const textEl = document.getElementById('share-banner-text');
+    if (textEl) textEl.textContent = (name || 'Drill') + (animated ? ' · animated drill' : ' · drill');
+    banner.style.display = 'block';
+    updateDrillBannerAuth(!!getCurrentUser());
   } else if (banner) {
     const textEl = document.getElementById('share-banner-text');
     if (textEl) {
@@ -6773,6 +6792,161 @@ function renderSharedPitch(data) {
   }
   return pitchReady;
 }
+
+// Every field below is a coach's own free text landing in innerHTML.
+// Same helper the training module keeps for the same reason; it is not
+// exported from there, and a drill page is not the place to find out.
+function escapeHtml(v) {
+  return String(v).replace(/[&<>"']/g, ch =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+// ─── Shared drill: the acquisition surface ──────────────────────────────────
+// A coach sends a drill to another coach. Whoever opens it sees the real
+// thing — the board, the animation, the written session — and then a way to
+// make their own. Nothing here asks them to sign in before they can look:
+// the drill IS the pitch.
+
+// The banner's "Save a Copy" belongs to shared ANALYSES and forks the board
+// into one. A drill is a drill, so the signed-in action here is to take it
+// into your own drills, which is the same thing the library's save does.
+function updateDrillBannerAuth(isLoggedIn) {
+  const signupBtn = document.getElementById('share-banner-signup-btn');
+  const signinBtn = document.getElementById('share-banner-signin-btn');
+  const copyBtn = document.getElementById('share-banner-copy-btn');
+  const takeBtn = document.getElementById('share-banner-takedrill-btn');
+  if (copyBtn) copyBtn.style.display = 'none';   // never the right action here
+  if (signupBtn) signupBtn.style.display = isLoggedIn ? 'none' : '';
+  if (signinBtn) signinBtn.style.display = isLoggedIn ? 'none' : '';
+  if (takeBtn) takeBtn.style.display = isLoggedIn ? 'flex' : 'none';
+}
+
+function enterSharedDrillView(meta) {
+  document.body.classList.add('shared-drill-view');
+  renderSharedDrillCard(meta);
+  promptSignupSoon(meta.drillId);
+}
+
+// The written drill, not just the picture of it. A board with no description,
+// no coaching points and no objectives is half a drill, and the half that is
+// missing is the half that shows a visitor what this tool is for. It starts
+// open, and it folds away for anyone who just wants to watch the movement.
+function renderSharedDrillCard(meta) {
+  if (document.getElementById('shared-drill-card')) return;
+  const bits = [];
+  if (meta.category) bits.push(escapeHtml(meta.category));
+  if (meta.numPlayers) bits.push(escapeHtml(meta.numPlayers) + ' players');
+  if (meta.duration) bits.push(escapeHtml(meta.duration) + ' min');
+
+  const section = (label, body) => body
+    ? `<div class="sdc-section"><div class="sdc-label">${label}</div><div class="sdc-body">${body}</div></div>`
+    : '';
+  const objectives = (meta.objectives || []).filter(Boolean);
+
+  const card = document.createElement('div');
+  card.id = 'shared-drill-card';
+  card.innerHTML = `
+    <button class="sdc-toggle" type="button" aria-expanded="true">
+      <span class="sdc-title">${escapeHtml(meta.name || 'Drill')}</span>
+      <span class="sdc-chev" aria-hidden="true"></span>
+    </button>
+    <div class="sdc-panel">
+      ${bits.length ? `<div class="sdc-meta">${bits.join(' · ')}</div>` : ''}
+      ${section('Description', meta.description ? escapeHtml(meta.description).replace(/\n/g, '<br>') : '')}
+      ${section('Coaching points', meta.coachingPoints ? escapeHtml(meta.coachingPoints).replace(/\n/g, '<br>') : '')}
+      ${section('Objectives', objectives.length
+        ? '<ul class="sdc-list">' + objectives.map(o => `<li>${escapeHtml(o)}</li>`).join('') + '</ul>'
+        : '')}
+      <button class="sdc-cta" type="button">Build your own drills — free</button>
+    </div>`;
+
+  // On a phone the card would cover the board it describes, so it arrives
+  // folded: the drill gets the screen and the text is one tap away.
+  if (window.innerWidth <= 760) card.classList.add('is-closed');
+
+  const toggle = card.querySelector('.sdc-toggle');
+  if (card.classList.contains('is-closed')) toggle.setAttribute('aria-expanded', 'false');
+  toggle.onclick = () => {
+    const open = card.classList.toggle('is-closed') === false;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  card.querySelector('.sdc-cta').onclick = () => {
+    const u = getCurrentUser();
+    trackSharedDrill('shared_drill_cta', { drillId: meta.drillId });
+    if (u) { window.location.href = '/app/?mode=training'; return; }
+    openAuthModal('signup');
+  };
+  document.body.appendChild(card);
+}
+
+// Reachable for verification, same reason __renderDrillBoard is: the card is
+// pure presentation and testing it should not need a drill, a session or a
+// round-trip to a Cloud Function.
+window.__renderSharedDrillCard = renderSharedDrillCard;
+
+// One prompt, after the animation has had time to run a couple of rounds.
+// Popping it on arrival would cover the one thing that makes the case.
+const SHARED_DRILL_PROMPT_KEY = 'tactica_shared_drill_prompt';
+const SHARED_DRILL_PROMPT_MS = 9000;
+function promptSignupSoon(drillId) {
+  if (getCurrentUser()) return;
+  if (sessionStorage.getItem(SHARED_DRILL_PROMPT_KEY) === drillId) return;
+  setTimeout(() => {
+    // They may have signed in on their own in the meantime, or closed it.
+    if (getCurrentUser() || !document.body.classList.contains('shared-drill-view')) return;
+    sessionStorage.setItem(SHARED_DRILL_PROMPT_KEY, drillId);
+    trackSharedDrill('shared_drill_signup_prompted', { drillId });
+    openAuthModal('signup');
+  }, SHARED_DRILL_PROMPT_MS);
+}
+
+// Both moments this records — being shown the sign-up, pressing the CTA —
+// happen almost only to someone who is NOT signed in, and firestore.rules
+// does not let an anonymous client write actions. So a signed-in coach logs
+// directly, and everyone else goes through logSharedDrillEvent, which is
+// open for exactly this. Written the other way round it would record the
+// rare case and miss the one the funnel is for.
+function trackSharedDrill(action, meta) {
+  const u = getCurrentUser();
+  if (u) {
+    logAction(u.uid, u.email, action, { ...(meta || {}), mode: 'training' }).catch(() => {});
+    return;
+  }
+  (async () => {
+    const { getFunctions, httpsCallable } =
+      await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js');
+    const { app } = await import('./firebase-config.js');
+    const call = httpsCallable(getFunctions(app, 'europe-west1'), 'logSharedDrillEvent');
+    await call({ event: action, drillId: (meta && meta.drillId) || '' });
+  })().catch(() => {});   // never let a missing metric break the page
+}
+
+// Take the shared drill into your own drills — the same copy-not-link the
+// library's save button makes, so editing it later never touches the original.
+window.takeSharedDrill = async function () {
+  const btn = document.getElementById('share-banner-takedrill-btn');
+  const meta = _sharedDrillMeta;
+  if (!meta) return;
+  const u = getCurrentUser();
+  if (!u) { openAuthModal('signup'); return; }
+  const label = btn ? btn.querySelector('.takedrill-label') : null;
+  if (btn) btn.disabled = true;
+  if (label) label.textContent = 'Adding…';
+  try {
+    const { getFunctions, httpsCallable } =
+      await import('https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js');
+    const { app } = await import('./firebase-config.js');
+    const call = httpsCallable(getFunctions(app, 'europe-west1'), 'saveDrillToMyLibrary');
+    await call({ drillId: meta.drillId });
+    if (label) label.textContent = 'In your drills';
+    trackSharedDrill('shared_drill_saved', { drillId: meta.drillId, category: meta.category || '' });
+    showNotification('Added to your drills.', 'success', 3500);
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    if (label) label.textContent = 'Add to my drills';
+    showNotification('Could not add that drill: ' + (e.message || e), 'error', 6000);
+  }
+};
 
 function updateShareBannerAuth(isLoggedIn) {
   const signupBtn = document.getElementById('share-banner-signup-btn');
@@ -7003,15 +7177,46 @@ onAuthChange(async (user) => {
   const gate = document.getElementById('landing-gate');
 
   // ─── Drill View Branch ─────────────────────────────────────────────────────
-  // Admin-gated server-side, so this runs only for a signed-in admin. A
-  // failure falls through to the normal flow rather than leaving a blank page.
-  // Only once there IS a user: onAuthStateChanged can fire with null before
-  // persistence restores, and that attempt fails the admin check and falls
-  // through to the normal app — which is what "it took me to the Tactical
-  // Board" looked like. The id is kept so the next callback retries.
-  if (_pendingDrillId && user) {
-    const ok = await enterDrillView(_pendingDrillId);
-    if (ok) { _authInitialized = true; return; }
+  // #/d/<id> and its /embed form read a gated callable, so they wait for a
+  // user: onAuthStateChanged fires with null before persistence restores, and
+  // an attempt made then fails and falls through to the normal app — which is
+  // what "it took me to the Tactical Board" looked like. The id is kept, so
+  // the next callback retries.
+  //
+  // #/d/<id>/shared is the exception and the reason it exists: it is the link
+  // a coach sends to someone who has no account, reads the public callable,
+  // and so must run on that very first null pass.
+  //
+  // A failure of any of them falls through to the normal flow rather than
+  // leaving a blank page.
+  if (_pendingDrillId && (user || _drillShared)) {
+    // Signing in re-runs this callback. Re-fetching and repainting a board
+    // that is already on screen would blink the drill away at the exact
+    // moment the visitor just agreed to join.
+    const ok = _drillRendered ? true : await enterDrillView(_pendingDrillId);
+    if (ok) {
+      // Signing in from the banner re-runs this callback; the board is
+      // already on screen, so only the banner's buttons need to catch up.
+      if (_drillShared) {
+        updateDrillBannerAuth(!!user);
+        if (user) {
+          setSessionId(user.uid + '_' + Date.now());
+          try { await logSession(user.uid, user.email, user.displayName); } catch (e) {}
+          // The conversion this whole route exists for. _authInitialized is
+          // false on the very first callback, so an already-signed-in coach
+          // opening a link is not counted as a sign-up.
+          if (_authInitialized) {
+            logAction(user.uid, user.email, 'shared_drill_signup', {
+              mode: 'training',
+              drillId: _pendingDrillId,
+              method: user.providerData?.[0]?.providerId === 'google.com' ? 'google' : 'email',
+            }).catch(() => {});
+          }
+        }
+      }
+      _authInitialized = true;
+      return;
+    }
   }
 
   // ─── Shared View Branch ────────────────────────────────────────────────────

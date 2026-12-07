@@ -540,6 +540,16 @@
       <div class="stats-grid" id="library-beta-stats"></div>
       <div id="library-beta-funnel" style="margin-top:18px"></div>
     </div>
+    <!-- Drills shared OUT of the library: the acquisition loop. A coach sends
+         a drill link, whoever opens it has no account, and the page asks them
+         to make one. Views are logged by getSharedDrillBoard, not the client,
+         because a signed-out visitor cannot write to tactica_actions — and the
+         signed-out visitor is the one this exists to count. -->
+    <div class="section" data-sec="drill-sharing">
+      <div class="section-header"><span class="icon">🔗</span> Shared Drills: Does the loop close</div>
+      <div class="stats-grid" id="drill-share-stats"></div>
+      <div id="drill-share-funnel" style="margin-top:18px"></div>
+    </div>
     <div id="features-training"></div>
   </div>
 
@@ -950,6 +960,7 @@ window.applyDateFilter = function() {
   renderUsersTable(filteredUsers, filteredActions);
   renderFeaturesTab(filteredActions, activeUids.size);
   renderLibraryBeta(filteredActions);
+  renderDrillSharing(filteredActions);
   renderReviewsTab(filteredActions);
   renderRetention();
 };
@@ -2253,6 +2264,69 @@ function renderLibraryBeta(actions) {
       </div>`;
     }).join('') +
     (opens.length ? '' : '<div style="color:#777;font-size:12px;margin-top:8px">No library activity in this date range yet.</div>');
+  }
+}
+
+// ─── Shared drills: the acquisition loop ────────────────────────────────────
+// Counts start at zero on ship day — there is no backfill for any of these.
+function renderDrillSharing(actions) {
+  const el = document.getElementById('drill-share-stats');
+  const funnelEl = document.getElementById('drill-share-funnel');
+  if (!el) return;
+
+  const of = (name) => actions.filter(a => a.action === name);
+  const shares   = of('library_drill_shared');
+  const views    = of('shared_drill_viewed');
+  const prompted = of('shared_drill_signup_prompted');
+  const signups  = of('shared_drill_signup');
+  const saved    = of('shared_drill_saved');
+  const ctas     = of('shared_drill_cta');
+  const copied   = of('library_drill_link_copied');
+
+  const people = (rows) => new Set(rows.map(a => a.uid)).size;
+  const card = (label, value, sub) =>
+    `<div class="stat-card"><div class="label">${label}</div>` +
+    `<div class="value">${value}</div><div class="sub">${sub || ''}</div></div>`;
+
+  // The number that decides whether this is an acquisition play at all: a
+  // view by someone who was NOT already a coach here.
+  const cold = views.filter(a => !(a.meta && a.meta.authenticated)).length;
+  const pct = (n, d) => d ? Math.round((n / d) * 100) + '%' : '—';
+
+  el.innerHTML =
+    card('Drills Shared', shares.length, people(shares) + ' coaches') +
+    card('Links Opened', views.length, views.length ? pct(cold, views.length) + ' by signed-out visitors' : 'none yet') +
+    card('Signed Up From A Link', signups.length,
+         cold ? pct(signups.length, cold) + ' of signed-out views' : '—') +
+    card('Added To Their Drills', saved.length, 'by coaches who already had an account') +
+    card('Link Actually Copied', shares.length ? pct(copied.length, shares.length) : '—',
+         copied.length + ' of ' + shares.length + ' who opened the dialog');
+
+  if (funnelEl) {
+    const steps = [
+      ['Opened the share dialog', shares.length],
+      ['Copied the link', copied.length],
+      ['Link opened', views.length],
+      ['Opened by a stranger', cold],
+      ['Shown the sign-up', prompted.length + ctas.length],
+      ['Signed up', signups.length],
+    ];
+    const top = Math.max(1, shares.length, copied.length, views.length);
+    funnelEl.innerHTML = steps.map(([label, n], i) => {
+      const prev = i ? steps[i - 1][1] : n;
+      const rate = i && prev ? Math.round((n / prev) * 100) + '% of previous' : '';
+      return `<div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+        <div style="width:170px;color:#ddd;font-size:13px">${label}</div>
+        <div style="flex:1;background:#1a1a1a;border-radius:6px;height:22px;overflow:hidden">
+          <div style="width:${Math.round((n / top) * 100)}%;background:#34D399;height:100%"></div>
+        </div>
+        <div style="width:150px;color:#aaa;font-size:12px">${n}${rate ? ' · ' + rate : ''}</div>
+      </div>`;
+    }).join('') +
+    (shares.length
+      ? '<div style="color:#777;font-size:11.5px;margin-top:10px">Link opened can exceed Copied the link, and should: ' +
+        'one copied link is opened by everyone it is forwarded to. That step above 100% is the whole point of the loop.</div>'
+      : '<div style="color:#777;font-size:12px;margin-top:8px">No drill shared in this date range yet.</div>');
   }
 }
 

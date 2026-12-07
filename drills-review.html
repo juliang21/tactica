@@ -182,6 +182,57 @@
   .card-save.is-busy { opacity: .6; cursor: progress; }
   .card-save svg { display: block; }
 
+  /* Share, beside Save. A coach who likes a drill wants to send it to the
+     other coach at their club, and the link they send works for someone who
+     has never heard of Táctica — which is the point of it being here. */
+  .card-share {
+    position: absolute; top: 8px; right: 44px; z-index: 3;
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(10,10,10,.66); backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,.16);
+    color: #e8e8e8; cursor: pointer; padding: 0;
+    transition: all .15s;
+  }
+  .card:hover .card-share { background: rgba(10,10,10,.82); border-color: rgba(255,255,255,.3); }
+  /* Both halves of the hover state have to outrank the card-hover rule above.
+     `.card:hover .card-share` is (0,3,0) and a bare `.card-share:hover` is
+     only (0,2,0) — so the ink turned dark while the background stayed dark
+     and the button went solid black. Exactly the trap .card-save documents;
+     matching the card's hover as well wins it back. */
+  .card-share:hover,
+  .card:hover .card-share:hover { color: #0d1a12; background: #34D399; border-color: #34D399; }
+  .card-share svg { display: block; }
+
+  /* Share dialog. A link you can read, select and copy beats a native share
+     sheet: on a desktop that sheet is a list of apps a coach does not want,
+     and it never shows them the URL they are actually sending. */
+  .share-modal {
+    position: fixed; inset: 0; z-index: 200; display: none;
+    align-items: center; justify-content: center; padding: 24px;
+    background: rgba(0,0,0,.72); backdrop-filter: blur(5px);
+  }
+  .share-modal.open { display: flex; }
+  .share-modal-inner {
+    width: 100%; max-width: 440px;
+    background: #171717; border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px; padding: 20px 22px 18px;
+  }
+  .share-modal-inner h3 {
+    font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 800;
+    color: #fff; line-height: 1.25; margin-bottom: 4px; overflow-wrap: anywhere;
+  }
+  .share-modal-sub { color: #8d8d8d; font-size: 12px; line-height: 1.5; margin-bottom: 15px; }
+  .share-url-row { display: flex; gap: 8px; }
+  .share-url-input {
+    flex: 1; min-width: 0; font-family: 'Manrope', sans-serif; font-size: 12.5px;
+    padding: 10px 12px; border-radius: 8px; color: #e4e4e4;
+    background: #0f0f0f; border: 1px solid rgba(255,255,255,.14);
+  }
+  .share-url-input:focus { outline: none; border-color: #34D399; }
+  .share-modal-foot { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .share-modal-foot .btn-note { margin-right: auto; }
+
   /* Save count. Only shown once a drill has been taken by 10 coaches — below
      that the number is noise, and a "2 saves" badge reads as a failure. */
   .saves-badge {
@@ -342,6 +393,21 @@
   <div class="sheet-inner" id="sheet-inner"></div>
 </div>
 
+<div class="share-modal" id="share-modal" onclick="if(event.target===this) closeShareModal()">
+  <div class="share-modal-inner">
+    <h3 id="share-modal-title"></h3>
+    <div class="share-modal-sub">Anyone with this link can watch the drill — no account needed.</div>
+    <div class="share-url-row">
+      <input class="share-url-input" id="share-url-input" readonly onclick="this.select()">
+      <button class="btn btn-primary" id="share-copy-btn" onclick="copyShareUrl()">Copy</button>
+    </div>
+    <div class="share-modal-foot">
+      <span class="btn-note" id="share-copy-note"></span>
+      <button class="btn" onclick="closeShareModal()">Done</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
 import { GoogleAuthProvider, signInWithPopup, onAuthStateChanged }
   from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
@@ -391,7 +457,7 @@ onAuthStateChanged(auth, (user) => {
 // max-age=600, so "is this the new page?" is a real question — but it is OUR
 // question, not a coach's. It goes to the console and onto <html> as a
 // data attribute, never into anything on screen.
-const BUILD = 'b12';
+const BUILD = 'b13';
 try {
   document.documentElement.dataset.build = BUILD;
   console.info('[drill library] build', BUILD);
@@ -609,6 +675,14 @@ function renderGrid() {
       <div class="card${d.isCopy ? ' is-copy' : ''}" data-i="${idx}">
         <div class="card-media">
           ${media}
+          <button class="card-share" data-share="${escapeHtml(d.id)}"
+                  title="Copy a link to this drill" aria-label="Share this drill">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="3.5" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="12" cy="12.5" r="2"/>
+              <path d="M5.8 7 10.2 4.6M5.8 9l4.4 2.4"/>
+            </svg>
+          </button>
           <button class="card-save${d.savedByMe ? ' is-saved' : ''}" data-save="${escapeHtml(d.id)}"
                   title="${d.savedByMe ? 'In my drills — click to remove the copy' : 'Add to my drills'}"
                   aria-pressed="${d.savedByMe ? 'true' : 'false'}"
@@ -644,6 +718,13 @@ function renderGrid() {
   }).join('');
   observeThumbs();
   grid.onclick = (e) => {
+    const shareBtn = e.target.closest('[data-share]');
+    if (shareBtn) {
+      // Sharing is not opening — the click stops here.
+      e.stopPropagation();
+      shareDrill(shareBtn.dataset.share);
+      return;
+    }
     const saveBtn = e.target.closest('[data-save]');
     if (saveBtn) {
       // Saving is not opening — the click stops here.
@@ -655,6 +736,83 @@ function renderGrid() {
     if (c) openSheet(Number(c.dataset.i));
   };
 }
+
+// ─── Share a drill ──────────────────────────────────────────────────────────
+// The link opens the app's shared-drill route, which is public: whoever
+// receives it sees the board, the animation and the written drill without an
+// account, and is then asked to make one. That is the whole play — the drill
+// is the pitch, not a screenshot of a landing page.
+function sharedDrillUrl(id) {
+  return window.location.origin + '/app/#/d/' + encodeURIComponent(id) + '/shared';
+}
+
+// Deliberately NOT navigator.share. On a desktop that opens the OS share
+// sheet — a list of Messages, Notes, Freeform, Journal — which is not where
+// coaches pass drills around, and it never shows them the URL they are
+// actually sending. A link they can read, select and copy goes anywhere,
+// including the WhatsApp group, and they can see what it is first.
+let _shareId = null;
+function shareDrill(id) {
+  const d = _drills.find(x => x.id === id);
+  const url = sharedDrillUrl(id);
+  _shareId = id;
+
+  track('library_drill_shared', {
+    drillId: id,
+    category: d ? d.category : '',
+    animated: d ? (d.frameCount || 0) >= 2 : false,
+  });
+
+  document.getElementById('share-modal-title').textContent =
+    (d && (_titles.get(id) || d.name)) || 'Share this drill';
+  const input = document.getElementById('share-url-input');
+  input.value = url;
+  document.getElementById('share-copy-note').textContent = '';
+  document.getElementById('share-copy-btn').textContent = 'Copy';
+  document.getElementById('share-modal').classList.add('open');
+  // Selected on open, so ⌘C works without touching anything. Selecting
+  // scrolls the field to the caret at the far end of the URL, which shows a
+  // coach the tail of a link instead of what site it goes to — so wind it
+  // back to the start.
+  input.focus();
+  input.select();
+  input.scrollLeft = 0;
+}
+
+window.copyShareUrl = async function () {
+  const input = document.getElementById('share-url-input');
+  const note = document.getElementById('share-copy-note');
+  const btn = document.getElementById('share-copy-btn');
+  input.select();
+
+  // Three goes, narrowest to widest. The async Clipboard API is the right
+  // one; it is also the one a browser refuses in an embedded or insecure
+  // context. execCommand is deprecated but works on a plain selection almost
+  // everywhere. If both are gone the link is on screen and selected anyway,
+  // so the last resort is to say which keys to press.
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(input.value);
+    ok = true;
+  } catch (e) {
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+  }
+
+  if (ok) {
+    btn.textContent = 'Copied';
+    note.className = 'btn-note ok';
+    note.textContent = 'Link copied to your clipboard.';
+    if (_shareId) track('library_drill_link_copied', { drillId: _shareId });
+  } else {
+    note.className = 'btn-note';
+    note.textContent = 'Press \u2318C / Ctrl+C to copy.';
+  }
+};
+
+window.closeShareModal = function () {
+  document.getElementById('share-modal').classList.remove('open');
+  _shareId = null;
+};
 
 function openSheet(i, opts) {
   const d = _drills[i];
@@ -725,6 +883,14 @@ function openSheet(i, opts) {
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5H13v3.5M13 2.5 8 7.5"/><path d="M12.5 9.5v3a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h3"/></svg>
         Open full size
       </button>` : ''}
+      <button class="btn" id="share-drill-btn" onclick="shareThisDrill('${escapeHtml(d.id)}')">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="3.5" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="12" cy="12.5" r="2"/>
+          <path d="M5.8 7 10.2 4.6M5.8 9l4.4 2.4"/>
+        </svg>
+        Share
+      </button>
       <span class="btn-note" id="save-note">${opts && opts.keepNote ? escapeHtml(opts.keepNote) : (d.saves ? d.saves + (d.saves === 1 ? ' coach has' : ' coaches have') + ' added this' : '')}</span>
     </div>`;
   document.getElementById('sheet').classList.add('open');
@@ -920,6 +1086,10 @@ window.saveThisDrill = function (drillId) {
   });
 };
 
+window.shareThisDrill = function (drillId) {
+  shareDrill(drillId);
+};
+
 // The review page has no renderer. The app does — and its shared-analysis
 // viewer already plays frames — so the animation opens there.
 window.playThisDrill = function (drillId) {
@@ -934,7 +1104,14 @@ window.closeSheet = function () {
   document.getElementById('sheet').classList.remove('open');
   document.body.style.overflow = '';
 };
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeSheet(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  // The share dialog sits on top of the sheet, so it closes first — Escape
+  // should never shut the drill out from under a dialog it opened.
+  const share = document.getElementById('share-modal');
+  if (share && share.classList.contains('open')) { window.closeShareModal(); return; }
+  window.closeSheet();
+});
 
 function escapeHtml(s) {
   return String(s == null ? '' : s)
