@@ -219,7 +219,6 @@
      cannot turn back on. */
   .ke-legend-chip.off .ke-legend-key { opacity: .3; }
   .ke-legend-key { width: 16px; height: 3px; border-radius: 2px; flex-shrink: 0; }
-  .ke-legend-n { color: #777; font-weight: 500; }
 
   .chart-labels { display: flex; gap: 4px; margin-top: 6px; }
   .chart-labels span { flex: 1; text-align: center; font-size: 8px; color: #555; }
@@ -524,6 +523,10 @@
       <div class="section-header"><span class="icon">&#128228;</span> Sign-up Sources: Where new coaches came from</div>
       <div id="signup-sources"></div>
     </div>
+    <div class="section" data-sec="signup-device">
+      <div class="section-header"><span class="icon">&#128241;</span> Sign-up Device: What coaches joined on</div>
+      <div id="signup-devices"></div>
+    </div>
     <div class="section" data-sec="traffic">
       <div class="section-header"><span class="icon">&#128268;</span> Site Traffic (GA4): New-visitor channel mix</div>
       <div id="traffic-sources"></div>
@@ -766,33 +769,71 @@ const today = new Date().toISOString().slice(0, 10);
 document.getElementById('date-start').value = today;
 document.getElementById('date-end').value = today;
 
+// Sessions used to be fetched in full — every session ever written, no limit
+// and no date bound — which grew without end and re-ran on every date change,
+// since the date inputs call loadDashboard(). Now it is bounded server-side.
+//
+// How far back we need: the deepest reader is the Retention tab, whose oldest
+// shown cohort signed up RET_COHORTS weeks ago and is then tracked RET_WEEKS
+// weeks forward; WAU needs WAU_WEEKS. One spare week absorbs the partial week
+// at either end. Derived from the constants, so raising either window widens
+// this automatically instead of silently truncating a cohort.
+//
+// The date picker can still reach further back than that, so the bound is
+// whichever is older — the filter's own start, or the rolling window.
+function sessionsHistoryStart(filterStartMs) {
+  const WEEK = 7 * 86400000;
+  const weeks = Math.max(WAU_WEEKS, RET_COHORTS + RET_WEEKS) + 1;
+  const rolling = mondayOf(Date.now()) - weeks * WEEK;
+  return Number.isFinite(filterStartMs) ? Math.min(filterStartMs, rolling) : rolling;
+}
+
+async function reloadSessions() {
+  const startStr = document.getElementById('date-start').value;
+  const filterStartMs = startStr ? new Date(startStr + 'T00:00:00').getTime() : NaN;
+  try {
+    const snap = await getDocs(query(
+      collection(db, 'tactica_sessions'),
+      where('timestamp', '>=', sessionsHistoryStart(filterStartMs)),
+      orderBy('timestamp', 'desc'),
+    ));
+    _allSessions = snap.docs.map(d => d.data());
+  } catch (e) { console.warn('Sessions fetch failed:', e); _allSessions = []; }
+}
+
 window.loadDashboard = async function() {
   const btn = document.getElementById('refresh-btn');
   const dashboard = document.getElementById('tab-overview');
   if (btn) btn.classList.add('loading');
   if (dashboard) dashboard.classList.add('shimmer');
   try {
-    const usersQ = query(collection(db, 'tactica_users'), orderBy('lastSeen', 'desc'));
-    _allUsers = (await getDocs(usersQ)).docs.map(d => ({ uid: d.id, ...d.data() }));
-    if (_trafficData === null) {
-      try {
-        const tSnap = await getDoc(doc(db, 'tactica_admin', 'traffic_sources'));
-        _trafficData = tSnap.exists() ? tSnap.data() : undefined;   // undefined = not set up yet
-      } catch (e) { console.warn('Traffic sources fetch failed:', e); _trafficData = undefined; }
-    }
-    if (_trainingStats === null) {
-      try {
-        const gSnap = await getDoc(doc(db, 'tactica_admin', 'training_stats'));
-        _trainingStats = gSnap.exists() ? gSnap.data() : undefined;   // undefined = job hasn't run
-      } catch (e) { console.warn('Training stats fetch failed:', e); _trainingStats = undefined; }
-    }
+    // These five depend on nothing but the date inputs, yet used to run as a
+    // sequential await chain — each waiting on the one before for no reason.
+    // Only reloadAhaActions() has a real dependency (it reads _allUsers to
+    // work out the cohort weeks), so it alone waits.
+    const usersP = getDocs(query(collection(db, 'tactica_users'), orderBy('lastSeen', 'desc')))
+      .then(snap => { _allUsers = snap.docs.map(d => ({ uid: d.id, ...d.data() })); })
+      .catch(e => { console.warn('Users fetch failed:', e); _allUsers = []; });
 
-    const sessionsQ = query(collection(db, 'tactica_sessions'), orderBy('timestamp', 'desc'));
-    _allSessions = (await getDocs(sessionsQ)).docs.map(d => d.data());
+    const trafficP = _trafficData !== null ? Promise.resolve()
+      : getDoc(doc(db, 'tactica_admin', 'traffic_sources'))
+          .then(t => { _trafficData = t.exists() ? t.data() : undefined; })  // undefined = not set up yet
+          .catch(e => { console.warn('Traffic sources fetch failed:', e); _trafficData = undefined; });
 
-    await reloadActions();
-    await reloadAhaActions();     // W0 aha rate for the Retention tab
-    await reloadReviewStates();   // Rating column in All Coaches
+    const trainingP = _trainingStats !== null ? Promise.resolve()
+      : getDoc(doc(db, 'tactica_admin', 'training_stats'))
+          .then(g => { _trainingStats = g.exists() ? g.data() : undefined; })  // undefined = job hasn't run
+          .catch(e => { console.warn('Training stats fetch failed:', e); _trainingStats = undefined; });
+
+    await Promise.all([
+      usersP,
+      trafficP,
+      trainingP,
+      reloadSessions(),
+      reloadActions(),
+      reloadReviewStates(),   // Rating column in All Coaches
+    ]);
+    await reloadAhaActions();  // needs _allUsers: W0 aha rate for the Retention tab
 
     applyDateFilter();
     loadKeyEventChart();          // independent of the date filter; cached
@@ -970,6 +1011,7 @@ window.applyDateFilter = function() {
   renderUseCaseBreakdown(filteredActions, activeUids.size, filteredSessions);
   renderLanguages(filteredSessions, filteredActions);
   renderSignupSources(allUsersFiltered, startMs, endMs);
+  renderSignupDevices(allUsersFiltered, startMs, endMs);
   renderTrafficSources(startStr, endStr);
   renderWau();
   renderUserStats(filteredUsers, filteredSessions, allUsersFiltered, filteredActions, activeUids, signUps);
@@ -1777,6 +1819,73 @@ function renderSignupSources(usersFiltered, startMs, endMs) {
   el.innerHTML = html;
 }
 
+// ─── Sign-up Device ─────────────────────────────────────────────────────────
+// What a coach joined ON, which is not the same question as what they use.
+// device is a property of the SESSION (set in logSession from the viewport
+// width at the time), so the sign-up device is the device of that coach's
+// EARLIEST session — not their latest, and not a field on the user doc.
+//
+// Same date window and the same "Exclude me" set as Sign-up Sources above, so
+// the two totals agree and can be read side by side.
+//
+// A coach whose first session predates the sessions we hold, or who somehow
+// has none, is counted as Unknown rather than guessed at — and Unknown sorts
+// last so the real split leads.
+function renderSignupDevices(usersFiltered, startMs, endMs) {
+  const el = document.getElementById('signup-devices');
+  if (!el) return;
+  const signups = usersFiltered.filter(u => u.firstSeen >= startMs && u.firstSeen <= endMs);
+  if (!signups.length) {
+    el.innerHTML = `<div style="color:#777;font-size:12px;padding:6px 0">No sign-ups in this date range.</div>`;
+    return;
+  }
+
+  // uid -> device of that coach's earliest session.
+  const firstDevice = new Map();
+  const firstAt = new Map();
+  (_allSessions || []).forEach(sess => {
+    if (!sess.uid || !sess.timestamp) return;
+    const seen = firstAt.get(sess.uid);
+    if (seen !== undefined && seen <= sess.timestamp) return;
+    firstAt.set(sess.uid, sess.timestamp);
+    firstDevice.set(sess.uid, sess.device === 'mobile' ? 'Mobile' : sess.device === 'desktop' ? 'Desktop' : 'Unknown');
+  });
+
+  const UNKNOWN = 'Unknown';
+  const byDevice = {};
+  signups.forEach(u => {
+    const d = firstDevice.get(u.uid) || UNKNOWN;
+    byDevice[d] = (byDevice[d] || 0) + 1;
+  });
+
+  const sorted = Object.entries(byDevice).sort((a, b) =>
+    (a[0] === UNKNOWN) - (b[0] === UNKNOWN) || b[1] - a[1]);
+  const total = signups.length;
+  const known = total - (byDevice[UNKNOWN] || 0);
+  const maxCount = Math.max(...sorted.map(([, v]) => v));
+
+  const mobile = byDevice.Mobile || 0;
+  const headline = known
+    ? `${Math.round((mobile / known) * 100)}% of sign-ups with a known device joined on mobile`
+    : 'No device recorded for these sign-ups';
+
+  let html = `<div style="color:#888;font-size:11px;margin-bottom:8px">${total} sign-ups in range &middot; ` +
+    `device of each coach's FIRST session &middot; ${headline}</div>`;
+  sorted.forEach(([device, v]) => {
+    // Shares are of the whole range, Unknown included, so the bars add to 100%.
+    const share = Math.round((v / total) * 100);
+    const pctBar = Math.round((v / maxCount) * 100);
+    const dim = device === UNKNOWN ? 'opacity:0.55' : '';
+    html += `<div class="breakdown-bar" style="${dim}">
+      <span class="breakdown-label" title="${device}">${device}</span>
+      <div class="breakdown-track"><div class="breakdown-fill" style="width:${pctBar}%"></div></div>
+      <span class="breakdown-count">${v} sign-up${v === 1 ? '' : 's'}</span>
+      <span class="breakdown-sessions">${share}%</span>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
 // ─── Traffic Sources (GA4 sync via refreshTrafficSources Cloud Function) ────
 // NEW USERS ONLY, first-touch attribution (firstUser* dimensions) — returning
 // visits are deliberately excluded so "Direct" doesn't swallow the picture.
@@ -2530,13 +2639,16 @@ const WAU_WEEKS = 12;
 // counts as returning — an account old enough to be missing that field is
 // not a new sign-up.
 //
-// Palette: the series are told apart by hue AND by line weight and dash,
-// because green and amber sit close together for a protanope (separation
-// ~10 where the target is 12) and the legend is the only other cue.
+// Palette: green and amber sit close together for a protanope (separation
+// ~10 where the target is 12). A dash pattern was carrying that difference,
+// but dashes already mean "the current week, still filling" on every tail —
+// one pattern cannot mean two things, and a permanently dashed series read as
+// permanently provisional. Identity now rests on the legend and on the
+// tooltip, which names every series beside its number.
 const WAU_SERIES = [
-  { key: 'total',     label: 'All active',   color: '#34D399', dash: '',    width: 2 },
-  { key: 'returning', label: 'Returning',    color: '#818CF8', dash: '',    width: 1.75 },
-  { key: 'new',       label: 'New sign-ups', color: '#FBBF24', dash: '5 3', width: 1.75 },
+  { key: 'total',     label: 'All active',   color: '#34D399', width: 2 },
+  { key: 'returning', label: 'Returning',    color: '#818CF8', width: 1.75 },
+  { key: 'new',       label: 'New sign-ups', color: '#FBBF24', width: 1.75 },
 ];
 const WAU_SEL_KEY = 'tactica_admin_wau_series';
 
@@ -2633,7 +2745,6 @@ function renderWau() {
       paths += `<path d="${area}" fill="rgba(52,211,153,0.10)"/>`;
     }
     paths += `<path d="${linePath}" fill="none" stroke="${sr.color}" stroke-width="${sr.width}"` +
-      `${sr.dash ? ` stroke-dasharray="${sr.dash}"` : ''}` +
       ` vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`;
     if (solid.length) {
       const a = solid[solid.length - 1], b = pts[n - 1];
@@ -2669,17 +2780,17 @@ function renderWau() {
     </svg>
     <div class="ke-slots">${slots}</div>`;
 
-  // The legend carries each series' last COMPLETED week, so the chips answer
-  // "how many" without hunting for the second-to-last dot.
+  // Name and colour only. The chips used to carry each series' last completed
+  // week, but a bare number sitting next to a label says nothing about which
+  // week it is or out of what — the footer states that properly, and the
+  // tooltips give every week.
   if (legendEl) {
     legendEl.innerHTML = WAU_SERIES.map(sr => {
       const on = _wauSel.has(sr.key);
-      const done = weeks.slice(0, -1);
-      const last = done.length ? done[done.length - 1][sr.key] : 0;
       return `<button class="ke-legend-chip ${on ? 'on' : 'off'}" onclick="toggleWauSeries('${sr.key}')"` +
         ` aria-pressed="${on}" title="${on ? 'Hide' : 'Show'} ${sr.label}">` +
         `<span class="ke-legend-key" style="background:${sr.color}"></span>` +
-        `${sr.label}<span class="ke-legend-n">${last}</span></button>`;
+        `${sr.label}</button>`;
     }).join('');
   }
 
