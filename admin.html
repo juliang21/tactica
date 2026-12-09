@@ -351,20 +351,6 @@
   .uc-col:first-child { padding-right: 34px; }
   /* Subtle vertical divider between By Coach and By Session. */
   .uc-col:last-child { padding-left: 34px; border-left: 1px solid rgba(255,255,255,0.07); }
-  /* WAU chart and the milestone bar share a row. align-items:start keeps the
-     short milestone card its own height instead of stretching to the chart's.
-     Below 1100px the chart's 12 weekly x-labels start to crowd, so it stacks. */
-  .overview-row {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 16px; align-items: start; margin-bottom: 22px;
-  }
-  .overview-row > .section { margin-bottom: 0; }
-  @media (max-width: 1100px) {
-    .overview-row { grid-template-columns: 1fr; gap: 0; }
-    .overview-row > .section { margin-bottom: 22px; }
-  }
-  /* Only when it is NOT in the row (the row's gap handles that case). */
-  .overview-row > #milestone-top:not(:empty) { margin-bottom: 0; }
   #milestone-top:not(:empty) { margin-bottom: 22px; }
   .uc-vchart { display: flex; align-items: flex-end; gap: 12px; margin-top: 16px; }
   .uc-vbar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
@@ -459,18 +445,16 @@
 
   <!-- ═══ OVERVIEW TAB ═══ -->
   <div class="tab-content active" id="tab-overview">
-    <div class="overview-row">
-      <div class="section" data-sec="wau">
-        <div class="section-header"><span class="icon">📈</span> Weekly Active Coaches: Distinct coaches who opened Táctica each week</div>
-        <div class="chart-container">
-          <div class="ke-legend" id="wau-legend"></div>
-          <div class="ke-plot" id="wau-plot"></div>
-          <div class="chart-labels" id="wau-labels"></div>
-          <div id="wau-foot" style="color:#888;font-size:11px;margin-top:10px"></div>
-        </div>
+    <div class="section" data-sec="wau">
+      <div class="section-header"><span class="icon">📈</span> Weekly Active Coaches: Distinct coaches who opened Táctica each week</div>
+      <div class="chart-container">
+        <div class="ke-legend" id="wau-legend"></div>
+        <div class="ke-plot" id="wau-plot"></div>
+        <div class="chart-labels" id="wau-labels"></div>
+        <div id="wau-foot" style="color:#888;font-size:11px;margin-top:10px"></div>
       </div>
-      <div id="milestone-top"></div>
     </div>
+    <div id="milestone-top"></div>
     <div class="section" data-sec="usecase">
       <div class="section-header"><span class="icon">&#127919;</span> Use Case Breakdown: How coaches use Táctica</div>
       <div id="usecase-breakdown"></div>
