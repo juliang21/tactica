@@ -156,6 +156,12 @@
   .milestone-fill .milestone-count {
     position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
     font-size: 13px; font-weight: 700; color: #000;
+    white-space: nowrap;
+  }
+  /* Narrow fill: the number sits just past the bar's end, in light ink, so a
+     low percentage doesn't clip or squash it against the rounded cap. */
+  .milestone-fill.count-outside .milestone-count {
+    right: auto; left: calc(100% + 10px); color: #e0e0e0;
   }
   .milestone-markers {
     display: flex; position: relative; height: 22px; margin-top: 2px;
@@ -345,6 +351,20 @@
   .uc-col:first-child { padding-right: 34px; }
   /* Subtle vertical divider between By Coach and By Session. */
   .uc-col:last-child { padding-left: 34px; border-left: 1px solid rgba(255,255,255,0.07); }
+  /* WAU chart and the milestone bar share a row. align-items:start keeps the
+     short milestone card its own height instead of stretching to the chart's.
+     Below 1100px the chart's 12 weekly x-labels start to crowd, so it stacks. */
+  .overview-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; align-items: start; margin-bottom: 22px;
+  }
+  .overview-row > .section { margin-bottom: 0; }
+  @media (max-width: 1100px) {
+    .overview-row { grid-template-columns: 1fr; gap: 0; }
+    .overview-row > .section { margin-bottom: 22px; }
+  }
+  /* Only when it is NOT in the row (the row's gap handles that case). */
+  .overview-row > #milestone-top:not(:empty) { margin-bottom: 0; }
   #milestone-top:not(:empty) { margin-bottom: 22px; }
   .uc-vchart { display: flex; align-items: flex-end; gap: 12px; margin-top: 16px; }
   .uc-vbar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
@@ -439,16 +459,18 @@
 
   <!-- ═══ OVERVIEW TAB ═══ -->
   <div class="tab-content active" id="tab-overview">
-    <div class="section" data-sec="wau">
-      <div class="section-header"><span class="icon">📈</span> Weekly Active Coaches: Distinct coaches who opened Táctica each week</div>
-      <div class="chart-container">
-        <div class="ke-legend" id="wau-legend"></div>
-        <div class="ke-plot" id="wau-plot"></div>
-        <div class="chart-labels" id="wau-labels"></div>
-        <div id="wau-foot" style="color:#888;font-size:11px;margin-top:10px"></div>
+    <div class="overview-row">
+      <div class="section" data-sec="wau">
+        <div class="section-header"><span class="icon">📈</span> Weekly Active Coaches: Distinct coaches who opened Táctica each week</div>
+        <div class="chart-container">
+          <div class="ke-legend" id="wau-legend"></div>
+          <div class="ke-plot" id="wau-plot"></div>
+          <div class="chart-labels" id="wau-labels"></div>
+          <div id="wau-foot" style="color:#888;font-size:11px;margin-top:10px"></div>
+        </div>
       </div>
+      <div id="milestone-top"></div>
     </div>
-    <div id="milestone-top"></div>
     <div class="section" data-sec="usecase">
       <div class="section-header"><span class="icon">&#127919;</span> Use Case Breakdown: How coaches use Táctica</div>
       <div id="usecase-breakdown"></div>
@@ -1175,27 +1197,33 @@ function renderUserStats(users, sessions, allUsers, actions, activeUids, signUps
   const exportOrSaveCoaches = new Set((actions || []).filter(a => a.action === 'save' || a.action === 'export' || a.action === 'share_created' || (a.action === 'feature_animation' && a.meta && (a.meta.trigger === 'export_gif' || a.meta.trigger === 'export' || a.meta.trigger === 'export_video'))).map(a => a.uid)).size;
   const pct = (n) => activeCoaches > 0 ? Math.round(n / activeCoaches * 100) : 0;
 
-  // Milestone bar
-  const milestones = [100, 200, 500, 1000];
-  const nextM = milestones.find(m => totalCoaches < m) || milestones[milestones.length - 1];
-  const prevM = milestones[milestones.indexOf(nextM) - 1] || 0;
-  const barPct = Math.min(100, Math.round(((totalCoaches - prevM) / (nextM - prevM)) * 100));
-  const overallPct = Math.min(100, Math.round((totalCoaches / milestones[milestones.length - 1]) * 100));
+  // Milestone bar. 100/200/500 are long gone, so the markers now start at the
+  // last one passed — a bar pinned at 100% against a target already met tells
+  // you nothing. The goal is read off the end of the list rather than written
+  // into the label, so moving it again is a one-line change here.
+  const milestones = [1000, 2000, 5000, 10000];
+  const goal = milestones[milestones.length - 1];
+  const nextM = milestones.find(m => totalCoaches < m) || goal;
+  const overallPct = Math.min(100, Math.round((totalCoaches / goal) * 100));
+  const fmtM = n => n >= 1000 ? (n / 1000) + 'K' : String(n);
+  // Below ~12% the count has no room inside the fill, so it sits just outside.
+  const countOutside = overallPct < 12;
   const milestoneHTML = `<div class="milestone-card">
-    <div class="label">Total Coaches: Road to 1,000 &middot; Next Milestone: ${nextM}</div>
+    <div class="label">Total Coaches: Road to ${goal.toLocaleString('en')} &middot; ${
+      totalCoaches >= goal ? 'Goal reached' : 'Next Milestone: ' + nextM.toLocaleString('en')}</div>
     <div class="milestone-track">
-      <div class="milestone-fill" style="width:${overallPct}%">
-        <span class="milestone-count">${totalCoaches}</span>
+      <div class="milestone-fill${countOutside ? ' count-outside' : ''}" style="width:${overallPct}%">
+        <span class="milestone-count">${totalCoaches.toLocaleString('en')}</span>
       </div>
     </div>
     <div class="milestone-markers">
       ${milestones.map(m => {
-        const pos = Math.round((m / milestones[milestones.length - 1]) * 100);
+        const pos = Math.round((m / goal) * 100);
         const reached = totalCoaches >= m;
         const isNext = m === nextM && !reached;
         return `<div class="milestone-marker${reached ? ' reached' : ''}${isNext ? ' next' : ''}" style="left:${pos}%">
           <div class="tick"></div>
-          <span class="m-label">${m >= 1000 ? (m/1000)+'K' : m}</span>
+          <span class="m-label">${fmtM(m)}</span>
         </div>`;
       }).join('')}
     </div>
@@ -1964,11 +1992,14 @@ function renderTrainingLibraryStats() {
     });
   depthEl.innerHTML = dHtml;
 
-  const cats = Object.entries(t.categories || {}).sort((a, b) => b[1] - a[1]);
+  const { cats, foldedFrom } = foldCategories(t.categories);
   if (!cats.length) { catEl.innerHTML = ''; return; }
   const catMax = cats[0][1];
   const catTotal = cats.reduce((n, [, v]) => n + v, 0);
-  let cHtml = `<div style="color:#888;font-size:11px;margin-bottom:8px">Category mix: What kind of sessions coaches are planning</div>`;
+  const foldNote = foldedFrom > cats.length
+    ? ` &middot; ${foldedFrom} raw labels folded into ${cats.length} across languages`
+    : '';
+  let cHtml = `<div style="color:#888;font-size:11px;margin-bottom:8px">Category mix: What kind of sessions coaches are planning${foldNote}</div>`;
   cats.forEach(([name, v]) => {
     const share = catTotal ? Math.round((v / catTotal) * 100) : 0;
     cHtml += `<div class="breakdown-bar">
@@ -1979,6 +2010,74 @@ function renderTrainingLibraryStats() {
     </div>`;
   });
   catEl.innerHTML = cHtml;
+}
+
+// ─── Category folding ───────────────────────────────────────────────────────
+// The same category arrives under several labels. Two causes:
+//   1. A coach using the app in Spanish/German/… stores that language's label.
+//   2. Values saved before the <select> options had explicit values are
+//      whatever text the browser showed — including Chrome auto-translations,
+//      which is why "Enfriamiento" and "Enfriarse" both exist even though the
+//      app's own Spanish for cool-down is "Vuelta a la calma".
+// Unfolded, one category reads as five small ones and the mix is unusable.
+//
+// refreshTrainingStats folds too, but only across English + part of Spanish,
+// and the stored doc predates even that — so the dashboard folds at RENDER
+// time instead of trusting the aggregate. Folding twice is harmless: every
+// canonical English label maps to itself.
+//
+// The aliases are generated from the app's own js/i18n/*.js `cat.*` strings —
+// all eight languages — not hand-written, so a translation change can be
+// re-derived rather than guessed at.
+const CATEGORY_ALIASES = {
+  'Warm-up': ['aufwarmen', 'calentamiento', 'echauffement', 'isınma', 'riscaldamento', 'warm up', 'إحماء', 'ウォームアップ', '워밍업'],
+  'Technical': ['technical', 'technik', 'technique', 'tecnica', 'tecnico', 'teknik', 'مهاري', 'テクニック', '기술 훈련'],
+  'Possession': ['ballbesitz', 'conservation', 'posesion', 'possession', 'possesso palla', 'topa sahip olma', 'استحواذ', 'ポゼッション', '볼 점유'],
+  'Small-sided game': ['jeu reduit', 'juego en espacio reducido', 'juego reducido', 'kleinfeldspiel', 'kucuk alan oyunu', 'partita a tema', 'small sided game', 'ssg', 'مباراة مصغرة', 'スモールサイドゲーム', '소규모 게임'],
+  'Phase of play': ['fase de juego', 'fase del juego', 'fase di gioco', 'oyun fazı', 'phase de jeu', 'phase of play', 'spielphase', 'مرحلة لعب', '局面', '경기 국면'],
+  'Match': ['mac', 'match', 'partido', 'partita', 'spielform', 'مباراة', 'ゲーム', '경기'],
+  'Cool-down': ['auslaufen', 'cool down', 'defaticamento', 'enfriamiento', 'enfriarse', 'retour au calme', 'soguma', 'vuelta a la calma', 'تهدئة', 'クールダウン', '쿨다운'],
+  'Uncategorised': ['kategorisiz', 'ohne kategorie', 'sans categorie', 'senza categoria', 'sin categoria', 'sin categorizar', 'uncategorised', 'غير مصنّف', '未分類', '미분류'],
+};
+// Flattened to normalised-label -> canonical English, built once.
+const CATEGORY_CANON = (() => {
+  const m = new Map();
+  for (const [label, variants] of Object.entries(CATEGORY_ALIASES)) {
+    m.set(normaliseCategory(label), label);
+    for (const v of variants) m.set(v, label);
+  }
+  return m;
+})();
+
+// Case, accents, and hyphen/underscore/space differences all collapse, so the
+// alias list only needs one spelling per language.
+// IMPORTANT: strip ONLY U+0300-U+036F (Combining Diacritical Marks). The
+// broader "any combining mark" test also eats U+3099/U+309A, the Japanese
+// dakuten and handakuten, which turns プ into フ and ポ into ホ — silently
+// breaking every Japanese label.
+function normaliseCategory(raw) {
+  return String(raw == null ? '' : raw)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC')
+    .toLowerCase().replace(/[\s_-]+/g, ' ').trim();
+}
+
+// Returns the folded, count-sorted entries plus how many raw labels went in,
+// so the caption can state the fold instead of hiding it.
+// A label with no alias passes through UNCHANGED rather than being dropped or
+// bucketed into Uncategorised — a new language must show up visibly, as a row
+// worth adding to the map, not disappear into a number that looks fine.
+function foldCategories(raw) {
+  const entries = Object.entries(raw || {});
+  const folded = new Map();
+  for (const [name, count] of entries) {
+    const n = normaliseCategory(name);
+    const canon = n ? (CATEGORY_CANON.get(n) || name) : 'Uncategorised';
+    folded.set(canon, (folded.get(canon) || 0) + (Number(count) || 0));
+  }
+  return {
+    cats: [...folded.entries()].sort((a, b) => b[1] - a[1]),
+    foldedFrom: entries.length,
+  };
 }
 
 function renderTrafficSources(startStr, endStr) {
