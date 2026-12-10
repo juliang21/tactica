@@ -60,5 +60,9 @@ export const imageMode = {
 
   onDeactivate() {
     deselect();
+    // Disarm Detect Player / Unit / Chain / Free Zone and clear their banner,
+    // which is anchored to #canvas-wrap and would otherwise hang over the next
+    // mode's screen.
+    window._exitContinuousTool?.();
   },
 };

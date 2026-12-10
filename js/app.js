@@ -2929,6 +2929,20 @@ function _showToolDoneBanner(label, opts = {}) {
 }
 function _hideToolDoneBanner() { if (_doneBannerEl) _doneBannerEl.style.display = 'none'; }
 
+// Leaving Image Analysis with a continuous tool still armed left its banner
+// sitting over whatever came next — build a chain, switch to Session Builder,
+// and "Building a chain — click players to add them" is still floating above
+// the Drill Library. The banner is only ever shown for S.appMode === 'image'
+// (see setTool), but nothing re-ran setTool on the way out, so it just stayed.
+//
+// Dropping back to the select tool rather than only hiding the banner: the
+// tool would otherwise still be armed on return, with nothing on screen left
+// to say so. This is what the banner's own Done button does.
+window._exitContinuousTool = function () {
+  if (_DONE_TOOL_LABELS[S.tool]) setTool('select');
+  else _hideToolDoneBanner();
+};
+
 // Snap a circle-placement click to a detected player: the circle lands at
 // their feet, sized to their body width (nearer player → bigger circle) and
 // coloured by the player's detected team. Returns null when the click isn't

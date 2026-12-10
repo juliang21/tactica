@@ -3732,11 +3732,13 @@ body.shared-drill-view #feedback-bubble { display: none !important; }
 .lang-select-quiet option { background: var(--panel); color: var(--text); opacity: 1; }
 
 /* Foot of the app sidebar. The landing gate is hidden for good after sign-in,
-   so this is the only switcher a signed-in coach ever sees. */
+   so this is the only switcher a signed-in coach ever sees.
+   No border-top: .tool-group-account directly above already draws one, and the
+   two together ruled the account block off on both sides — one line separating
+   the tools from the footer is the whole job. */
 .sidebar-lang {
   flex: 0 0 auto; display: flex; justify-content: center;
   padding: var(--space-2) var(--space-2) var(--space-3);
-  border-top: 1px solid var(--border);
 }
 .sidebar-lang .lang-select { max-width: 100%; }
 
