@@ -280,17 +280,6 @@
   .btn-note.ok { color: #34D399; }
   .btn-note.err { color: #f87171; }
 
-  /* A copy is still shown — hiding it would misrepresent what is in the
-     library — but it recedes, so the eye counts originals. */
-  .card.is-copy { opacity: .62; }
-  .card.is-copy:hover { opacity: 1; }
-  .dup-badge {
-    position: absolute; top: 8px; left: 8px; z-index: 2;
-    font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
-    color: #fbbf24; background: rgba(20,16,4,.82); backdrop-filter: blur(3px);
-    border: 1px solid rgba(251,191,36,.3); padding: 3px 7px; border-radius: 5px;
-  }
-
   /* Detail */
   /* The sheet is a fixed-height column, not a long scrolling page: the board
      and the text scroll, the actions do not. Save and Play were below the
@@ -457,7 +446,7 @@ onAuthStateChanged(auth, (user) => {
 // max-age=600, so "is this the new page?" is a real question — but it is OUR
 // question, not a coach's. It goes to the console and onto <html> as a
 // data attribute, never into anything on screen.
-const BUILD = 'b13';
+const BUILD = 'b14';
 try {
   document.documentElement.dataset.build = BUILD;
   console.info('[drill library] build', BUILD);
@@ -561,7 +550,17 @@ function track(action, meta) {
 
 let _drills = [];
 let _filter = 'All';
-let _hideCopies = false;
+// Duplicates are collapsed to the original. The signature behind isCopy is
+// strict — same name (with any " (copy N)" suffix stripped), same description,
+// duration, player count and category — and the OLDEST of a group is kept, so
+// what survives is the drill the coach actually made first.
+//
+// This used to be false, with copies shown faded and badged. That was built
+// for the audit this page started as, where "how many of these are real?" was
+// the question. A coach browsing for a drill to run on Tuesday does not want
+// to be told that three identical copies of Press and Possess exist; they want
+// Press and Possess, once.
+let _hideCopies = true;
 
 // /app/ is served with max-age=600, so the player's iframe would quietly get
 // whatever copy of that document the browser already had — which, for anyone
@@ -672,7 +671,7 @@ function renderGrid() {
     const flag = (ok, label) => `<span class="flag ${ok ? 'yes' : 'no'}">${ok ? '✓' : '✕'} ${label}</span>`;
     const objCount = objList(d).length;
     return `
-      <div class="card${d.isCopy ? ' is-copy' : ''}" data-i="${idx}">
+      <div class="card" data-i="${idx}">
         <div class="card-media">
           ${media}
           <button class="card-share" data-share="${escapeHtml(d.id)}"
@@ -695,7 +694,6 @@ function renderGrid() {
           ${d.frameCount >= 2 ? `<span class="anim-badge" title="This drill has an animation">
             <svg width="8" height="8" viewBox="0 0 16 16" fill="currentColor"><path d="M5 3l8 5-8 5V3z"/></svg>
             Animated</span>` : ''}
-          ${d.isCopy ? `<span class="dup-badge">copy ${d.dupCount > 2 ? 'of ' + d.dupCount : ''}</span>` : ''}
           ${d.saves >= 10 ? `<span class="saves-badge" title="${d.saves} coaches added this drill to their own">
             <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8a1 1 0 011 1v11l-5-3-5 3V3a1 1 0 011-1z"/></svg>
             ${d.saves}</span>` : ''}
