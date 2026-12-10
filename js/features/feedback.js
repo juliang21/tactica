@@ -7,6 +7,21 @@ import { getCurrentUser } from '../auth.js';
 let feedbackType = 'improvement';
 let feedbackFile = null;
 
+// Which part of the app the coach was in when they wrote. Without it a report
+// like "in the animation mode the players down cant be moved" could be about
+// any of the three, and the reply has to start by asking.
+// mode-registry exposes getActiveModeId() on window (ids: pitch|image|training).
+const MODE_LABELS = {
+  pitch: 'Tactical Board',
+  image: 'Image Analysis',
+  training: 'Session Builder',
+};
+function activeModeLabel() {
+  let id = 'pitch';
+  try { id = window.getActiveModeId?.() || 'pitch'; } catch (e) {}
+  return MODE_LABELS[id] || id;
+}
+
 function toggleFeedback() {
   const panel = document.getElementById('feedback-panel');
   panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
@@ -71,13 +86,16 @@ async function submitFeedback() {
   const user = getCurrentUser();
   const userEmail = user ? user.email : 'unknown';
   const userName = user ? (user.displayName || user.email) : 'unknown';
+  const mode = activeModeLabel();
 
   try {
     const formData = new FormData();
     formData.append('access_key', '315e7f89-890f-4b05-8b81-605325f4f8e4');
-    formData.append('subject', `Táctica Feedback: ${feedbackType}`);
+    // Mode in the subject too, so the inbox is scannable without opening.
+    formData.append('subject', `Táctica Feedback: ${feedbackType} — ${mode}`);
     formData.append('type', feedbackType);
-    formData.append('message', `From: ${userName} (${userEmail})\n\n${msg}`);
+    formData.append('mode', mode);   // its own labelled block in the email
+    formData.append('message', `From: ${userName} (${userEmail})\nMode: ${mode}\n\n${msg}`);
     formData.append('from_name', 'Táctica Feedback');
     formData.append('email', userEmail);
 
@@ -92,7 +110,10 @@ async function submitFeedback() {
       const uploadRes = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', { method: 'POST', body: uploadData });
       if (uploadRes.ok) {
         const imageUrl = (await uploadRes.text()).trim();
-        formData.set('message', msg + `\n\nScreenshot: ${imageUrl}`);
+        // Append to the existing message — rebuilding it from `msg` alone used
+        // to drop the From/Mode header, so a report with a screenshot attached
+        // arrived with no sender and no mode.
+        formData.set('message', formData.get('message') + `\n\nScreenshot: ${imageUrl}`);
       }
     }
 
