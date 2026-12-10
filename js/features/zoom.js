@@ -124,7 +124,14 @@ const wrap = wrapEl();
 wrap?.addEventListener('wheel', (e) => {
   if (e.ctrlKey || e.metaKey) {
     e.preventDefault();
-    if (e.deltaY < 0) zoomIn(); else zoomOut();
+    // A trackpad pinch arrives as a burst of ctrl+wheel events with small
+    // deltas, so a flat ZOOM_STEP each would race to the limit in a finger's
+    // width. Scale the step by the delta instead: a mouse wheel's single
+    // ~±100 still moves one full step, a pinch moves a fraction of one.
+    const mag = Math.min(Math.abs(e.deltaY) / 100, 1.5);
+    const dir = e.deltaY < 0 ? 1 : -1;
+    _zoomLevel = clamp(_zoomLevel + dir * ZOOM_STEP * Math.max(mag, 0.05), ZOOM_MIN, ZOOM_MAX);
+    applyZoom();
     return;
   }
   if (panBy(-e.deltaX, -e.deltaY)) e.preventDefault();
