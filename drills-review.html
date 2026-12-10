@@ -292,13 +292,23 @@
   }
   .sheet.open { display: flex; align-items: center; justify-content: center; }
   .sheet-inner {
+    --board-cap: 46vh;
     width: 100%; max-width: 860px; max-height: 100%;
     background: #171717;
     border: 1px solid rgba(255,255,255,.1); border-radius: 14px; overflow: hidden;
     display: flex; flex-direction: column;
   }
-  /* Everything between the header and the actions scrolls as one. */
+  /* Everything between the header and the actions scrolls as one. The wrap
+     exists only to anchor the fade — a ::after inside .sheet-scroll would
+     scroll away with the content instead of staying at the edge. */
+  .sheet-scroll-wrap { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
   .sheet-scroll { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+  .sheet-scroll-wrap::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 58px;
+    background: linear-gradient(to top, #171717 10%, rgba(23,23,23,0));
+    pointer-events: none; opacity: 0; transition: opacity .18s ease;
+  }
+  .sheet-scroll-wrap.has-more::after { opacity: 1; }
   .sheet-head {
     display: flex; align-items: flex-start; gap: 14px; flex: 0 0 auto;
     padding: 18px 22px 14px; border-bottom: 1px solid rgba(255,255,255,.08);
@@ -322,14 +332,22 @@
     background: #11161f;
     display: flex; align-items: center; justify-content: center;
   }
-  .sheet-board img { max-width: 100%; height: auto; display: block; }
+  /* Capped so the top of the description always clears the fold. The board
+     used to take the whole scroll area on a tall window, which left the text
+     below it with no visible edge — nothing on screen said to scroll, and the
+     SETUP heading was cut exactly where it read as the bottom of the sheet. */
+  .sheet-board img { max-width: 100%; max-height: var(--board-cap); height: auto; width: auto; display: block; }
   /* An animated drill plays here rather than as a still. The iframe is the
      app's own drill route in embed mode — the same renderer, so the loop and
      the pause control come with it instead of being rebuilt in this page.
      Only mounted for drills that actually animate, so a static drill never
      pays for loading the app. */
+  /* Same cap. Capping the HEIGHT of an aspect-ratio box whose width is 100%
+     just squashes it, so the width is capped instead and the ratio does the
+     rest. */
   .sheet-anim {
-    width: 100%; aspect-ratio: 16 / 10; border: 0; display: block;
+    width: min(100%, calc(var(--board-cap) * 16 / 10));
+    aspect-ratio: 16 / 10; border: 0; display: block; margin: 0 auto;
     background: #11161f;
   }
   .sheet-board .empty { padding: 60px; text-align: center; color: #555; font-size: 13px; }
@@ -446,7 +464,7 @@ onAuthStateChanged(auth, (user) => {
 // max-age=600, so "is this the new page?" is a real question — but it is OUR
 // question, not a coach's. It goes to the console and onto <html> as a
 // data attribute, never into anything on screen.
-const BUILD = 'b14';
+const BUILD = 'b15';
 try {
   document.documentElement.dataset.build = BUILD;
   console.info('[drill library] build', BUILD);
@@ -812,6 +830,31 @@ window.closeShareModal = function () {
   _shareId = null;
 };
 
+// The fade is a promise that there is more below, so it must not appear on a
+// drill short enough to fit — and must clear once the end is reached. The
+// board image and the translated text both land after this runs and change the
+// height, so it re-checks on load and on resize rather than measuring once.
+function watchSheetScroll() {
+  const wrap = document.getElementById('sheet-scroll-wrap');
+  const sc = document.getElementById('sheet-scroll');
+  if (!wrap || !sc) return;
+  const paint = () => {
+    const more = sc.scrollHeight - sc.scrollTop - sc.clientHeight > 4;
+    wrap.classList.toggle('has-more', more);
+  };
+  sc.addEventListener('scroll', paint, { passive: true });
+  window.addEventListener('resize', paint);
+  sc.querySelectorAll('img').forEach(img => {
+    if (!img.complete) img.addEventListener('load', paint, { once: true });
+  });
+  paint();
+  // The board swaps in asynchronously (queueThumb) and translation rewrites
+  // the body, both after this call — so re-measure once things settle.
+  setTimeout(paint, 300);
+  setTimeout(paint, 1200);
+  window.__paintSheetFade = paint;
+}
+
 function openSheet(i, opts) {
   const d = _drills[i];
   if (!d) return;
@@ -841,7 +884,8 @@ function openSheet(i, opts) {
       </div>
       <button class="sheet-close" onclick="closeSheet()">✕</button>
     </div>
-    <div class="sheet-scroll">
+    <div class="sheet-scroll-wrap" id="sheet-scroll-wrap">
+    <div class="sheet-scroll" id="sheet-scroll">
     <div class="sheet-board">
       ${d.frameCount >= 2
         ? `<iframe class="sheet-anim" id="sheet-anim" title="Animation for ${escapeHtml(d.name)}"
@@ -870,6 +914,7 @@ function openSheet(i, opts) {
       </div>
     </div>
     </div><!-- /sheet-scroll -->
+    </div><!-- /sheet-scroll-wrap -->
     <div class="sheet-actions">
       <button class="btn ${d.savedByMe ? '' : 'btn-primary'}" id="save-drill-btn"
               onclick="saveThisDrill('${escapeHtml(d.id)}')">
@@ -893,6 +938,7 @@ function openSheet(i, opts) {
     </div>`;
   document.getElementById('sheet').classList.add('open');
   document.body.style.overflow = 'hidden';
+  watchSheetScroll();
   maybeTranslate(d);
   // A coach can open a card faster than it scrolls into view, and the sheet
   // needs the same image. Fetch it now and swap the placeholder.
