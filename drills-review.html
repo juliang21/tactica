@@ -244,19 +244,26 @@
   }
   .saves-badge svg { display: block; }
 
-  /* Animated drills are the ones worth opening, so the grid says which move.
-     Sits beside the save count, both bottom-left. */
+  /* Animated drills are the ones worth opening, so this is the strongest
+     signal on the card — it now holds the slot the copy badge used to, top
+     left, where the eye lands first and nothing competes (share and save are
+     top-right).
+     Deliberately NOT a solid accent-green chip like .saves-badge: every
+     thumbnail is a green pitch, so green-on-green would read weaker than this
+     does, not stronger. The dark chip keeps its contrast over any thumb and
+     the accent rides on the play icon and the hairline instead.
+     Moving it up also retires the :has(.saves-badge) rule that used to shunt
+     it sideways — the save count keeps the bottom-left corner to itself. */
   .anim-badge {
-    position: absolute; bottom: 8px; left: 8px; z-index: 2;
-    display: flex; align-items: center; gap: 4px;
-    font-size: 10.5px; font-weight: 700;
-    color: #e8e8e8; background: rgba(10,10,10,.72); backdrop-filter: blur(3px);
-    border: 1px solid rgba(255,255,255,.14);
-    padding: 2px 7px; border-radius: 11px;
+    position: absolute; top: 8px; left: 8px; z-index: 2;
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; letter-spacing: .02em;
+    color: #fff; background: rgba(8,10,9,.84); backdrop-filter: blur(3px);
+    border: 1px solid rgba(52,211,153,.5);
+    box-shadow: 0 2px 10px rgba(0,0,0,.4);
+    padding: 3px 9px 3px 8px; border-radius: 11px;
   }
-  /* When a drill has both, the save count keeps the corner and the animation
-     marker steps to its right rather than stacking on top of it. */
-  .card-media:has(.saves-badge) .anim-badge { left: auto; right: 8px; }
+  .anim-badge svg { color: #34D399; }
 
   /* Sheet actions */
   .sheet-actions {
@@ -464,7 +471,7 @@ onAuthStateChanged(auth, (user) => {
 // max-age=600, so "is this the new page?" is a real question — but it is OUR
 // question, not a coach's. It goes to the console and onto <html> as a
 // data attribute, never into anything on screen.
-const BUILD = 'b15';
+const BUILD = 'b16';
 try {
   document.documentElement.dataset.build = BUILD;
   console.info('[drill library] build', BUILD);
