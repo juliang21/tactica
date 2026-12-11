@@ -46,6 +46,7 @@ const PINCH_LIM = Math.log(1 + ZOOM_STEP) / PINCH_K;
 // touched here. Verified rather than assumed.
 let _tilt = 0;
 let _playersUpright = true;
+let _paintTiltTrack = null;
 const TILT_MAX = 68;
 const PERSPECTIVE = 1250;
 
@@ -244,6 +245,7 @@ export function setTilt(deg) {
   applyTiltViewState();
   applyZoom();
   applyPlayerCounterTilt();
+  _paintTiltTrack?.();
   return _tilt;
 }
 window.setTilt = setTilt;
@@ -310,22 +312,42 @@ if (tiltBtn && tiltPop) {
       b.classList.toggle('on', Math.round(_tilt) === Number(b.dataset.tilt)));
   };
   const closePop = () => { tiltPop.hidden = true; };
+  // Paint the track up to the thumb. A 4px bar in panel2 on a panel
+  // background is very nearly invisible, so the thumb read as a lone dot on
+  // nothing and the control did not look draggable at all.
+  const paintTrack = () => {
+    if (!tiltRange) return;
+    const pct = (_tilt / TILT_MAX) * 100;
+    tiltRange.style.background =
+      `linear-gradient(to right, var(--accent) 0 ${pct}%, var(--panel2) ${pct}% 100%)`;
+  };
+  _paintTiltTrack = paintTrack;
 
   tiltBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     tiltPop.hidden = !tiltPop.hidden;
-    if (!tiltPop.hidden) markPreset();
+    if (!tiltPop.hidden) {
+      // Opening from flat goes straight to Broadcast. Opening a panel and
+      // seeing nothing happen reads as a dead control; the board should move
+      // the moment the control appears, and Flat is right there to undo it.
+      if (!_tilt) { setTilt(55); if (tiltRange) tiltRange.value = 55; }
+      markPreset(); paintTrack();
+    }
   });
   tiltPop.addEventListener('click', (e) => e.stopPropagation());
   // Click-away and Escape, the two ways anyone expects a popover to close.
   document.addEventListener('click', closePop);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePop(); });
 
-  tiltRange?.addEventListener('input', (e) => { setTilt(+e.target.value); markPreset(); });
+  tiltRange?.addEventListener('input', (e) => { setTilt(+e.target.value); markPreset(); paintTrack(); });
   document.getElementById('tilt-players')?.querySelectorAll('button').forEach(b =>
     b.addEventListener('click', () => setPlayersUpright(b.dataset.upright === '1')));
   tiltPop.querySelectorAll('.tilt-presets button').forEach(b =>
-    b.addEventListener('click', () => { setTilt(+b.dataset.tilt); markPreset(); }));
+    b.addEventListener('click', () => {
+      setTilt(+b.dataset.tilt);
+      if (tiltRange) tiltRange.value = _tilt;
+      markPreset(); paintTrack();
+    }));
 }
 // The badge's own way out, for when the popover is closed and the board is
 // unresponsive — the coach should never have to hunt for how to get back.

@@ -483,6 +483,7 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
 #tilt-range {
   -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
   border-radius: 3px; background: var(--panel2); outline: none; cursor: pointer;
+  border: 1px solid var(--border);
 }
 #tilt-range::-webkit-slider-thumb {
   -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
@@ -491,6 +492,11 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
 #tilt-range::-moz-range-thumb {
   width: 14px; height: 14px; border-radius: 50%;
   background: var(--accent); border: 2px solid var(--panel); cursor: pointer;
+}
+.tilt-ends {
+  display: flex; justify-content: space-between; margin: -2px 0 8px;
+  font: 600 9.5px 'Manrope', sans-serif; color: var(--text-muted);
+  letter-spacing: .04em; text-transform: uppercase;
 }
 .tilt-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .tilt-presets button {
