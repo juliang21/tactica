@@ -645,8 +645,6 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
 .kit-grid::-webkit-scrollbar { width: 4px; }
 .kit-grid::-webkit-scrollbar-track { background: transparent; }
 .kit-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
-.kit-group-label { grid-column: 1 / -1; font-size: 8px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-top: 6px; font-family: 'Manrope', sans-serif; justify-self: stretch; }
-.kit-group-label:first-child { margin-top: 0; }
 .kit-btn {
   width: 28px; height: 28px; cursor: pointer;
   border: none; transition: transform 0.1s;

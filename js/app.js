@@ -1033,17 +1033,12 @@ window.searchNationalKits = function(query) {
   if (!grid) return;
   const q = query.trim().toLowerCase();
   const buttons = grid.querySelectorAll('.kit-btn');
-  const groupLabels = grid.querySelectorAll('.kit-group-label');
 
   if (!q) {
     // Show everything when search is empty
     buttons.forEach(b => b.style.display = '');
-    groupLabels.forEach(l => l.style.display = '');
     return;
   }
-
-  // Hide all group labels during search
-  groupLabels.forEach(l => l.style.display = 'none');
 
   // Filter buttons by name or code
   buttons.forEach(btn => {

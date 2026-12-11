@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=74">
+<link rel="stylesheet" href="/styles.css?v=75">
 <link rel="stylesheet" href="/js/modes/training/training.css?v=19">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
@@ -1358,69 +1358,57 @@ try {
         <button class="kit-tab" onclick="switchKitTab('national',this)" data-i18n="ui.national">National</button>
       </div>
       <input type="text" id="kit-search" class="text-input" placeholder="Search 160+ clubs..." oninput="searchKits(this.value)" style="margin-bottom:8px">
-      <input type="text" id="kit-search-national" class="text-input" placeholder="Search national teams..." oninput="searchNationalKits(this.value)" style="margin-bottom:8px;display:none">
+      <input type="text" id="kit-search-national" class="text-input" placeholder="Search 48 national teams..." oninput="searchNationalKits(this.value)" style="margin-bottom:8px;display:none">
       <div class="kit-grid" id="kit-grid-clubs"></div>
       <div class="kit-grid" id="kit-grid-national" style="display:none">
-        <div class="kit-group-label">Group A</div>
+        <div class="kit-btn" style="background:#ffffff;border:2px solid #007a3d" data-color="#ffffff" data-border="#007a3d" data-gk="#007a3d" onclick="applyKit(this)" data-track-name="Algeria" title="Algeria"><div class="kit-label" style="color:#000">ALG</div></div>
+        <div class="kit-btn" style="background:repeating-linear-gradient(90deg,#75aadb 0 6px,#fff 6px 12px)" data-color="#75aadb" data-pattern="kit-arg" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Argentina" title="Argentina"><div class="kit-label" style="color:#000;text-shadow:0 0 3px #fff,0 0 3px #fff">ARG</div></div>
+        <div class="kit-btn" style="background:#fdd900" data-color="#fdd900" data-gk="#009639" onclick="applyKit(this)" data-track-name="Australia" title="Australia"><div class="kit-label" style="color:#000">AUS</div></div>
+        <div class="kit-btn" style="background:#c8102e;border:2px solid #000" data-color="#c8102e" data-pattern="kit-aut" data-gk="#ffffff" onclick="applyKit(this)" data-track-name="Austria" title="Austria"><div class="kit-label">AUT</div></div>
+        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Belgium" title="Belgium"><div class="kit-label">BEL</div></div>
+        <div class="kit-btn" style="background:#003da5" data-color="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Bosnia and Herzegovina" title="Bosnia and Herzegovina"><div class="kit-label">BIH</div></div>
+        <div class="kit-btn" style="background:#caab00" data-color="#caab00" data-gk="#009b3a" onclick="applyKit(this)" data-track-name="Brazil" title="Brazil"><div class="kit-label" style="color:#000">BRA</div></div>
+        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Canada" title="Canada"><div class="kit-label">CAN</div></div>
+        <div class="kit-btn" style="background:#003da5" data-color="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Cape Verde" title="Cape Verde"><div class="kit-label">CPV</div></div>
+        <div class="kit-btn" style="background:#FCD116;border:2px solid #003087" data-color="#FCD116" data-border="#003087" data-gk="#CE1126" onclick="applyKit(this)" data-track-name="Colombia" title="Colombia"><div class="kit-label" style="color:#003087">COL</div></div>
+        <div class="kit-btn" style="background-color:#ffffff;background-image:conic-gradient(#c8102e 25%,#ffffff 25% 50%,#c8102e 50% 75%,#ffffff 75%);background-size:18px 18px;background-repeat:repeat" data-color="#ffffff" data-pattern="kit-cro" data-gk="#003876" onclick="applyKit(this)" data-track-name="Croatia" title="Croatia"><div class="kit-label" style="color:#000;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;font-weight:700">CRO</div></div>
+        <div class="kit-btn" style="background:#003da5" data-color="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Curaçao" title="Curaçao"><div class="kit-label">CUW</div></div>
+        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Czech Republic" title="Czech Republic"><div class="kit-label">CZE</div></div>
+        <div class="kit-btn" style="background:#003da5" data-color="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="DR Congo" title="DR Congo"><div class="kit-label">COD</div></div>
+        <div class="kit-btn" style="background:#ffd700" data-color="#ffd700" data-gk="#004b87" onclick="applyKit(this)" data-track-name="Ecuador" title="Ecuador"><div class="kit-label" style="color:#000">ECU</div></div>
+        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Egypt" title="Egypt"><div class="kit-label">EGY</div></div>
+        <div class="kit-btn" style="background:#ffffff;border:2px solid #c8102e" data-color="#ffffff" data-border="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="England" title="England"><div class="kit-label" style="color:#000">ENG</div></div>
+        <div class="kit-btn" style="background:#002654" data-color="#002654" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="France" title="France"><div class="kit-label">FRA</div></div>
+        <div class="kit-btn" style="background:#ffffff;border:2px solid #000" data-color="#ffffff" data-border="#000" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Germany" title="Germany"><div class="kit-label" style="color:#000">GER</div></div>
+        <div class="kit-btn" style="background:#ffffff;border:2px solid #ffd700" data-color="#ffffff" data-border="#ffd700" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Ghana" title="Ghana"><div class="kit-label" style="color:#000">GHA</div></div>
+        <div class="kit-btn" style="background:#003da5" data-color="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Haiti" title="Haiti"><div class="kit-label">HAI</div></div>
+        <div class="kit-btn" style="background:#ffffff;border:2px solid #c8102e" data-color="#ffffff" data-border="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Iran" title="Iran"><div class="kit-label" style="color:#000">IRN</div></div>
+        <div class="kit-btn" style="background:#ffffff;border:2px solid #009b3a" data-color="#ffffff" data-border="#009b3a" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Iraq" title="Iraq"><div class="kit-label" style="color:#000">IRQ</div></div>
+        <div class="kit-btn" style="background:#ff6600" data-color="#ff6600" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Ivory Coast" title="Ivory Coast"><div class="kit-label" style="color:#000">CIV</div></div>
+        <div class="kit-btn" style="background:#ffffff;border:2px solid #c8102e" data-color="#ffffff" data-border="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Japan" title="Japan"><div class="kit-label" style="color:#000">JPN</div></div>
+        <div class="kit-btn" style="background:#ffffff;border:2px solid #c8102e" data-color="#ffffff" data-border="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Jordan" title="Jordan"><div class="kit-label" style="color:#000">JOR</div></div>
         <div class="kit-btn" style="background:#006847" data-color="#006847" data-gk="#ff6600" onclick="applyKit(this)" data-track-name="Mexico" title="Mexico"><div class="kit-label">MEX</div></div>
+        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Morocco" title="Morocco"><div class="kit-label">MAR</div></div>
+        <div class="kit-btn" style="background:#ff6600" data-color="#ff6600" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Netherlands" title="Netherlands"><div class="kit-label" style="color:#000">NED</div></div>
+        <div class="kit-btn" style="background:#000000" data-color="#000000" data-gk="#ffffff" onclick="applyKit(this)" data-track-name="New Zealand" title="New Zealand"><div class="kit-label">NZL</div></div>
+        <div class="kit-btn" style="background:linear-gradient(to right,#c8102e 0 40%,#fff 40% 44%,#00205b 44% 56%,#fff 56% 60%,#c8102e 60% 100%)" data-color="#c8102e" data-pattern="kit-nor" data-gk="#ffffff" onclick="applyKit(this)" data-track-name="Norway" title="Norway"><div class="kit-label" style="color:#fff;text-shadow:0 0 3px #c8102e,0 0 3px #c8102e">NOR</div></div>
+        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Panama" title="Panama"><div class="kit-label">PAN</div></div>
+        <div class="kit-btn" style="background:repeating-linear-gradient(90deg,#dc241f 0 6px,#fff 6px 12px)" data-color="#dc241f" data-pattern="kit-par" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Paraguay" title="Paraguay"><div class="kit-label" style="color:#fff;text-shadow:0 0 3px #000,0 0 3px #000">PAR</div></div>
+        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Portugal" title="Portugal"><div class="kit-label">POR</div></div>
+        <div class="kit-btn" style="background:#8b0000" data-color="#8b0000" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Qatar" title="Qatar"><div class="kit-label">QAT</div></div>
+        <div class="kit-btn" style="background:#006847" data-color="#006847" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Saudi Arabia" title="Saudi Arabia"><div class="kit-label">KSA</div></div>
+        <div class="kit-btn" style="background:#003893" data-color="#003893" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Scotland" title="Scotland"><div class="kit-label">SCO</div></div>
+        <div class="kit-btn" style="background:#009b3a" data-color="#009b3a" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Senegal" title="Senegal"><div class="kit-label">SEN</div></div>
         <div class="kit-btn" style="background:#009639" data-color="#009639" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="South Africa" title="South Africa"><div class="kit-label">RSA</div></div>
         <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="South Korea" title="South Korea"><div class="kit-label">KOR</div></div>
-        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Czech Republic" title="Czech Republic"><div class="kit-label">CZE</div></div>
-        <div class="kit-group-label">Group B</div>
-        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Canada" title="Canada"><div class="kit-label">CAN</div></div>
-        <div class="kit-btn" style="background:#003da5" data-color="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Bosnia and Herzegovina" title="Bosnia and Herzegovina"><div class="kit-label">BIH</div></div>
-        <div class="kit-btn" style="background:#8b0000" data-color="#8b0000" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Qatar" title="Qatar"><div class="kit-label">QAT</div></div>
-        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Switzerland" title="Switzerland"><div class="kit-label">SUI</div></div>
-        <div class="kit-group-label">Group C</div>
-        <div class="kit-btn" style="background:#caab00" data-color="#caab00" data-gk="#009b3a" onclick="applyKit(this)" data-track-name="Brazil" title="Brazil"><div class="kit-label" style="color:#000">BRA</div></div>
-        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Morocco" title="Morocco"><div class="kit-label">MAR</div></div>
-        <div class="kit-btn" style="background:#003da5" data-color="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Haiti" title="Haiti"><div class="kit-label">HAI</div></div>
-        <div class="kit-btn" style="background:#003893" data-color="#003893" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Scotland" title="Scotland"><div class="kit-label">SCO</div></div>
-        <div class="kit-group-label">Group D</div>
-        <div class="kit-btn" style="background:#ffffff;border:2px solid #0033a0" data-color="#ffffff" data-border="#0033a0" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="United States" title="United States"><div class="kit-label" style="color:#000">USA</div></div>
-        <div class="kit-btn" style="background:repeating-linear-gradient(90deg,#dc241f 0 6px,#fff 6px 12px)" data-color="#dc241f" data-pattern="kit-par" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Paraguay" title="Paraguay"><div class="kit-label" style="color:#fff;text-shadow:0 0 3px #000,0 0 3px #000">PAR</div></div>
-        <div class="kit-btn" style="background:#fdd900" data-color="#fdd900" data-gk="#009639" onclick="applyKit(this)" data-track-name="Australia" title="Australia"><div class="kit-label" style="color:#000">AUS</div></div>
-        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Turkey" title="Turkey"><div class="kit-label">TUR</div></div>
-        <div class="kit-group-label">Group E</div>
-        <div class="kit-btn" style="background:#ffffff;border:2px solid #000" data-color="#ffffff" data-border="#000" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Germany" title="Germany"><div class="kit-label" style="color:#000">GER</div></div>
-        <div class="kit-btn" style="background:#003da5" data-color="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Curaçao" title="Curaçao"><div class="kit-label">CUW</div></div>
-        <div class="kit-btn" style="background:#ff6600" data-color="#ff6600" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Ivory Coast" title="Ivory Coast"><div class="kit-label" style="color:#000">CIV</div></div>
-        <div class="kit-btn" style="background:#ffd700" data-color="#ffd700" data-gk="#004b87" onclick="applyKit(this)" data-track-name="Ecuador" title="Ecuador"><div class="kit-label" style="color:#000">ECU</div></div>
-        <div class="kit-group-label">Group F</div>
-        <div class="kit-btn" style="background:#ff6600" data-color="#ff6600" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Netherlands" title="Netherlands"><div class="kit-label" style="color:#000">NED</div></div>
-        <div class="kit-btn" style="background:#ffffff;border:2px solid #c8102e" data-color="#ffffff" data-border="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Japan" title="Japan"><div class="kit-label" style="color:#000">JPN</div></div>
-        <div class="kit-btn" style="background:#fecc02;border:2px solid #006ab3" data-color="#fecc02" data-border="#006ab3" data-gk="#006ab3" onclick="applyKit(this)" data-track-name="Sweden" title="Sweden"><div class="kit-label" style="color:#000">SWE</div></div>
-        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Tunisia" title="Tunisia"><div class="kit-label">TUN</div></div>
-        <div class="kit-group-label">Group G</div>
-        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Belgium" title="Belgium"><div class="kit-label">BEL</div></div>
-        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Egypt" title="Egypt"><div class="kit-label">EGY</div></div>
-        <div class="kit-btn" style="background:#ffffff;border:2px solid #c8102e" data-color="#ffffff" data-border="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Iran" title="Iran"><div class="kit-label" style="color:#000">IRN</div></div>
-        <div class="kit-btn" style="background:#000000" data-color="#000000" data-gk="#ffffff" onclick="applyKit(this)" data-track-name="New Zealand" title="New Zealand"><div class="kit-label">NZL</div></div>
-        <div class="kit-group-label">Group H</div>
         <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Spain" title="Spain"><div class="kit-label">ESP</div></div>
-        <div class="kit-btn" style="background:#003da5" data-color="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Cape Verde" title="Cape Verde"><div class="kit-label">CPV</div></div>
-        <div class="kit-btn" style="background:#006847" data-color="#006847" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Saudi Arabia" title="Saudi Arabia"><div class="kit-label">KSA</div></div>
+        <div class="kit-btn" style="background:#fecc02;border:2px solid #006ab3" data-color="#fecc02" data-border="#006ab3" data-gk="#006ab3" onclick="applyKit(this)" data-track-name="Sweden" title="Sweden"><div class="kit-label" style="color:#000">SWE</div></div>
+        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Switzerland" title="Switzerland"><div class="kit-label">SUI</div></div>
+        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Tunisia" title="Tunisia"><div class="kit-label">TUN</div></div>
+        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Turkey" title="Turkey"><div class="kit-label">TUR</div></div>
+        <div class="kit-btn" style="background:#ffffff;border:2px solid #0033a0" data-color="#ffffff" data-border="#0033a0" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="United States" title="United States"><div class="kit-label" style="color:#000">USA</div></div>
         <div class="kit-btn" style="background:#75aadb" data-color="#75aadb" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Uruguay" title="Uruguay"><div class="kit-label" style="color:#000">URU</div></div>
-        <div class="kit-group-label">Group I</div>
-        <div class="kit-btn" style="background:#002654" data-color="#002654" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="France" title="France"><div class="kit-label">FRA</div></div>
-        <div class="kit-btn" style="background:#009b3a" data-color="#009b3a" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Senegal" title="Senegal"><div class="kit-label">SEN</div></div>
-        <div class="kit-btn" style="background:#ffffff;border:2px solid #009b3a" data-color="#ffffff" data-border="#009b3a" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Iraq" title="Iraq"><div class="kit-label" style="color:#000">IRQ</div></div>
-        <div class="kit-btn" style="background:linear-gradient(to right,#c8102e 0 40%,#fff 40% 44%,#00205b 44% 56%,#fff 56% 60%,#c8102e 60% 100%)" data-color="#c8102e" data-pattern="kit-nor" data-gk="#ffffff" onclick="applyKit(this)" data-track-name="Norway" title="Norway"><div class="kit-label" style="color:#fff;text-shadow:0 0 3px #c8102e,0 0 3px #c8102e">NOR</div></div>
-        <div class="kit-group-label">Group J</div>
-        <div class="kit-btn" style="background:repeating-linear-gradient(90deg,#75aadb 0 6px,#fff 6px 12px)" data-color="#75aadb" data-pattern="kit-arg" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Argentina" title="Argentina"><div class="kit-label" style="color:#000;text-shadow:0 0 3px #fff,0 0 3px #fff">ARG</div></div>
-        <div class="kit-btn" style="background:#ffffff;border:2px solid #007a3d" data-color="#ffffff" data-border="#007a3d" data-gk="#007a3d" onclick="applyKit(this)" data-track-name="Algeria" title="Algeria"><div class="kit-label" style="color:#000">ALG</div></div>
-        <div class="kit-btn" style="background:#c8102e;border:2px solid #000" data-color="#c8102e" data-pattern="kit-aut" data-gk="#ffffff" onclick="applyKit(this)" data-track-name="Austria" title="Austria"><div class="kit-label">AUT</div></div>
-        <div class="kit-btn" style="background:#ffffff;border:2px solid #c8102e" data-color="#ffffff" data-border="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Jordan" title="Jordan"><div class="kit-label" style="color:#000">JOR</div></div>
-        <div class="kit-group-label">Group K</div>
-        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Portugal" title="Portugal"><div class="kit-label">POR</div></div>
-        <div class="kit-btn" style="background:#003da5" data-color="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="DR Congo" title="DR Congo"><div class="kit-label">COD</div></div>
         <div class="kit-btn" style="background:#ffffff;border:2px solid #003da5" data-color="#ffffff" data-border="#003da5" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Uzbekistan" title="Uzbekistan"><div class="kit-label" style="color:#000">UZB</div></div>
-        <div class="kit-btn" style="background:#FCD116;border:2px solid #003087" data-color="#FCD116" data-border="#003087" data-gk="#CE1126" onclick="applyKit(this)" data-track-name="Colombia" title="Colombia"><div class="kit-label" style="color:#003087">COL</div></div>
-        <div class="kit-group-label">Group L</div>
-        <div class="kit-btn" style="background:#ffffff;border:2px solid #c8102e" data-color="#ffffff" data-border="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="England" title="England"><div class="kit-label" style="color:#000">ENG</div></div>
-        <div class="kit-btn" style="background-color:#ffffff;background-image:conic-gradient(#c8102e 25%,#ffffff 25% 50%,#c8102e 50% 75%,#ffffff 75%);background-size:18px 18px;background-repeat:repeat" data-color="#ffffff" data-pattern="kit-cro" data-gk="#003876" onclick="applyKit(this)" data-track-name="Croatia" title="Croatia"><div class="kit-label" style="color:#000;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;font-weight:700">CRO</div></div>
-        <div class="kit-btn" style="background:#ffffff;border:2px solid #ffd700" data-color="#ffffff" data-border="#ffd700" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Ghana" title="Ghana"><div class="kit-label" style="color:#000">GHA</div></div>
-        <div class="kit-btn" style="background:#c8102e" data-color="#c8102e" data-gk="#ffd700" onclick="applyKit(this)" data-track-name="Panama" title="Panama"><div class="kit-label">PAN</div></div>
       </div>
       </div><!-- /collapsible-body kit -->
     </div>
@@ -3086,7 +3074,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=8"></script>
-<script type="module" src="/js/app.js?v=132"></script>
+<script type="module" src="/js/app.js?v=133"></script>
 </body>
 </html>
 
