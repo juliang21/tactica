@@ -31,15 +31,16 @@ const PINCH_K = 0.01;
 const PINCH_LIM = Math.log(1 + ZOOM_STEP) / PINCH_K;
 
 // ─── Pitch angle (3D view mode) ─────────────────────────────────────────────
-// A presentation angle, not a second way to edit. The board is tilted with one
-// CSS rotateX on the same transform that already carries pan and zoom, so it
+// A view angle you can keep working at. The board is tilted with one CSS
+// rotateX on the same transform that already carries pan and zoom, so it
 // composes for free and costs nothing to render.
 //
-// Editing is PAUSED while tilted, deliberately. Click coordinates arrive in
+// Editing used to be PAUSED while tilted, because click coordinates arrive in
 // screen space and every bit of board maths — drag, marquee, hit testing —
-// works in flat pitch space; honouring a tilt would mean inverting the
-// perspective matrix on every pointer event. Pausing is honest and cheap,
-// and matches how the feature is actually used: build flat, then present.
+// works in flat pitch space. The first thing Julian did at an angle was reach
+// for a player he could not place, so the pause was more limiting than it
+// looked. It is gone: clientToPitch below inverts the projection, so a pointer
+// is read back to the patch of grass under it and the board behaves as usual.
 //
 // Export is unaffected and stays flat: doExport redraws onto a canvas from
 // each element's data-cx/data-cy/data-scale, so it never reads the transforms
@@ -51,6 +52,12 @@ const PERSPECTIVE = 1250;
 
 const wrapEl = () => document.getElementById('canvas-wrap');
 const pitchEl = () => document.getElementById('pitch-container');
+// Whatever holds `perspective`, which CSS only applies one level down: the
+// pitch's direct parent, wherever the current mode has parked the pitch.
+const perspEl = () => {
+  const box = pitchEl();
+  return (box && box.parentElement) || document.getElementById('pitch-wrap');
+};
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // You may pan exactly far enough to reveal what is currently hidden, and no
@@ -133,9 +140,7 @@ window.zoomOut = zoomOut;
 //
 // The original transform is parked in data-tiltBase and restored verbatim, so
 // nothing is reconstructed from assumptions about its shape.
-function applyPlayerCounterTilt() {
-  const layer = document.getElementById('players-layer');
-  if (!layer) return;
+function tiltMetrics() {
   // The squash is NOT a flat cos(tilt). Under perspective, a point at local
   // offset y lands at depth z = -y*sin(tilt) and is divided by s = d/(d - z),
   // and working the derivative through gives apparent vertical scale
@@ -160,7 +165,7 @@ function applyPlayerCounterTilt() {
   // Flat-on-turf is the other half of the choice: tokens ride the tilt like
   // paint on the grass. Truer to the angle, and what a pre-rendered broadcast
   // graphic looks like — but the numbers squash with everything else.
-  const upright = _playersUpright && _tilt;
+  const upright = !!(_playersUpright && _tilt);
   const rad = (upright ? _tilt : 0) * Math.PI / 180;
   const cos = Math.cos(rad), sin = Math.sin(rad);
   const svg = document.getElementById('pitch-svg');
@@ -176,44 +181,245 @@ function applyPlayerCounterTilt() {
   const layoutH = svg ? (svg.clientHeight || svg.getBBox().height) : 0;
   const pxPerUnit = (vb && vb.height && layoutH) ? layoutH / vb.height : 1;
   const midY = vb ? vb.height / 2 : 0;
-  layer.querySelectorAll('[data-type="player"]').forEach(g => {
-    if (!upright) {
-      if (g.dataset.tiltBase !== undefined) {
-        g.setAttribute('transform', g.dataset.tiltBase);
-        delete g.dataset.tiltBase;
-      }
-      return;
-    }
-    if (g.dataset.tiltBase === undefined) g.dataset.tiltBase = g.getAttribute('transform') || '';
-    // NOT scaled by zoom. The transform is `translate scale(z) rotateX`, so
-    // rotateX runs first and CSS scale(z) is scale3d(z, z, 1) — it stretches x
-    // and y and leaves depth alone. Folding zoom in here inflated z by the zoom
-    // factor, which at 130% and a steep angle overshot visibly.
-    const yLocal = ((parseFloat(g.dataset.cy) || midY) - midY) * pxPerUnit;
-    // CSS +Y runs downward and rotateX(+t) sends the TOP away, so a point
-    // below centre gets POSITIVE z, toward the viewer. Signing this the other
-    // way amplifies the error instead of cancelling it (measured: spread grew
-    // from 0.26 to 0.39 before the flip).
-    const z = yLocal * sin;
-    const sDepth = PERSPECTIVE / (PERSPECTIVE - z);
-    const k = 1 / Math.max(0.05, cos * sDepth);
-    g.setAttribute('transform', `${g.dataset.tiltBase} scale(1,${k.toFixed(4)})`);
-  });
+  return { upright, cos, sin, pxPerUnit, midY };
 }
 
+// One player's counter-stretch, split out so a single token can be re-done
+// after something rewrites its transform — see refreshPlayerTilt.
+function stretchPlayer(g, mt) {
+  const { upright, cos, sin, pxPerUnit, midY } = mt;
+  if (!upright) {
+    if (g.dataset.tiltBase !== undefined) {
+      g.setAttribute('transform', g.dataset.tiltBase);
+      delete g.dataset.tiltBase;
+    }
+    return;
+  }
+  if (g.dataset.tiltBase === undefined) g.dataset.tiltBase = g.getAttribute('transform') || '';
+  // NOT scaled by zoom. The transform is `translate scale(z) rotateX`, so
+  // rotateX runs first and CSS scale(z) is scale3d(z, z, 1) — it stretches x
+  // and y and leaves depth alone. Folding zoom in here inflated z by the zoom
+  // factor, which at 130% and a steep angle overshot visibly.
+  const yLocal = ((parseFloat(g.dataset.cy) || midY) - midY) * pxPerUnit;
+  // CSS +Y runs downward and rotateX(+t) sends the TOP away, so a point
+  // below centre gets POSITIVE z, toward the viewer. Signing this the other
+  // way amplifies the error instead of cancelling it (measured: spread grew
+  // from 0.26 to 0.39 before the flip).
+  const z = yLocal * sin;
+  const sDepth = PERSPECTIVE / (PERSPECTIVE - z);
+  const k = 1 / Math.max(0.05, cos * sDepth);
+  g.setAttribute('transform', `${g.dataset.tiltBase} scale(1,${k.toFixed(4)})`);
+}
+
+function applyPlayerCounterTilt() {
+  const layer = document.getElementById('players-layer');
+  if (!layer) return;
+  const mt = tiltMetrics();
+  layer.querySelectorAll('[data-type="player"]').forEach(g => stretchPlayer(g, mt));
+}
+
+// Re-apply one player's counter-stretch after its transform has been rewritten.
+//
+// This is what keeps editing honest at an angle. applyTransform (interaction.js)
+// is the one place that writes a player's transform, and it writes the plain
+// `translate(cx,cy) scale(s)` — so a drag, a resize, an animation step or a
+// fresh player drops the stretch. Worse, data-tiltBase would still hold the
+// transform from BEFORE the move, and the next full pass would paste that back
+// and teleport the token to where it used to be. So the parked base is thrown
+// away first and taken afresh from what applyTransform just wrote.
+// Run `fn` with the counter-stretch taken off every player, then put it back.
+//
+// The stretch is VIEW state: it belongs to the angle you happen to be looking
+// from, not to the drill. Serialise the layer while it is on — a save, a
+// thumbnail, a shared drill — and the ovals travel with the board and show up
+// on someone else's flat screen, permanently. So anything that reads the
+// players' markup reads it flat.
+export function withFlatPlayers(fn) {
+  const layer = document.getElementById('players-layer');
+  if (!_tilt || !layer) return fn();
+  const flat = { ...tiltMetrics(), upright: false };
+  layer.querySelectorAll('[data-type="player"]').forEach(g => stretchPlayer(g, flat));
+  try { return fn(); } finally { applyPlayerCounterTilt(); }
+}
+window.__withFlatPlayers = withFlatPlayers;
+
+// The other side of it: markup that has just been dropped into the layer —
+// an undo, a load, a step restore — carries whatever angle it was written at,
+// which may be none. One pass puts every player right for the angle now.
+window.__retiltPlayers = applyPlayerCounterTilt;
+
+export function refreshPlayerTilt(el) {
+  if (!el || el.dataset?.type !== 'player') return;
+  delete el.dataset.tiltBase;
+  if (!_tilt) return;              // nothing to add, and the base is cleared
+  stretchPlayer(el, tiltMetrics());
+}
+window.__restorePlayerTilt = refreshPlayerTilt;
 
 
-// While tilted the board is for looking at, not editing. Blocking pointer
-// events on the svg is what actually guarantees it — without this a drag would
-// still "work" and silently drop the element somewhere the coach did not aim.
-function applyTiltViewState() {
+// ─── Screen ⇄ pitch while the board is tilted ───────────────────────────────
+// Every board interaction — placing an element, dragging, the marquee — works
+// in flat pitch (viewBox) space, but pointer events arrive in screen space.
+// Under a rotateX plus perspective those two stop agreeing, and the gap grows
+// the further up the pitch you aim: a click near the far touchline landed a
+// long way from where the coach pointed. So the pointer has to be unprojected
+// back through the same transform the board is painted with.
+//
+// getScreenCTM is NOT an option here. Inside a CSS 3D context it hands back a
+// flat 2D matrix with no trace of the perspective, and getBoundingClientRect
+// is no better — it reports the projected bounding box, not the mapping. Both
+// have already cost real time on this feature. The model below is derived from
+// the transform instead, and checked against screenshots.
+//
+// The chain, exactly as applyZoom writes it and the browser reads it:
+//
+//   #pitch-wrap          perspective: P, perspective-origin 50% 50%
+//     #pitch-container   translate(pan) scale(zoom) rotateX(tilt), origin centre
+//
+// Matrices apply right to left, so for a point at layout offset v from the
+// container's centre:
+//   rotateX:    (vx, vy·cos t, vy·sin t)      — depth comes out of vy
+//   scale(z):   scale3d(z, z, 1) — stretches x and y, leaves DEPTH alone
+//   translate:  + (panX, panY)
+//   perspective about the wrap's centre O: p -> O + (p - O)·m, m = P/(P - z)
+//
+// the same projection applyPlayerCounterTilt's counter-stretch comes from.
+
+// Layout geometry, every value of it one a transform cannot touch:
+// clientWidth/clientHeight and offsetLeft/offsetTop are layout, and the
+// perspective element carries no transform itself, so its rect is honest.
+function viewGeom() {
   const svg = document.getElementById('pitch-svg');
+  const box = pitchEl();
+  if (!svg || !box) return null;
+  const vb = svg.viewBox && svg.viewBox.baseVal;
+  const lw = svg.clientWidth, lh = svg.clientHeight;
+  if (!vb || !vb.width || !vb.height || !lw || !lh) return null;
+  const op = box.offsetParent, persp = perspEl();
+  if (!op || !persp) return null;
+  const opR = op.getBoundingClientRect();
+  const pR = persp.getBoundingClientRect();
+  // offsetLeft/Top are measured from the offsetParent's PADDING edge, so its
+  // border — clientLeft/clientTop — has to be added back in.
+  const boxL = opR.left + op.clientLeft - op.scrollLeft + box.offsetLeft;
+  const boxT = opR.top + op.clientTop - op.scrollTop + box.offsetTop;
+  // viewBox units -> the svg's own layout px. preserveAspectRatio is left at
+  // its default (xMidYMid meet): the smaller of the two ratios, slack split
+  // either side. Not the same thing as lw/vb.width — fitPitchToViewport floors
+  // the rendered size, so the two ratios really do differ a fraction.
+  const u = Math.min(lw / vb.width, lh / vb.height);
+  return {
+    vb, u, lw, lh,
+    ox: (lw - vb.width * u) / 2,
+    oy: (lh - vb.height * u) / 2,
+    // The transform origin: the centre of the container's border box.
+    cx: boxL + box.offsetWidth / 2,
+    cy: boxT + box.offsetHeight / 2,
+    // The perspective origin: the centre of the element carrying `perspective`.
+    // NOT the same point as the one above — #pitch-wrap is a column flex that
+    // also holds #motion-controls, so in animation mode the pitch sits above
+    // the wrap's centre and the projection is off-centre by that much.
+    px: pR.left + pR.width / 2,
+    py: pR.top + pR.height / 2,
+  };
+}
+
+// A pitch point's layout offset from the container's centre, in CSS px. The
+// svg fills the container's content box, which carries no padding and no
+// border, so the two share a centre.
+function layoutOffset(g, x, y) {
+  return {
+    vx: g.ox + (x - g.vb.x) * g.u - g.lw / 2,
+    vy: g.oy + (y - g.vb.y) * g.u - g.lh / 2,
+  };
+}
+
+// Pitch (viewBox) -> client px. Returns null while the board is flat, so every
+// caller keeps its existing getScreenCTM path for the ordinary case and only a
+// tilted board comes through here. One less thing to regress.
+export function pitchToClient(x, y) {
+  if (!_tilt) return null;
+  const g = viewGeom();
+  if (!g) return null;
+  const rad = _tilt * Math.PI / 180;
+  const { vx, vy } = layoutOffset(g, x, y);
+  const m = PERSPECTIVE / (PERSPECTIVE - vy * Math.sin(rad));
+  const fx = g.cx + _panX + _zoomLevel * vx;
+  const fy = g.cy + _panY + _zoomLevel * vy * Math.cos(rad);
+  return { x: g.px + (fx - g.px) * m, y: g.py + (fy - g.py) * m, m };
+}
+window.__pitchToClient = pitchToClient;
+
+// Client px -> pitch (viewBox): the inverse, i.e. where the ray from the eye
+// through this pixel meets the tilted plane. What makes it analytic rather
+// than iterative is that m depends on vy, so substituting m = P/(P - vy·sin t)
+// into  sy = (ay + vy·zoom·cos t)·m  clears the division and leaves one linear
+// equation in vy. x then follows from the m that vy settles on.
+//
+// Returns null while the board is flat — the caller's CTM is exact then, and
+// cheaper — and on the degenerate cases below.
+export function clientToPitch(clientX, clientY) {
+  if (!_tilt) return null;
+  const g = viewGeom();
+  if (!g) return null;
+  const rad = _tilt * Math.PI / 180;
+  const k = Math.sin(rad);
+  const P = PERSPECTIVE, b = _zoomLevel * Math.cos(rad);
+  // Everything relative to the perspective origin, where the projection acts.
+  const sx = clientX - g.px;
+  let sy = clientY - g.py;
+  const ax = g.cx + _panX - g.px;
+  const ay = g.cy + _panY - g.py;
+  // The horizon is sy = -P·b/k, where the denominator vanishes: the line the
+  // plane vanishes into, with nothing on the grass projecting above it. It
+  // sits well clear of the board, so it is not clickable — but a drag can run
+  // the pointer up past it, so clamp to just below and keep the motion
+  // monotonic rather than letting it flip through infinity.
+  const horizon = -(P * b) / k;
+  if (sy <= horizon + 1) sy = horizon + 1;
+  const vy = P * (sy - ay) / (P * b + sy * k);
+  const m = P / (P - vy * k);
+  if (!Number.isFinite(vy) || !(m > 0)) return null;
+  const vx = (sx / m - ax) / _zoomLevel;
+  return {
+    x: g.vb.x + (vx + g.lw / 2 - g.ox) / g.u,
+    y: g.vb.y + (vy + g.lh / 2 - g.oy) / g.u,
+  };
+}
+window.__pitchFromClient = clientToPitch;
+
+// On-screen px per viewBox unit at a given pitch y — the tilted stand-in for
+// the CTM's `a`, for the HTML overlays (inline text editing) that size
+// themselves to the board.
+export function pitchScaleAt(y) {
+  const p = pitchToClient(0, y);
+  if (!p) return null;
+  const g = viewGeom();
+  return g ? _zoomLevel * g.u * p.m : null;
+}
+window.__pitchScaleAt = pitchScaleAt;
+
+// Exposed for verification from the console, and for the checks that compare
+// a click against where it landed.
+window.__pitchProject = { pitchToClient, clientToPitch, pitchScaleAt, viewGeom };
+
+
+// The badge is now purely informational — it says what you are looking at and
+// offers the way back, and the board underneath stays live. Hit testing is the
+// browser's own, and it projects correctly through a 3D transform, so a click
+// on a token still finds that token; what needed fixing was the arithmetic
+// that turns a pointer into a pitch coordinate. See clientToPitch.
+function applyTiltViewState() {
   // Perspective must sit on the pitch's DIRECT parent. CSS applies it only one
   // level down, and #pitch-wrap sits between #canvas-wrap and the pitch — put
   // it on the wrap and the rotateX renders orthographic: the board squashes
   // but the far edge never narrows, so it reads as flattened, not angled.
-  const persp = document.getElementById('pitch-wrap') || wrapEl();
-  if (svg) svg.style.pointerEvents = _tilt ? 'none' : '';
+  //
+  // perspEl() rather than #pitch-wrap by name, because viewGeom reads the
+  // perspective ORIGIN off the very same element. If those two ever disagreed
+  // the unprojection would be quietly wrong, and Training mode moves the pitch
+  // into a different parent.
+  const persp = perspEl();
   if (persp) persp.style.perspective = _tilt ? PERSPECTIVE + 'px' : '';
   document.body.classList.toggle('pitch-tilted', !!_tilt);
   const badge = document.getElementById('tilt-badge');
@@ -228,13 +434,10 @@ function applyTiltViewState() {
 
 export function setTilt(deg) {
   const next = clamp(Number(deg) || 0, 0, TILT_MAX);
-  const was = _tilt;
   _tilt = next;
-  // Deselect on the way in: a selection outline drawn for the flat board is
-  // meaningless once editing is paused.
-  if (!was && next && typeof window.deselect === 'function') {
-    try { window.deselect(); } catch (e) {}
-  }
+  // Selection is deliberately kept across a tilt now: the outlines are drawn
+  // in pitch space, so they ride the board, and the panel they opened still
+  // edits the right element.
   // Order matters, and getting it wrong is silent. The refinement pass inside
   // applyPlayerCounterTilt MEASURES the painted result, so the container's
   // rotateX has to be on the element before it runs — applyZoom is what writes

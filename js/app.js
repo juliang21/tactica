@@ -33,7 +33,7 @@ import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnal
 import { hideUpgradePrompt, setUserTier, updateLockedUI, initSubscriptionListener, stopSubscriptionListener, startCheckout, openManageSubscription, isPro } from './subscription.js';
 import './features/feedback.js';
 import './features/bundles.js';
-import './features/zoom.js?v=15';
+import './features/zoom.js?v=16';
 import './features/notes.js';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=3';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js';
@@ -113,6 +113,8 @@ function undo() {
 
   S.objectsLayer.innerHTML = snap.objects;
   S.playersLayer.innerHTML = snap.players;
+  // The snapshot may have been taken at a different angle, or none.
+  if (window.__retiltPlayers) window.__retiltPlayers();
   S.playerCounts.a = snap.playerCounts.a;
   S.playerCounts.b = snap.playerCounts.b;
   S.playerCounts.joker = snap.playerCounts.joker || 0;
@@ -465,9 +467,12 @@ function positionCropBar() {
     bar.querySelector('.crop-bar-cancel').onclick = exitCropMode;
     (document.getElementById('pitch-container') || document.body).appendChild(bar);
   }
-  const rect = S.svg.getBoundingClientRect();
   const vb = S.svg.viewBox.baseVal;
-  const scale = rect.width / vb.width;
+  // clientWidth, not getBoundingClientRect: the bar is positioned inside
+  // #pitch-container, so it wants LAYOUT px per unit — the rect has the zoom
+  // (and, in the 3D view, the perspective) already baked in and would place
+  // the bar further out the more you zoom.
+  const scale = S.svg.clientWidth / vb.width;
   const left = (_cropSel.x - vb.x + _cropSel.w / 2) * scale;
   const top = (_cropSel.y - vb.y) * scale;
   bar.style.left = left + 'px';
@@ -6749,6 +6754,7 @@ function renderSharedPitch(data) {
   const stripTrails = html => html.replace(/<g id="step-trails"[\s\S]*?<\/g>/g, '');
   S.objectsLayer.innerHTML = stripTrails(fixUrls(data.objectsHTML || ''));
   S.playersLayer.innerHTML = fixUrls(data.playersHTML || '');
+  if (window.__retiltPlayers) window.__retiltPlayers();
   if (data.playerCounts) {
     S.playerCounts.a = data.playerCounts.a || 0;
     S.playerCounts.b = data.playerCounts.b || 0;

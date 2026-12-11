@@ -53,7 +53,12 @@ export function captureState() {
     teamColors: { ...S.teamColors },
     gkColors: { ...S.gkColors },
     objectsHTML: cleanHTML(S.objectsLayer.innerHTML).replace(/<g id="step-trails"[\s\S]*?<\/g>/g, ''),
-    playersHTML: cleanHTML(S.playersLayer.innerHTML),
+    // Flat, whatever angle the coach happens to be viewing from: the 3D view
+    // puts a counter-stretch on each player's transform, and saved markup must
+    // not carry it (see withFlatPlayers in features/zoom.js).
+    playersHTML: window.__withFlatPlayers
+      ? window.__withFlatPlayers(() => cleanHTML(S.playersLayer.innerHTML))
+      : cleanHTML(S.playersLayer.innerHTML),
     playerCounts: { ...S.playerCounts },
     objectCounter: S.objectCounter,
     imageData: S.imageData || null,
@@ -66,6 +71,13 @@ export function captureState() {
 
 // ─── Generate thumbnail ─────────────────────────────────────────────────────
 export function generateThumbnail() {
+  // Flat for the same reason the saved markup is: the clone below copies the
+  // live transforms, counter-stretch and all.
+  if (window.__withFlatPlayers) return window.__withFlatPlayers(_generateThumbnail);
+  return _generateThumbnail();
+}
+
+function _generateThumbnail() {
   try {
     const svgEl = S.svg;
     const W = svgEl.viewBox.baseVal.width || 700;
@@ -215,6 +227,8 @@ export async function loadAnalysis(id, onReady) {
   const fixUrls = html => html.replace(/url\(["']?[^)]*?(#[\w-]+)["']?\)/g, 'url($1)');
   S.objectsLayer.innerHTML = fixUrls(d.objectsHTML || '');
   S.playersLayer.innerHTML = fixUrls(d.playersHTML || '');
+  // Saved flat; re-angle them if the board is tilted right now.
+  if (window.__retiltPlayers) window.__retiltPlayers();
 
   // Restore arrow markers from data attributes (bypasses URL serialization issues)
   S.objectsLayer.querySelectorAll('[data-type="arrow"]').forEach(g => {
