@@ -140,6 +140,28 @@ wrap?.addEventListener('wheel', (e) => {
   if (panBy(-e.deltaX, -e.deltaY)) e.preventDefault();
 }, { passive: false });
 
+// Safari is the reason the handler above is not enough. Chrome and Firefox
+// report a trackpad pinch as ctrl+wheel, but Safari fires its own
+// non-standard gesturestart/gesturechange/gestureend and sends no wheel event
+// at all — so on Safari the pinch never reached us and the pitch simply did
+// not zoom, however the step was tuned.
+//
+// e.scale is cumulative since the gesture began, so anchoring to the zoom at
+// gesturestart gives a true 1:1 pinch: spread to double the distance and the
+// pitch doubles. Other browsers never fire these, so there is nothing to
+// feature-detect and no double handling.
+let _gestureBase = 1;
+wrap?.addEventListener('gesturestart', (e) => {
+  e.preventDefault();
+  _gestureBase = _zoomLevel;
+}, { passive: false });
+wrap?.addEventListener('gesturechange', (e) => {
+  e.preventDefault();
+  _zoomLevel = clamp(_gestureBase * (e.scale || 1), ZOOM_MIN, ZOOM_MAX);
+  applyZoom();
+}, { passive: false });
+wrap?.addEventListener('gestureend', (e) => { e.preventDefault(); }, { passive: false });
+
 // Space-and-drag, the usual canvas idiom. Ignored while typing, or the space
 // in a drill name would arm a pan.
 let _spaceDown = false;
