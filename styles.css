@@ -136,6 +136,15 @@ body {
   border-bottom: 1px solid var(--border);
 }
 .tool-group:last-child { border-bottom: none; }
+/* Two 1px borders were landing on the same line above the account block: this
+   group's bottom one and .tool-group-account's top one. Drop this one, not
+   that one — the account block is pushed down by margin-top:auto, so on a tall
+   window it sits ~580px below the last tool group and only the border attached
+   to the account block itself lands in the right place.
+   The `+ input +` form reaches past the hidden file input that sits between
+   them in the DOM; the plain form covers the markup without it. */
+.tool-group:has(+ input + .tool-group-account),
+.tool-group:has(+ .tool-group-account) { border-bottom: none; }
 .tool-group-title {
   grid-column: 1 / -1; /* span full width */
   font-size: 9px; font-weight: 700; letter-spacing: 2px;
@@ -440,8 +449,19 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
 .zoom-btn:hover { background: var(--panel2); color: var(--text); }
 .zoom-level {
   font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 600;
-  color: var(--text-dim); min-width: 38px; text-align: center;
-  user-select: none;
+  color: var(--text-dim); width: 46px; text-align: center;
+  /* An input, not a label: it reads as plain text until you point at it. */
+  border: 1px solid transparent; background: transparent;
+  border-radius: 6px; padding: 6px 0; margin: 0;
+  cursor: text; -moz-appearance: textfield; appearance: textfield;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.zoom-level::-webkit-outer-spin-button,
+.zoom-level::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.zoom-level:hover { background: var(--panel2); color: var(--text); }
+.zoom-level:focus {
+  outline: none; background: var(--panel2); color: var(--text);
+  border-color: var(--accent);
 }
 @media (max-width: 768px) {
   .zoom-controls { display: none !important; }

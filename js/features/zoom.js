@@ -24,6 +24,11 @@ let _panY = 0;
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 2.5;
 const ZOOM_STEP = 0.1;
+// Pinch: scale = exp(-deltaY * PINCH_K), the ratio the browser encoded.
+// PINCH_LIM is the delta worth exactly one ZOOM_STEP, so a mouse wheel notch
+// (which arrives far above it) is clamped down to a single clean step.
+const PINCH_K = 0.01;
+const PINCH_LIM = Math.log(1 + ZOOM_STEP) / PINCH_K;
 
 const wrapEl = () => document.getElementById('canvas-wrap');
 const pitchEl = () => document.getElementById('pitch-container');
@@ -70,8 +75,10 @@ function applyZoom() {
   container.style.transformOrigin = 'center center';
   clampPan();
   container.style.transform = `translate(${_panX}px, ${_panY}px) scale(${_zoomLevel})`;
+  // The readout is an editable field; leave it alone while it has focus or we
+  // would overwrite what is being typed on every pan frame.
   const lvl = document.getElementById('zoom-level');
-  if (lvl) lvl.textContent = Math.round(_zoomLevel * 100) + '%';
+  if (lvl && document.activeElement !== lvl) lvl.value = Math.round(_zoomLevel * 100) + '%';
   // Zoom is a CSS transform, which ResizeObserver doesn't fire on — re-pin the
   // watermark so it tracks the scaled image corner.
   if (typeof window._syncWatermarkPos === 'function') window._syncWatermarkPos();
@@ -88,6 +95,16 @@ export function zoomOut() {
   applyZoom();   // clampPan pulls the pan back in as the overflow shrinks
 }
 window.zoomOut = zoomOut;
+
+// Set an exact level, for the editable readout. Returns what it settled on
+// after clamping, so a caller can show the corrected value.
+export function setZoom(level) {
+  if (!Number.isFinite(level)) return _zoomLevel;
+  _zoomLevel = clamp(level, ZOOM_MIN, ZOOM_MAX);
+  applyZoom();
+  return _zoomLevel;
+}
+window.setZoom = setZoom;
 
 export function zoomReset() {
   _zoomLevel = 1;
@@ -117,6 +134,43 @@ window.__pitchView = () => ({ zoom: _zoomLevel, panX: _panX, panY: _panY });
 // ─── Input ──────────────────────────────────────────────────────────────────
 const wrap = wrapEl();
 
+// ─── The editable readout ───────────────────────────────────────────────────
+// Clicking + eleven times to reach 210% is not a reasonable ask, so the
+// percentage is a real input: click it, type a number, press Enter.
+//
+// It shows "145%" at rest but drops the sign on focus, so the whole value is
+// selected and a coach can simply type over it without stepping around a
+// trailing character. Out-of-range input is clamped rather than rejected —
+// typing 400 gives 250%, the most there is, which is more useful than an
+// error and tells them where the ceiling is.
+const levelEl = document.getElementById('zoom-level');
+if (levelEl) {
+  const asTyped = () => String(Math.round(_zoomLevel * 100));
+  const repaint = () => { levelEl.value = asTyped() + '%'; };
+
+  levelEl.addEventListener('focus', () => {
+    levelEl.value = asTyped();
+    levelEl.select();
+  });
+
+  const commit = () => {
+    const n = parseFloat(String(levelEl.value).replace(/[^0-9.\-]/g, ''));
+    if (Number.isFinite(n)) setZoom(n / 100);
+    repaint();                       // also restores the old value on junk
+  };
+
+  levelEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); commit(); levelEl.blur(); }
+    else if (e.key === 'Escape') { e.preventDefault(); repaint(); levelEl.blur(); }
+    // Arrows nudge by a step, the usual behaviour for a numeric field.
+    else if (e.key === 'ArrowUp') { e.preventDefault(); zoomIn(); levelEl.value = asTyped(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); zoomOut(); levelEl.value = asTyped(); }
+    e.stopPropagation();             // keep board shortcuts out of the field
+  });
+
+  levelEl.addEventListener('blur', commit);
+}
+
 // Ctrl/Cmd + wheel zooms; a plain wheel (or a trackpad two-finger swipe) pans.
 // The wrap is overflow:hidden, so there is no native scroll here to compete
 // with — but the event is only swallowed when the pitch actually moved, so a
@@ -124,16 +178,24 @@ const wrap = wrapEl();
 wrap?.addEventListener('wheel', (e) => {
   if (e.ctrlKey || e.metaKey) {
     e.preventDefault();
-    // A trackpad pinch arrives as a burst of ctrl+wheel events with small
-    // deltas (~2-10 each), a mouse wheel as single notches of ~100. A flat
-    // ZOOM_STEP per event races to the limit in a finger's width; scaling
-    // linearly by the delta overshoots the other way, leaving a whole pinch
-    // worth about 5% and reading as nothing happening at all.
-    // sqrt sits between the two: a mouse notch still moves exactly one full
-    // step, while a small pinch delta keeps a usable share of one.
-    const mag = Math.sqrt(Math.min(Math.abs(e.deltaY), 100) / 100);
-    const dir = e.deltaY < 0 ? 1 : -1;
-    _zoomLevel = clamp(_zoomLevel + dir * ZOOM_STEP * mag, ZOOM_MIN, ZOOM_MAX);
+    // Chrome and Safari now run the same model, so the same gesture does the
+    // same thing in both. Safari hands us e.scale, a ratio; browsers size a
+    // pinch's ctrl+wheel delta so that exp(-deltaY * PINCH_K) is that very
+    // ratio. Multiplying by it is therefore the Safari path written for
+    // Chrome, not an approximation of it — spread to double the distance and
+    // the pitch doubles either way.
+    //
+    // Multiplicative also behaves the way zoom should: a step feels the same
+    // size at 50% as at 200%, where the old additive step was a fifth of the
+    // view at one end and a twentieth at the other.
+    //
+    // A mouse wheel is the odd one out. Its notch is a quantised ~100 (120 on
+    // Windows, 3 "lines" in Firefox), and through this curve that would be
+    // 2.7x per click. Clamping leaves real pinch deltas (~2-10) untouched
+    // while turning any wheel notch into exactly one ZOOM_STEP.
+    const px = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;   // lines -> px
+    const dy = clamp(px, -PINCH_LIM, PINCH_LIM);
+    _zoomLevel = clamp(_zoomLevel * Math.exp(-dy * PINCH_K), ZOOM_MIN, ZOOM_MAX);
     applyZoom();
     return;
   }
