@@ -143,6 +143,19 @@ export function getSVGPoint(e, svgEl) {
   const clientX = e.touches ? e.touches[0].clientX : e.clientX;
   const clientY = e.touches ? e.touches[0].clientY : e.clientY;
   const target = svgEl || dragSvg || svg;
+  // While the pitch is tilted, getScreenCTM below cannot answer this: inside a
+  // CSS 3D context it returns a flat 2D matrix with the perspective missing,
+  // so a click read through it lands further and further from the cursor the
+  // nearer the far touchline. zoom.js owns the transform, so it owns the
+  // inverse too — window hook rather than an import, as elsewhere, to keep
+  // state.js free of load-order and ?v= duplication hazards (/codebase-map).
+  //
+  // It answers null for a flat board and for the mini-pitch, which is never
+  // tilted, so the ordinary path below is untouched.
+  if (target && target.id === 'pitch-svg' && typeof window.__pitchFromClient === 'function') {
+    const p = window.__pitchFromClient(clientX, clientY);
+    if (p) return p;
+  }
   const pt = target.createSVGPoint();
   pt.x = clientX; pt.y = clientY;
   return pt.matrixTransform(target.getScreenCTM().inverse());

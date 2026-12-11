@@ -290,6 +290,10 @@ export function applyTransform(el) {
     // Reposition name bg
     updateSpotlightNameBg(el);
   }
+  // A player on a tilted board carries a counter-stretch on top of this
+  // transform (zoom.js) so its disc stays round and its number upright. We
+  // have just overwritten it, so ask for it back — no-op on a flat board.
+  if (window.__restorePlayerTilt) window.__restorePlayerTilt(el);
 }
 
 export function updateArrowVisual(el) {

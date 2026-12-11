@@ -94,6 +94,11 @@ export function addPlayer(x, y, team, num, isGK) {
     applyJerseyStyle(g, teamStyle, teamColor2);
   }
   g.setAttribute('transform', `translate(${x},${y}) scale(${_playerScale})`);
+  // Born on a tilted board: give it the counter-stretch now (zoom.js), or it
+  // paints as an oval with a squashed number until the next full pass. This
+  // constructor writes the transform itself rather than going through
+  // applyTransform, which is where every other rewrite picks the stretch up.
+  if (window.__restorePlayerTilt) window.__restorePlayerTilt(g);
   makeDraggable(g);
   g.addEventListener('click', e => { if (S.tool === 'select') { e.stopPropagation(); select(g, { additive: e.ctrlKey || e.metaKey }); } });
   g.addEventListener('dblclick', e => { e.stopPropagation(); openPlayerEdit(g); });
@@ -831,6 +836,35 @@ export function addTextBox(x, y, text) {
   return g;
 }
 
+// ─── Inline-overlay placement ───────────────────────────────────────────────
+// The inline editors are HTML laid over an SVG element, so they need that
+// element's position on SCREEN. getScreenCTM gives it on a flat board, but
+// inside the 3D view's CSS perspective it quietly drops the projection, so the
+// box would open some way off the text it is editing. zoom.js owns that
+// projection; its helpers return null on a flat board, which is the ordinary
+// case and still goes through the CTM below.
+//
+// The overlay stays an upright rectangle even over a tilted trapezoid. That is
+// deliberate: it is a text field, and typing into a sheared one would be
+// miserable. It sits on its element and is sized to it.
+function screenPt(svgEl, ctm, x, y) {
+  const p = window.__pitchToClient && window.__pitchToClient(x, y);
+  if (p) return p;
+  const q = svgEl.createSVGPoint(); q.x = x; q.y = y;
+  return q.matrixTransform(ctm);
+}
+function screenScale(ctm, y) {
+  const s = window.__pitchScaleAt && window.__pitchScaleAt(y);
+  return s || ctm.a;
+}
+// A client point back to this svg's user space, the inverse of screenPt.
+function pitchPt(svgEl, ctm, clientX, clientY) {
+  const p = window.__pitchFromClient && window.__pitchFromClient(clientX, clientY);
+  if (p) return p;
+  const q = svgEl.createSVGPoint(); q.x = clientX; q.y = clientY;
+  return q.matrixTransform(ctm.inverse());
+}
+
 // ─── Image element (uploaded photo / logo placed on the pitch) ──────────────
 // Uses an SVG <image href="data:..."> with absolute coords (matching the
 // shadow-rect pattern) so existing showZoneHandles + onZoneHandleDrag work for
@@ -918,11 +952,9 @@ function openTextBoxEdit(g) {
   const textColor = g.dataset.textColor || 'rgba(255,255,255,0.9)';
 
   // Convert SVG coords to screen coords
-  const pt1 = svgEl.createSVGPoint(); pt1.x = cx - hw; pt1.y = cy - hh;
-  const pt2 = svgEl.createSVGPoint(); pt2.x = cx + hw; pt2.y = cy + hh;
   const ctm = svgEl.getScreenCTM();
-  const s1 = pt1.matrixTransform(ctm);
-  const s2 = pt2.matrixTransform(ctm);
+  const s1 = screenPt(svgEl, ctm, cx - hw, cy - hh);
+  const s2 = screenPt(svgEl, ctm, cx + hw, cy + hh);
 
   const ta = document.createElement('textarea');
   ta.value = g.dataset.textContent || '';
@@ -932,7 +964,7 @@ function openTextBoxEdit(g) {
     width: ${s2.x - s1.x}px; height: ${s2.y - s1.y}px;
     background: transparent; border: 2px solid #C9A962; border-radius: 4px;
     color: ${textColor}; font-family: Poppins, sans-serif;
-    font-size: ${fontSize * (ctm.a)}px; font-weight: 400;
+    font-size: ${fontSize * screenScale(ctm, cy)}px; font-weight: 400;
     text-align: ${align}; padding: 6px 8px;
     outline: none; resize: none; overflow: hidden;
     z-index: 9999; box-sizing: border-box;
@@ -1141,14 +1173,10 @@ export function openHeadlineEdit(g, evt) {
   const barW = 4, padL = 14;
 
   // Convert SVG bounding box to screen coords (text area, excluding bar)
-  const pt1 = svgEl.createSVGPoint();
-  pt1.x = cx - hw + barW + padL; pt1.y = cy - hh;
-  const pt2 = svgEl.createSVGPoint();
-  pt2.x = cx + hw; pt2.y = cy + hh;
-  const s1 = pt1.matrixTransform(ctm);
-  const s2 = pt2.matrixTransform(ctm);
+  const s1 = screenPt(svgEl, ctm, cx - hw + barW + padL, cy - hh);
+  const s2 = screenPt(svgEl, ctm, cx + hw, cy + hh);
 
-  const scale = ctm.a; // zoom factor
+  const scale = screenScale(ctm, cy); // on-screen px per pitch unit
   const overlayW = s2.x - s1.x;
   const overlayH = s2.y - s1.y;
 
@@ -1162,9 +1190,7 @@ export function openHeadlineEdit(g, evt) {
       const bodyBBox = bodyEl.getBBox();
       const midY = (titleBBox.y + titleBBox.height + bodyBBox.y) / 2;
       // Convert click to SVG coords
-      const clickPt = svgEl.createSVGPoint();
-      clickPt.x = evt.clientX; clickPt.y = evt.clientY;
-      const svgClick = clickPt.matrixTransform(ctm.inverse());
+      const svgClick = pitchPt(svgEl, ctm, evt.clientX, evt.clientY);
       if (svgClick.y > midY) focusBody = true;
     }
   }
@@ -2363,7 +2389,7 @@ export function openTagEdit(g, evt) {
 
   const anchor = g.dataset.tagTextAnchor || 'bottom';
   const fontSize = 12;
-  const scale = ctm.a; // zoom factor
+  const scale = screenScale(ctm, parseFloat(g.dataset.cy) || 0);
 
   // Measure the text bounding boxes in SVG coords
   const labelBBox = labelEl.getBBox();
@@ -2379,9 +2405,18 @@ export function openTagEdit(g, evt) {
   const groupCTM = g.getScreenCTM();
   if (!groupCTM) return;
 
+  // The group's own SVG transform, which is 2D and inside the svg, so it is
+  // unaffected by the CSS 3D context — unlike the CTM, which reaches out to
+  // the screen. Local point -> root user space -> screen.
+  const gm = g.transform.baseVal.consolidate()?.matrix || null;
   function svgPtToScreen(x, y) {
     const p = svgEl.createSVGPoint();
     p.x = x; p.y = y;
+    if (gm && window.__pitchToClient) {
+      const root = p.matrixTransform(gm);
+      const t = window.__pitchToClient(root.x, root.y);
+      if (t) return t;
+    }
     return p.matrixTransform(groupCTM);
   }
   const s1 = svgPtToScreen(minX, minY);
@@ -2404,9 +2439,16 @@ export function openTagEdit(g, evt) {
   let focusValue = false;
   if (evt) {
     const midY = (labelBBox.y + labelBBox.height + valueBBox.y) / 2;
-    const clickPt = svgEl.createSVGPoint();
-    clickPt.x = evt.clientX; clickPt.y = evt.clientY;
-    const svgClick = clickPt.matrixTransform(groupCTM.inverse());
+    let svgClick = null;
+    const rootClick = window.__pitchFromClient && window.__pitchFromClient(evt.clientX, evt.clientY);
+    if (rootClick && gm) {
+      const r = svgEl.createSVGPoint(); r.x = rootClick.x; r.y = rootClick.y;
+      svgClick = r.matrixTransform(gm.inverse());
+    } else {
+      const clickPt = svgEl.createSVGPoint();
+      clickPt.x = evt.clientX; clickPt.y = evt.clientY;
+      svgClick = clickPt.matrixTransform(groupCTM.inverse());
+    }
     if (svgClick.y > midY) focusValue = true;
   }
 

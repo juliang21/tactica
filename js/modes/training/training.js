@@ -288,6 +288,7 @@ async function applyBoardState(state) {
   const fixUrls = html => (html || '').replace(/url\(["']?[^)]*?(#[\w-]+)["']?\)/g, 'url($1)');
   S.objectsLayer.innerHTML = fixUrls(state.objectsHTML);
   S.playersLayer.innerHTML = fixUrls(state.playersHTML);
+  if (window.__retiltPlayers) window.__retiltPlayers();
 
   S.playerCounts.a = state.playerCounts?.a || 0;
   S.playerCounts.b = state.playerCounts?.b || 0;
