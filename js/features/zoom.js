@@ -125,12 +125,15 @@ wrap?.addEventListener('wheel', (e) => {
   if (e.ctrlKey || e.metaKey) {
     e.preventDefault();
     // A trackpad pinch arrives as a burst of ctrl+wheel events with small
-    // deltas, so a flat ZOOM_STEP each would race to the limit in a finger's
-    // width. Scale the step by the delta instead: a mouse wheel's single
-    // ~±100 still moves one full step, a pinch moves a fraction of one.
-    const mag = Math.min(Math.abs(e.deltaY) / 100, 1.5);
+    // deltas (~2-10 each), a mouse wheel as single notches of ~100. A flat
+    // ZOOM_STEP per event races to the limit in a finger's width; scaling
+    // linearly by the delta overshoots the other way, leaving a whole pinch
+    // worth about 5% and reading as nothing happening at all.
+    // sqrt sits between the two: a mouse notch still moves exactly one full
+    // step, while a small pinch delta keeps a usable share of one.
+    const mag = Math.sqrt(Math.min(Math.abs(e.deltaY), 100) / 100);
     const dir = e.deltaY < 0 ? 1 : -1;
-    _zoomLevel = clamp(_zoomLevel + dir * ZOOM_STEP * Math.max(mag, 0.05), ZOOM_MIN, ZOOM_MAX);
+    _zoomLevel = clamp(_zoomLevel + dir * ZOOM_STEP * mag, ZOOM_MIN, ZOOM_MAX);
     applyZoom();
     return;
   }
