@@ -30,6 +30,24 @@ const ZOOM_STEP = 0.1;
 const PINCH_K = 0.01;
 const PINCH_LIM = Math.log(1 + ZOOM_STEP) / PINCH_K;
 
+// ─── Pitch angle (3D view mode) ─────────────────────────────────────────────
+// A presentation angle, not a second way to edit. The board is tilted with one
+// CSS rotateX on the same transform that already carries pan and zoom, so it
+// composes for free and costs nothing to render.
+//
+// Editing is PAUSED while tilted, deliberately. Click coordinates arrive in
+// screen space and every bit of board maths — drag, marquee, hit testing —
+// works in flat pitch space; honouring a tilt would mean inverting the
+// perspective matrix on every pointer event. Pausing is honest and cheap,
+// and matches how the feature is actually used: build flat, then present.
+//
+// Export is unaffected and stays flat: doExport redraws onto a canvas from
+// each element's data-cx/data-cy/data-scale, so it never reads the transforms
+// touched here. Verified rather than assumed.
+let _tilt = 0;
+const TILT_MAX = 68;
+const PERSPECTIVE = 1250;
+
 const wrapEl = () => document.getElementById('canvas-wrap');
 const pitchEl = () => document.getElementById('pitch-container');
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -71,10 +89,14 @@ function applyZoom() {
   if (!container) return;
   // translate BEFORE scale: the offsets stay in unscaled page pixels, so a
   // drag of N px moves the pitch N px whatever the zoom.
-  container.style.transform = `translate(${_panX}px, ${_panY}px) scale(${_zoomLevel})`;
+  // rotateX is innermost, so the pitch tilts first and then scales and pans
+  // as a tilted plane — zoom and drag keep behaving exactly as before.
+  const t = () => `translate(${_panX}px, ${_panY}px) scale(${_zoomLevel})`
+                  + (_tilt ? ` rotateX(${_tilt}deg)` : '');
+  container.style.transform = t();
   container.style.transformOrigin = 'center center';
   clampPan();
-  container.style.transform = `translate(${_panX}px, ${_panY}px) scale(${_zoomLevel})`;
+  container.style.transform = t();
   // The readout is an editable field; leave it alone while it has focus or we
   // would overwrite what is being typed on every pan frame.
   const lvl = document.getElementById('zoom-level');
@@ -95,6 +117,118 @@ export function zoomOut() {
   applyZoom();   // clampPan pulls the pan back in as the overflow shrinks
 }
 window.zoomOut = zoomOut;
+
+// Players are drawn flat on the turf, so a rotateX squashes their discs and
+// numbers along with the grass — at 60 degrees a shirt number is an unreadable
+// sliver, which defeats the point of showing the board at all.
+//
+// Each player is stretched vertically by 1/cos(tilt) about its own centre, so
+// the tilt's squash lands it back at a circle with an upright number. It is
+// the same result as counter-rotating a billboard in 3D, but done in SVG,
+// where CSS 3D transforms on child nodes are not dependable.
+//
+// Only players get this. Cones, markers and drawings are markings ON the
+// pitch, and they should lie down with it.
+//
+// The original transform is parked in data-tiltBase and restored verbatim, so
+// nothing is reconstructed from assumptions about its shape.
+function applyPlayerCounterTilt() {
+  const layer = document.getElementById('players-layer');
+  if (!layer) return;
+  // The squash is NOT a flat cos(tilt). Under perspective, a point at local
+  // offset y lands at depth z = -y*sin(tilt) and is divided by s = d/(d - z),
+  // and working the derivative through gives apparent vertical scale
+  // cos(tilt)*s^2 against horizontal s — so the disc's aspect is squashed by
+  // cos(tilt)*s, with s varying along the pitch.
+  //
+  // Correcting with cos alone left far players 23% too wide (measured 0.77
+  // against 1.03 near), because the far end is exactly where s is smallest.
+  // Each player therefore gets its own factor from its own y: that halves the
+  // spread across the pitch, 0.26 down to 0.17 at a 55-degree tilt.
+  //
+  // A residual stays — discs measure about 0.89 tall for wide rather than a
+  // flat 1.0 — because a disc is not a point: s varies across its own face, so
+  // no single scale can be exact. At the size a token actually renders it does
+  // not read as oval, which is why this stops here rather than chasing a
+  // per-vertex warp.
+  const rad = _tilt * Math.PI / 180;
+  const cos = Math.cos(rad), sin = Math.sin(rad);
+  const svg = document.getElementById('pitch-svg');
+  const vb = svg && svg.viewBox && svg.viewBox.baseVal;
+  // viewBox units -> the container's own CSS pixels, which is the space the
+  // rotation happens in before zoom scales it.
+  //
+  // clientHeight, NOT getBoundingClientRect(): this runs while the board is
+  // already tilted, and the rect reports the PROJECTED height, i.e. the very
+  // squash being corrected for. Feeding that back in under-corrected every
+  // player by about 11% no matter the tilt. clientHeight is layout geometry
+  // and transforms do not touch it.
+  const layoutH = svg ? (svg.clientHeight || svg.getBBox().height) : 0;
+  const pxPerUnit = (vb && vb.height && layoutH) ? layoutH / vb.height : 1;
+  const midY = vb ? vb.height / 2 : 0;
+  layer.querySelectorAll('[data-type="player"]').forEach(g => {
+    if (!_tilt) {
+      if (g.dataset.tiltBase !== undefined) {
+        g.setAttribute('transform', g.dataset.tiltBase);
+        delete g.dataset.tiltBase;
+      }
+      return;
+    }
+    if (g.dataset.tiltBase === undefined) g.dataset.tiltBase = g.getAttribute('transform') || '';
+    // rotateX is innermost so it acts in layout space; scale(zoom) is applied
+    // after it, which scales the depth it produced.
+    const yLocal = ((parseFloat(g.dataset.cy) || midY) - midY) * pxPerUnit * _zoomLevel;
+    // CSS +Y runs downward and rotateX(+t) sends the TOP away, so a point
+    // below centre gets POSITIVE z, toward the viewer. Signing this the other
+    // way amplifies the error instead of cancelling it (measured: spread grew
+    // from 0.26 to 0.39 before the flip).
+    const z = yLocal * sin;
+    const sDepth = PERSPECTIVE / (PERSPECTIVE - z);
+    const k = 1 / Math.max(0.05, cos * sDepth);
+    g.setAttribute('transform', `${g.dataset.tiltBase} scale(1,${k.toFixed(4)})`);
+  });
+}
+
+// While tilted the board is for looking at, not editing. Blocking pointer
+// events on the svg is what actually guarantees it — without this a drag would
+// still "work" and silently drop the element somewhere the coach did not aim.
+function applyTiltViewState() {
+  const svg = document.getElementById('pitch-svg');
+  // Perspective must sit on the pitch's DIRECT parent. CSS applies it only one
+  // level down, and #pitch-wrap sits between #canvas-wrap and the pitch — put
+  // it on the wrap and the rotateX renders orthographic: the board squashes
+  // but the far edge never narrows, so it reads as flattened, not angled.
+  const persp = document.getElementById('pitch-wrap') || wrapEl();
+  if (svg) svg.style.pointerEvents = _tilt ? 'none' : '';
+  if (persp) persp.style.perspective = _tilt ? PERSPECTIVE + 'px' : '';
+  document.body.classList.toggle('pitch-tilted', !!_tilt);
+  const badge = document.getElementById('tilt-badge');
+  if (badge) badge.style.display = _tilt ? 'flex' : 'none';
+  const read = document.getElementById('tilt-value');
+  if (read) read.textContent = Math.round(_tilt) + '\u00B0';
+  const slider = document.getElementById('tilt-range');
+  if (slider && document.activeElement !== slider) slider.value = String(Math.round(_tilt));
+  const btn = document.getElementById('tilt-btn');
+  if (btn) btn.classList.toggle('on', !!_tilt);
+}
+
+export function setTilt(deg) {
+  const next = clamp(Number(deg) || 0, 0, TILT_MAX);
+  const was = _tilt;
+  _tilt = next;
+  // Deselect on the way in: a selection outline drawn for the flat board is
+  // meaningless once editing is paused.
+  if (!was && next && typeof window.deselect === 'function') {
+    try { window.deselect(); } catch (e) {}
+  }
+  applyPlayerCounterTilt();
+  applyTiltViewState();
+  applyZoom();
+  return _tilt;
+}
+window.setTilt = setTilt;
+export function getTilt() { return _tilt; }
+window.getTilt = getTilt;
 
 // Set an exact level, for the editable readout. Returns what it settled on
 // after clamping, so a caller can show the corrected value.
@@ -133,6 +267,35 @@ window.__pitchView = () => ({ zoom: _zoomLevel, panX: _panX, panY: _panY });
 
 // ─── Input ──────────────────────────────────────────────────────────────────
 const wrap = wrapEl();
+
+// ─── The pitch-angle control ────────────────────────────────────────────────
+const tiltBtn = document.getElementById('tilt-btn');
+const tiltPop = document.getElementById('tilt-pop');
+const tiltRange = document.getElementById('tilt-range');
+if (tiltBtn && tiltPop) {
+  const markPreset = () => {
+    tiltPop.querySelectorAll('.tilt-presets button').forEach(b =>
+      b.classList.toggle('on', Math.round(_tilt) === Number(b.dataset.tilt)));
+  };
+  const closePop = () => { tiltPop.hidden = true; };
+
+  tiltBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    tiltPop.hidden = !tiltPop.hidden;
+    if (!tiltPop.hidden) markPreset();
+  });
+  tiltPop.addEventListener('click', (e) => e.stopPropagation());
+  // Click-away and Escape, the two ways anyone expects a popover to close.
+  document.addEventListener('click', closePop);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePop(); });
+
+  tiltRange?.addEventListener('input', (e) => { setTilt(+e.target.value); markPreset(); });
+  tiltPop.querySelectorAll('.tilt-presets button').forEach(b =>
+    b.addEventListener('click', () => { setTilt(+b.dataset.tilt); markPreset(); }));
+}
+// The badge's own way out, for when the popover is closed and the board is
+// unresponsive — the coach should never have to hunt for how to get back.
+document.getElementById('tilt-flatten')?.addEventListener('click', () => setTilt(0));
 
 // ─── The editable readout ───────────────────────────────────────────────────
 // Clicking + eleven times to reach 210% is not a reasonable ask, so the

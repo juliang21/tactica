@@ -46,5 +46,10 @@ export const pitchMode = {
 
   onDeactivate() {
     deselect();
+    // Leaving the board flattens it. The angle belongs to the tactical board,
+    // and carrying it into Image Analysis or the Session Builder would leave
+    // those tilted with no control in sight to undo it — the control lives in
+    // the board's own zoom cluster.
+    window.setTilt?.(0);
   },
 };

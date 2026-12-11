@@ -33,11 +33,11 @@ import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnal
 import { hideUpgradePrompt, setUserTier, updateLockedUI, initSubscriptionListener, stopSubscriptionListener, startCheckout, openManageSubscription, isPro } from './subscription.js';
 import './features/feedback.js';
 import './features/bundles.js';
-import './features/zoom.js?v=6';
+import './features/zoom.js?v=12';
 import './features/notes.js';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=3';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js';
-import { pitchMode } from './modes/pitch/config.js';
+import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
