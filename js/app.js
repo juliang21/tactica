@@ -33,7 +33,7 @@ import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnal
 import { hideUpgradePrompt, setUserTier, updateLockedUI, initSubscriptionListener, stopSubscriptionListener, startCheckout, openManageSubscription, isPro } from './subscription.js';
 import './features/feedback.js';
 import './features/bundles.js';
-import './features/zoom.js?v=12';
+import './features/zoom.js?v=15';
 import './features/notes.js';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=3';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js';

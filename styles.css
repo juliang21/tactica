@@ -500,6 +500,16 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
 }
 .tilt-presets button:hover { color: var(--text); border-color: var(--accent); }
 .tilt-presets button.on { background: var(--accent-subtle); border-color: var(--accent); color: var(--accent); }
+.tilt-seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  border: 1px solid var(--border); border-radius: 7px; overflow: hidden;
+}
+.tilt-seg button {
+  padding: 7px 4px; border: none; background: var(--panel2); color: var(--text-muted);
+  font: 700 10.5px 'Manrope', sans-serif; cursor: pointer; transition: all .12s;
+}
+.tilt-seg button:hover { color: var(--text); }
+.tilt-seg button.on { background: var(--accent); color: #06281C; }
 .tilt-note {
   font: 400 10px/1.45 'Manrope', sans-serif; color: var(--text-dim); margin: 0;
 }

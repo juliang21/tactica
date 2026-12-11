@@ -45,6 +45,7 @@ const PINCH_LIM = Math.log(1 + ZOOM_STEP) / PINCH_K;
 // each element's data-cx/data-cy/data-scale, so it never reads the transforms
 // touched here. Verified rather than assumed.
 let _tilt = 0;
+let _playersUpright = true;
 const TILT_MAX = 68;
 const PERSPECTIVE = 1250;
 
@@ -141,17 +142,26 @@ function applyPlayerCounterTilt() {
   // cos(tilt)*s^2 against horizontal s — so the disc's aspect is squashed by
   // cos(tilt)*s, with s varying along the pitch.
   //
-  // Correcting with cos alone left far players 23% too wide (measured 0.77
-  // against 1.03 near), because the far end is exactly where s is smallest.
-  // Each player therefore gets its own factor from its own y: that halves the
-  // spread across the pitch, 0.26 down to 0.17 at a 55-degree tilt.
+  // Worked through rather than guessed, because two different runtime
+  // measurements lied about this. Under `perspective: P` with the plane at
+  // rotateX(t), a point at local offset y sits at depth y*sin(t), so it is
+  // magnified by m = P / (P - y*sin(t)). Horizontal extent scales by m.
+  // Vertical extent scales by cos(t) * m^2 — the square because the projection
+  // stretches depth-wise spacing as well as the point itself (d/dy of
+  // y*P/(P - y*sin t) is m^2). So the painted ASPECT is cos(t) * m, and the
+  // counter-stretch is its reciprocal. Each player gets its own m from its own
+  // y, since m varies down the pitch.
   //
-  // A residual stays — discs measure about 0.89 tall for wide rather than a
-  // flat 1.0 — because a disc is not a point: s varies across its own face, so
-  // no single scale can be exact. At the size a token actually renders it does
-  // not read as oval, which is why this stops here rather than chasing a
-  // per-vertex warp.
-  const rad = _tilt * Math.PI / 180;
+  // Do NOT try to verify this with getBoundingClientRect or getScreenCTM.
+  // Neither survives a CSS 3D context: the CTM returns a flat 2D matrix, and
+  // the rect reported 0.96 (round) for a board that painted as obvious tall
+  // ovals. A correction loop built on that measurement overshot to scale 2.7
+  // while reporting itself as perfect. Check this against a SCREENSHOT.
+  // Flat-on-turf is the other half of the choice: tokens ride the tilt like
+  // paint on the grass. Truer to the angle, and what a pre-rendered broadcast
+  // graphic looks like — but the numbers squash with everything else.
+  const upright = _playersUpright && _tilt;
+  const rad = (upright ? _tilt : 0) * Math.PI / 180;
   const cos = Math.cos(rad), sin = Math.sin(rad);
   const svg = document.getElementById('pitch-svg');
   const vb = svg && svg.viewBox && svg.viewBox.baseVal;
@@ -167,7 +177,7 @@ function applyPlayerCounterTilt() {
   const pxPerUnit = (vb && vb.height && layoutH) ? layoutH / vb.height : 1;
   const midY = vb ? vb.height / 2 : 0;
   layer.querySelectorAll('[data-type="player"]').forEach(g => {
-    if (!_tilt) {
+    if (!upright) {
       if (g.dataset.tiltBase !== undefined) {
         g.setAttribute('transform', g.dataset.tiltBase);
         delete g.dataset.tiltBase;
@@ -175,9 +185,11 @@ function applyPlayerCounterTilt() {
       return;
     }
     if (g.dataset.tiltBase === undefined) g.dataset.tiltBase = g.getAttribute('transform') || '';
-    // rotateX is innermost so it acts in layout space; scale(zoom) is applied
-    // after it, which scales the depth it produced.
-    const yLocal = ((parseFloat(g.dataset.cy) || midY) - midY) * pxPerUnit * _zoomLevel;
+    // NOT scaled by zoom. The transform is `translate scale(z) rotateX`, so
+    // rotateX runs first and CSS scale(z) is scale3d(z, z, 1) — it stretches x
+    // and y and leaves depth alone. Folding zoom in here inflated z by the zoom
+    // factor, which at 130% and a steep angle overshot visibly.
+    const yLocal = ((parseFloat(g.dataset.cy) || midY) - midY) * pxPerUnit;
     // CSS +Y runs downward and rotateX(+t) sends the TOP away, so a point
     // below centre gets POSITIVE z, toward the viewer. Signing this the other
     // way amplifies the error instead of cancelling it (measured: spread grew
@@ -188,6 +200,8 @@ function applyPlayerCounterTilt() {
     g.setAttribute('transform', `${g.dataset.tiltBase} scale(1,${k.toFixed(4)})`);
   });
 }
+
+
 
 // While tilted the board is for looking at, not editing. Blocking pointer
 // events on the svg is what actually guarantees it — without this a drag would
@@ -221,14 +235,32 @@ export function setTilt(deg) {
   if (!was && next && typeof window.deselect === 'function') {
     try { window.deselect(); } catch (e) {}
   }
-  applyPlayerCounterTilt();
+  // Order matters, and getting it wrong is silent. The refinement pass inside
+  // applyPlayerCounterTilt MEASURES the painted result, so the container's
+  // rotateX has to be on the element before it runs — applyZoom is what writes
+  // that. Correcting first meant every measurement described the PREVIOUS
+  // tilt: tokens came out at 0.66 set directly, against 0.99 for the very same
+  // angle reached by toggling once the transform had settled.
   applyTiltViewState();
   applyZoom();
+  applyPlayerCounterTilt();
   return _tilt;
 }
 window.setTilt = setTilt;
 export function getTilt() { return _tilt; }
 window.getTilt = getTilt;
+
+export function setPlayersUpright(on) {
+  _playersUpright = !!on;
+  applyPlayerCounterTilt();
+  const seg = document.getElementById('tilt-players');
+  if (seg) seg.querySelectorAll('button').forEach(b =>
+    b.classList.toggle('on', (b.dataset.upright === '1') === _playersUpright));
+  return _playersUpright;
+}
+window.setPlayersUpright = setPlayersUpright;
+export function getPlayersUpright() { return _playersUpright; }
+window.getPlayersUpright = getPlayersUpright;
 
 // Set an exact level, for the editable readout. Returns what it settled on
 // after clamping, so a caller can show the corrected value.
@@ -290,6 +322,8 @@ if (tiltBtn && tiltPop) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePop(); });
 
   tiltRange?.addEventListener('input', (e) => { setTilt(+e.target.value); markPreset(); });
+  document.getElementById('tilt-players')?.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => setPlayersUpright(b.dataset.upright === '1')));
   tiltPop.querySelectorAll('.tilt-presets button').forEach(b =>
     b.addEventListener('click', () => { setTilt(+b.dataset.tilt); markPreset(); }));
 }
