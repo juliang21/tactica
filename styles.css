@@ -3933,9 +3933,24 @@ body.shared-drill-view #feedback-bubble { display: none !important; }
    No border-top: .tool-group-account directly above already draws one, and the
    two together ruled the account block off on both sides — one line separating
    the tools from the footer is the whole job. */
+/* The language select used to be centred under an account block that is
+   left-aligned, so it sat alone in the middle of a column where nothing else
+   does. Pull it onto the same edge.
+
+   That edge is the AVATAR's, not the button's: the button has no visible
+   background at rest, so what the eye reads as the left edge of the block is
+   the avatar circle. It lands at 21px, and the three terms are worth spelling
+   out rather than hardcoding, because each of them can move on its own —
+   .tool-group's padding (12) + .app-menu-btn's border (1) + its padding (8).
+
+   padding-inline-start, not padding-left: i18n.js sets dir="rtl" for Arabic,
+   and the physical property would pin the select to the wrong side of a rail
+   the browser has already flipped. justify-content: flex-start follows the
+   direction by itself. Both themes — this is alignment, not colour. */
 .sidebar-lang {
-  flex: 0 0 auto; display: flex; justify-content: center;
+  flex: 0 0 auto; display: flex; justify-content: flex-start;
   padding: var(--space-2) var(--space-2) var(--space-3);
+  padding-inline-start: calc(var(--space-3) + var(--space-2) + 1px);
 }
 .sidebar-lang .lang-select { max-width: 100%; }
 
