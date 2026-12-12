@@ -4423,3 +4423,68 @@ html[data-theme="paper"] .style-btn.active {
   background: var(--accent-subtle);
   color: var(--text);
 }
+
+/* ─── Paper theme · key buttons ─────────────────────────────────────────────
+
+   Save was dark slate because .topbar-share-btn hardcodes
+   rgba(30,30,40,0.6) — a literal my overlay sweep never caught, since that
+   pass converted pure white and black, not tinted slate. It carried no
+   information: the unsaved state is a ::after dot, independent of the fill.
+
+   And a grey fill does not merely look wrong on cream, it says the wrong
+   thing. On dark, grey reads as RAISED. On light, grey reads as DISABLED —
+   the exact inversion. Save is a live secondary action, so it takes the
+   panel colour with an ink edge, leaving Export's orange to own primary.
+   The glass blur goes too; it exists to sample a dark backdrop. */
+html[data-theme="paper"] .topbar-share-btn {
+  background: var(--panel);
+  color: var(--text);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-theme="paper"] .topbar-share-btn:hover {
+  background: var(--panel2);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+/* The hard offset shadow: solid ink, ZERO blur. A blurred shadow imitates
+   light falling on a raised surface; this one imitates ink printed slightly
+   off-register, which is why it belongs with the borders and the paper
+   ground rather than looking like a leftover from a different design.
+
+   The press matters as much as the shadow. The button travels INTO its own
+   offset on hover and sits flush on click, so the depth is something you can
+   push rather than a decoration. Without that it reads as a sticker.
+
+   Key buttons only — Save, Export, Sign in. Putting this on every chip would
+   turn a focal effect into noise. */
+html[data-theme="paper"] #topbar-save-btn,
+html[data-theme="paper"] #topbar-export-btn,
+html[data-theme="paper"] .topbar-signin-link {
+  box-shadow: 3px 3px 0 var(--border-strong);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s;
+}
+html[data-theme="paper"] #topbar-save-btn:hover,
+html[data-theme="paper"] #topbar-export-btn:hover,
+html[data-theme="paper"] .topbar-signin-link:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--border-strong);
+}
+html[data-theme="paper"] #topbar-save-btn:active,
+html[data-theme="paper"] #topbar-export-btn:active,
+html[data-theme="paper"] .topbar-signin-link:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--border-strong);
+}
+/* Sign in is a bare link in dark; on paper it is a button like its neighbours. */
+html[data-theme="paper"] .topbar-signin-link {
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0 var(--space-3);
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--panel);
+  color: var(--text);
+}
