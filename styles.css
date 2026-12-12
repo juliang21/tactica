@@ -4765,3 +4765,63 @@ html[data-theme="paper"] .app-menu-avatar-slot {
   background: var(--panel2);
   color: var(--text-muted);
 }
+
+/* The rail's section dividers go, for the reason the right panel's did: each
+   group is already named by its label, and in grouped mode it is boxed too.
+   Scoped away from grouped mode so it cannot eat that frame's bottom edge. */
+html[data-theme="paper"]:not([data-rail="grouped"]) .tool-group { border-bottom: none; }
+
+/* ─── Paper theme · monochrome icons (?icons=mono) ──────────────────────────
+   Everything goes ink except the three player tools, whose colour IS the
+   data — it says what will land on the pitch. ?icons=colour goes back.
+
+   Written against the fill and stroke ATTRIBUTES rather than blanket-setting
+   both, because these icons mix solid shapes with outlines: a rule that set
+   fill on everything would turn every outline glyph into a filled blob. The
+   :not([fill="none"]) guard leaves outline shapes hollow.
+
+   The translucent ones are handled apart below. Their alpha is what makes a
+   zone read as a zone and a spotlight as a cone of light, and CSS cannot
+   carry the old alpha across a colour change — set flat ink on them and the
+   shape stops meaning anything. */
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active):not([data-tool="player-a"]):not([data-tool="player-b"]):not([data-tool="player-joker"]) svg [fill]:not([fill="none"]) {
+  fill: var(--text);
+}
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active):not([data-tool="player-a"]):not([data-tool="player-b"]):not([data-tool="player-joker"]) svg [stroke]:not([stroke="none"]) {
+  stroke: var(--text);
+}
+
+/* Washes stay washes, in ink. */
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="shadow-rect"] svg rect,
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="freeform"] svg path,
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="vision"] svg polygon,
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="net-zone"] svg polygon,
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="spotlight"] svg path {
+  fill: rgba(31,26,20,0.16);
+  stroke: rgba(31,26,20,0.7);
+}
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="mark-player"] svg ellipse,
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="pair"] svg ellipse {
+  fill: rgba(31,26,20,0.10);
+  stroke: rgba(31,26,20,0.6);
+}
+/* Pair's two dots are player tokens in miniature — same argument as the
+   player tools, so they keep their colours. */
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="pair"] svg circle[fill="#8B5CF6"],
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="link"] svg circle[fill="#8B5CF6"] { fill: #8B5CF6; }
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="pair"] svg circle[fill="#FBBF24"],
+html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="link"] svg circle[fill="#FBBF24"] { fill: #FBBF24; }
+
+/* Clear All keeps its red. "All black except players" taken literally would
+   strip the one colour in the rail doing SAFETY work — it is the only
+   irreversible tool there, and red is what separates it from Undo beside it.
+   Easy to fold in if you want the rail fully monochrome. */
+/* The :not() guards on the general rule above each count toward specificity,
+   so a plain .danger selector loses to it and Clear All came out ink. This
+   carries the same guards plus .danger, which puts it strictly ahead. */
+html[data-theme="paper"][data-icons="mono"] .tool-btn.danger:not(.active):not([data-tool="player-a"]):not([data-tool="player-b"]):not([data-tool="player-joker"]) svg [fill]:not([fill="none"]) {
+  fill: var(--danger);
+}
+html[data-theme="paper"][data-icons="mono"] .tool-btn.danger:not(.active):not([data-tool="player-a"]):not([data-tool="player-b"]):not([data-tool="player-joker"]) svg [stroke]:not([stroke="none"]) {
+  stroke: var(--danger);
+}
