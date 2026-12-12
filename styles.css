@@ -4388,3 +4388,38 @@ html[data-theme="paper"] #pane-pitch .panel-section {
 }
 html[data-theme="paper"] #pane-players .panel-section:first-child,
 html[data-theme="paper"] #pane-pitch .panel-section:first-child { padding-top: 11px; }
+
+/* ─── Paper theme · selected states that still spoke dark ───────────────────
+   var(--surface-active) is a faint ink wash. That is the DARK theme's idiom
+   for "selected": on near-black a 9% lift reads clearly as raised. On cream
+   the same wash has nothing to lift off and lands as a muddy grey slab — the
+   only selected state in Paper that was neither ink nor green.
+
+   Tools and formation chips were already converted. These two were missed. */
+
+/* The Home/Away switch is the same object as the kit switch, so it gets the
+   same treatment: one segmented pill, the chosen half filled with ink. That
+   is not a new idea either — .kit-tab.active already fills with var(--text)
+   in BOTH themes, so this follows the app's own existing habit for segmented
+   controls rather than inventing one. The team dot keeps carrying the colour. */
+html[data-theme="paper"] .team-row {
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--panel2);
+}
+html[data-theme="paper"] .team-pill { border-radius: 0; height: 30px; }
+html[data-theme="paper"] .team-pill.active {
+  background: var(--border-strong);
+  color: var(--panel);
+}
+
+/* Jersey/arrow style buttons take the accent instead of ink: these are small
+   icon tiles, and filling them solid would swallow the very glyph they exist
+   to show. */
+html[data-theme="paper"] .style-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--text);
+}
