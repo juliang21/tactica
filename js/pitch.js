@@ -431,9 +431,6 @@ export function rebuildPitch() {
     mk('circle',{cx:R-67,cy:cy,r:'2.5',fill:LC});
     const arcA3q = Math.acos(38/55);
     mk('path',{d:`M${R-105},${cy-55*Math.sin(arcA3q)} A55,55 0 0,0 ${R-105},${cy+55*Math.sin(arcA3q)}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
-    // Corner arcs on right
-    mk('path',{d:`M${R-8},${py} A8,8 0 0,1 ${R},${py+8}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
-    mk('path',{d:`M${R},${py+ph-8} A8,8 0 0,1 ${R-8},${py+ph}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
     // Goal
     if (hasGoals) mk('path',{d:`M${R},${cy-35} L${R+14},${cy-35} L${R+14},${cy+35} L${R},${cy+35}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
   } else if (is3Q && isVertical) {
@@ -457,9 +454,6 @@ export function rebuildPitch() {
     mk('circle',{cx:cx,cy:B-67,r:'2.5',fill:LC});
     const arcA3qv = Math.acos(38/55);
     mk('path',{d:`M${cx-55*Math.sin(arcA3qv)},${B-105} A55,55 0 0,1 ${cx+55*Math.sin(arcA3qv)},${B-105}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
-    // Corner arcs at bottom
-    mk('path',{d:`M${pad},${B-8} A8,8 0 0,0 ${pad+8},${B}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
-    mk('path',{d:`M${pad+pw},${B-8} A8,8 0 0,1 ${pad+pw-8},${B}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
     // Goal
     if (hasGoals) mk('path',{d:`M${cx-35},${B} L${cx-35},${B+14} L${cx+35},${B+14} L${cx+35},${B}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
   } else if (isHalf && !isVertical) {
@@ -478,9 +472,6 @@ export function rebuildPitch() {
     mk('line',{x1:pad,y1:py,x2:pad,y2:py+ph,stroke:LC,'stroke-width':'1.5'});
     // Center circle arc (right half, peeking from left edge)
     mk('path',{d:`M${pad},${cy-55} A55,55 0 0,1 ${pad},${cy+55}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
-    // Corner arcs on right
-    mk('path',{d:`M${R-8},${py} A8,8 0 0,1 ${R},${py+8}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
-    mk('path',{d:`M${R},${py+ph-8} A8,8 0 0,1 ${R-8},${py+ph}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
     // Goal (U-shape, open on boundary side)
     if (hasGoals) mk('path',{d:`M${R},${cy-35} L${R+14},${cy-35} L${R+14},${cy+35} L${R},${cy+35}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
   } else if (isHalf && isVertical) {
@@ -497,8 +488,6 @@ export function rebuildPitch() {
     mk('path',{d:`M${cx-55*Math.sin(arcA)},${B-105} A55,55 0 0,1 ${cx+55*Math.sin(arcA)},${B-105}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
     mk('line',{x1:pad,y1:py,x2:pad+pw,y2:py,stroke:LC,'stroke-width':'1.5'});
     mk('path',{d:`M${cx-55},${py} A55,55 0 0,0 ${cx+55},${py}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
-    mk('path',{d:`M${pad},${B-8} A8,8 0 0,0 ${pad+8},${B}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
-    mk('path',{d:`M${pad+pw},${B-8} A8,8 0 0,1 ${pad+pw-8},${B}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
     // Goal (U-shape, open on boundary side)
     if (hasGoals) mk('path',{d:`M${cx-35},${B} L${cx-35},${B+14} L${cx+35},${B+14} L${cx+35},${B}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
   } else if (!isVertical) {
@@ -520,10 +509,13 @@ export function rebuildPitch() {
     mk('path',{d:`M${R},${cy-gaHW} L${R-40},${cy-gaHW} L${R-40},${cy+gaHW} L${R},${cy+gaHW}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
     mk('circle',{cx:R-67,cy:cy,r:'2.5',fill:LC});
     mk('path',{d:`M${R-105},${cy-28} A55,55 0 0,0 ${R-105},${cy+28}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
-    mk('path',{d:`M${L},${T+8} A8,8 0 0,1 ${L+8},${T}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
-    mk('path',{d:`M${R-8},${T} A8,8 0 0,1 ${R},${T+8}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
-    mk('path',{d:`M${L},${B-8} A8,8 0 0,0 ${L+8},${B}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
-    mk('path',{d:`M${R-8},${B} A8,8 0 0,0 ${R},${B-8}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
+    // The four corner arcs that used to be drawn here are gone. They were
+    // meant to be corner-kick quadrants, but every one was drawn with its
+    // centre INSIDE the pitch rather than on the corner flag, so instead of
+    // a quarter-circle bulging into the field of play they curved the other
+    // way and simply rounded off the boundary. They had read as a rounded
+    // corner since the first commit. Removed rather than re-centred, by
+    // request.
     // Goals (U-shape, open on boundary side)
     if (hasGoals) mk('path',{d:`M${L},${cy-35} L${L-14},${cy-35} L${L-14},${cy+35} L${L},${cy+35}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
     if (hasGoals) mk('path',{d:`M${R},${cy-35} L${R+14},${cy-35} L${R+14},${cy+35} L${R},${cy+35}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
@@ -546,10 +538,6 @@ export function rebuildPitch() {
     mk('path',{d:`M${cx-gaHW},${B} L${cx-gaHW},${B-40} L${cx+gaHW},${B-40} L${cx+gaHW},${B}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
     mk('circle',{cx:cx,cy:B-67,r:'2.5',fill:LC});
     mk('path',{d:`M${cx-28},${B-105} A55,55 0 0,1 ${cx+28},${B-105}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
-    mk('path',{d:`M${L+8},${T} A8,8 0 0,0 ${L},${T+8}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
-    mk('path',{d:`M${R-8},${T} A8,8 0 0,1 ${R},${T+8}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
-    mk('path',{d:`M${L},${B-8} A8,8 0 0,0 ${L+8},${B}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
-    mk('path',{d:`M${R},${B-8} A8,8 0 0,1 ${R-8},${B}`,fill:'none',stroke:LC,'stroke-width':'1.2'});
     // Goals (U-shape, open on boundary side)
     if (hasGoals) mk('path',{d:`M${cx-35},${T} L${cx-35},${T-14} L${cx+35},${T-14} L${cx+35},${T}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
     if (hasGoals) mk('path',{d:`M${cx-35},${B} L${cx-35},${B+14} L${cx+35},${B+14} L${cx+35},${B}`,fill:'none',stroke:LC,'stroke-width':'1.5'});
