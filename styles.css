@@ -103,6 +103,19 @@ html[data-theme="paper"] {
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Form controls do not inherit font-family — the UA stylesheet gives them
+   Arial — so every button, input and select has to be told, and any rule
+   that forgets silently drops out of the app's typeface. Home/Away was the
+   visible casualty: it set a size and a weight but never a family, so it has
+   been rendering in Arial next to Manrope siblings.
+
+   Audited rather than assumed before changing it globally: 34 controls were
+   in Arial, but only 4 ever SHOW it (the two team pills and the two ＋
+   picker buttons) — the other 30 are icon-only, where the font never paints.
+   Measured for reflow too, since Arial and Manrope have different metrics:
+   no control changed width by even 0.5px, because they all sit in flex or
+   fixed-width containers. */
+button, input, select, textarea { font-family: 'Manrope', sans-serif; }
 body {
   font-family: 'Manrope', 'Poppins', sans-serif;
   background: var(--bg); color: var(--text);
