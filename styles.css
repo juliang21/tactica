@@ -5460,3 +5460,26 @@ html[data-theme="paper"] .mp-color-dot:not(.selected),
 html[data-theme="paper"] .mp-line-dot:not(.selected) {
   border-color: rgba(var(--ink-rgb), 0.22);
 }
+
+/* ─── The auth shell, before Firebase answers ───────────────────────────────
+   onAuthStateChanged fires null until persistence restores, so an
+   already-signed-in coach watched "Sign in" and a hamburger paint on every
+   load and then correct themselves. data-auth is set from a localStorage
+   hint in index.html's first inline script — before this stylesheet's own
+   rules have anything to apply to — so the structural half of the swap
+   happens at the first frame rather than a beat later.
+
+   !important is doing real work here, not papering over a specificity
+   fight: updateAuthUI writes inline styles on these elements from the
+   pre-restore null callback, and an important declaration in a stylesheet
+   is the one thing that outranks a non-important inline one. Both themes —
+   this is a load-order bug, not colour. */
+html[data-auth="in"] #app-menu-icon,
+html[data-auth="in"] #topbar-signin-link { display: none !important; }
+
+/* The name arrives a few bytes further down the document, from the inline
+   script after the account markup. Until it lands the markup still reads
+   "Sign in" — the exact thing being removed — so hold the label invisible
+   rather than wrong. visibility, not display: the space stays reserved, so
+   nothing shifts when the text appears. */
+html[data-auth="in"]:not([data-auth-painted]) .app-menu-labels { visibility: hidden; }

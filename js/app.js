@@ -36,7 +36,7 @@ import './features/bundles.js';
 import './features/zoom.js?v=18';
 import './features/notes.js';
 import './features/theme-feedback.js';
-import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=3';
+import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=5';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=1';
 import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
