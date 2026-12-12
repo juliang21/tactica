@@ -4606,3 +4606,39 @@ html[data-theme="paper"] .team-pill {
 }
 html[data-theme="paper"] .kit-tab.active,
 html[data-theme="paper"] .team-pill.active { font-weight: 700; }
+
+/* ─── Paper theme · the pane tabs are a segmented control too ───────────────
+   Edit Team | Pitch | Selection is the same thing as Home/Away: pick one of
+   a set. It was drawn as three free-standing pills, which says "three
+   buttons that happen to be adjacent" rather than "one choice among three".
+   The connected form makes the exclusivity visible — the track is the set,
+   the filled segment is the answer.
+
+   Done by collapsing the segments into each other rather than by turning
+   .panel-tabs into a pill, because that element is position:sticky and
+   carries the nav|content divider. As a floating pill with margins it would
+   let scrolled content show through the gaps around it, and its 2px border
+   would fight the 1px divider for the same edge. Sharing borders between
+   segments keeps the sticky background and the divider intact.
+
+   The -2px pull makes neighbours overlap exactly one border width, so the
+   seam is a single 2px line rather than two stacked — the same mistake the
+   kit toggle had. Only the outer ends stay round. */
+html[data-theme="paper"] .panel-tab {
+  border-radius: 0;
+  margin-left: -2px;
+}
+html[data-theme="paper"] .panel-tab:first-child {
+  border-radius: 999px 0 0 999px;
+  margin-left: 0;
+}
+html[data-theme="paper"] .panel-tab:last-child {
+  border-radius: 0 999px 999px 0;
+}
+/* The chosen segment lifts above its neighbours so its full outline shows
+   rather than being clipped by whichever sibling paints next. */
+html[data-theme="paper"] .panel-tab.active {
+  position: relative;
+  z-index: 1;
+  border-color: var(--border-strong);
+}
