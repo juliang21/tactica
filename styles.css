@@ -4458,17 +4458,20 @@ html[data-theme="paper"] .panel-section:last-child { border-bottom: none; }
    sits 7px under one section and 18px over the next makes the rule look
    stuck to the block above it.
 
-   Even it up. The total is unchanged — 7+18 and 12+12 are both 25px of gap,
-   so no pane gets taller; the rule just moves to the middle of the air it
-   already had. padding-bottom is 11 rather than 12 because the measured gap
-   runs 1px over the padding. */
+   Even it up, on the 4px grid: both sides are var(--space-3).
+
+   The earlier 11px here was me compensating for a measurement artefact
+   rather than fixing anything. getBoundingClientRect().bottom INCLUDES the
+   border, so a probe from the content to that edge reads padding-bottom + 1
+   and the gap looked 1px large. The air was always the padding; 12 and 12
+   are the real numbers. */
 html[data-theme="paper"] #pane-players .panel-section,
 html[data-theme="paper"] #pane-pitch .panel-section {
-  padding-top: 12px;
-  padding-bottom: 11px;
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
 }
 html[data-theme="paper"] #pane-players .panel-section:first-child,
-html[data-theme="paper"] #pane-pitch .panel-section:first-child { padding-top: 11px; }
+html[data-theme="paper"] #pane-pitch .panel-section:first-child { padding-top: var(--space-3); }
 
 /* ─── Paper theme · selected states that still spoke dark ───────────────────
    var(--surface-active) is a faint ink wash. That is the DARK theme's idiom
@@ -4949,11 +4952,35 @@ html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="ne
 html[data-theme="paper"][data-rail="grouped"] .tool-group {
   border: none;
   background: transparent;
-  padding: 0 12px;
-  margin: 0 0 22px;
+  padding: var(--space-2) var(--space-3) 0;
+  margin: 0 0 var(--space-2);
+  /* The same hairline as the right panel, from the same variable, so one
+     dial moves both. The 22px gap existed BECAUSE there was no line — it was
+     carrying the separation on its own. With the line drawn, that air can
+     come back down: 8 + 1 + 8 is 17 against the old 22, so the rail gets
+     SHORTER at every boundary. That matters here and nowhere else — this
+     column has to fit a laptop screen without scrolling, which is why the
+     two-column experiment was rejected.
+
+     The rule sits on TOP of each group rather than under it. Under it, the
+     one that has to be suppressed is the last group before the account
+     block, and that group cannot be named: a hidden <input> sits between
+     the two in the markup, so :has(+ .tool-group-account) matches nothing
+     and :last-child matches nothing. Asking "am I a group that starts after
+     another one?" needs no such lookahead — :first-child and the account
+     block are both nameable from where they stand. */
+  border-top: 1px solid rgba(var(--ink-rgb), var(--section-rule, 0.07));
 }
-html[data-theme="paper"][data-rail="grouped"] .tool-group:first-child { margin-top: 14px; }
-html[data-theme="paper"][data-rail="grouped"] .tool-group-title { margin-bottom: 6px; }
+/* Nothing above the first group, and nothing above the account block — it is
+   pushed to the bottom by margin-top:auto, so a rule there would hang in the
+   middle of empty space rather than divide anything. */
+html[data-theme="paper"][data-rail="grouped"] .tool-group:first-child,
+html[data-theme="paper"][data-rail="grouped"] .tool-group-account {
+  border-top: none;
+  padding-top: 0;
+}
+html[data-theme="paper"][data-rail="grouped"] .tool-group:first-child { margin-top: var(--space-3); }
+html[data-theme="paper"][data-rail="grouped"] .tool-group-title { margin-bottom: var(--space-2); }
 
 /* The account block is the last child of .toolbar-scroll, which is a flex
    column — so it simply flowed after the last tool group. It LOOKED anchored
@@ -5378,7 +5405,7 @@ html[data-theme="paper"] #pane-players > .panel-section:has(.team-row) {
 }
 html[data-theme="paper"] .team-row { margin-bottom: 0; }
 html[data-theme="paper"] #pane-players > .panel-section:has(.team-row) + .panel-section {
-  padding-top: 14px;
+  padding-top: var(--space-3);
 }
 
 /* ─── Size, when it sits inside Player > General ───────────────────────────
@@ -5393,6 +5420,28 @@ html[data-theme="paper"] #pane-players > .panel-section:has(.team-row) + .panel-
   border-bottom: none;
 }
 #size-section.size-section-inline > h3 { display: none; }
-/* Matches the gap .field-group leaves under itself, so Scale sits in the
-   same rhythm as Name and Name size rather than on one of its own. */
-#size-section.size-section-inline > .slider-wrap { margin-bottom: 14px; }
+/* Matches the gap between field groups, so Scale sits in the same rhythm as
+   Name and Name size rather than on one of its own. That gap is
+   .field-group + .field-group's var(--space-4) — the 14px here before was
+   neither that number nor on the 4px grid. */
+#size-section.size-section-inline > .slider-wrap { margin-bottom: var(--space-4); }
+
+
+/* ─── Paper theme · pitch/line dots that vanished into the cream ────────────
+   "Bright White" in Line colour is rgba(255,255,255,0.7) with no border of
+   its own. On near-black that is a bright disc; on cream it is nothing at
+   all — the swatch was simply missing from the row, with a gap where it
+   should be.
+
+   .color-swatch already gets an ink ring in this theme; these dots are a
+   different class and were never swept in. The ring goes in the 2px border
+   that the base rule already reserves and leaves transparent, so no dot
+   changes size or position — only :not(.selected), because .selected owns
+   that border to show the accent. Dots that hardcode an inline border keep
+   it; inline wins, and they were visible anyway. */
+html[data-theme="paper"] .pitch-color-dot:not(.selected),
+html[data-theme="paper"] .pitch-line-dot:not(.selected),
+html[data-theme="paper"] .mp-color-dot:not(.selected),
+html[data-theme="paper"] .mp-line-dot:not(.selected) {
+  border-color: rgba(var(--ink-rgb), 0.22);
+}
