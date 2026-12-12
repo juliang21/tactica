@@ -4670,3 +4670,15 @@ html[data-theme="paper"] #pane-players > .panel-section:first-child,
 html[data-theme="paper"] #pane-pitch > .panel-section:first-child {
   padding-top: 14px;
 }
+
+/* .mode-tab-group draws a 1px rail along its bottom. In dark that rail IS
+   the tab mechanism: the active tab is marked by an underline, and the rail
+   is the track that underline sits in. Once the tabs became pills the rail
+   had nothing left to track, and it stranded a hairline 1px below each
+   pill's own 2.5px border — two lines a pixel apart, which reads as a
+   printing fault rather than a divider.
+
+   Same leftover as the .panel-tabs divider, from the same cause. The
+   .mode-bar border below it stays: that one separates the header from the
+   workspace, which is a region boundary and not a tab mechanism. */
+html[data-theme="paper"] .mode-tab-group { border-bottom: none; }
