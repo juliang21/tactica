@@ -257,6 +257,7 @@ const STRINGS = {
     'ui.save-this-colour': "Save this colour",
     'ui.save-to-the-cloud': "Save to the cloud",
     'ui.scale': "Scale",
+    'ui.player-size': "Player size",
     'ui.send-feedback': "Send Feedback",
     'ui.send-reset-link': "Send Reset Link",
     'ui.session-drills': "Session drills",

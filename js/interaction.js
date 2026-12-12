@@ -1,6 +1,7 @@
 import * as S from './state.js';
 import { trackElementSelected } from './analytics.js';
 import { switchTabForMode, getActiveMode } from './core/mode-registry.js?v=1';
+import { t } from './i18n.js?v=9';   // same ?v everywhere — i18n is stateful
 
 // ─── Element icon for selection panel ─────────────────────────────────────────
 function _getElementIcon(type, el) {
@@ -41,6 +42,23 @@ function relocateSizeSection(intoPlayer) {
   // Inside General it is a field group, not a section: no heading of its own,
   // no padding, no divider. The class does that; see styles.css.
   sec.classList.toggle('size-section-inline', !!intoPlayer);
+
+  // "Scale" only had to be generic while the slider wore its own SIZE
+  // heading, which named what was being scaled. Inside General that heading
+  // is gone, so the label has to carry the noun itself — and the group it now
+  // sits in is all players, so it can say so.
+  //
+  // The key is swapped, not just the text: data-i18n is what applyI18n reads
+  // on a language change, so writing only textContent would put "Scale" back
+  // the next time someone switched language. Other locales have no entry for
+  // the new key yet and fall back to English, which is how every new string
+  // here starts.
+  const label = sec.querySelector('.slider-label > span[data-i18n]');
+  if (label) {
+    const key = intoPlayer ? 'ui.player-size' : 'ui.scale';
+    label.setAttribute('data-i18n', key);
+    label.textContent = t(key);
+  }
 }
 
 export function registerSelectTracker(fn) { _selectTrackFn = fn; }
