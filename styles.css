@@ -4488,3 +4488,43 @@ html[data-theme="paper"] .topbar-signin-link {
   background: var(--panel);
   color: var(--text);
 }
+
+/* ─── Paper theme · hierarchy in the panel head ─────────────────────────────
+
+   Three faults, all from treating a child control like a peer of its parent.
+
+   WEIGHT SHOULD TRACK LEVEL. The mode tabs (Edit Team | Pitch | Selection)
+   are top-level navigation. Home/Away is a control that lives INSIDE Edit
+   Team. They were measuring the same — 38px/2px/12-600 against
+   34px/2px/12-600 — and because the team row is ink-filled and full width it
+   read louder than the thing that contains it. It is demoted here: no outer
+   border, shorter, smaller type, and the active half becomes a pill riding
+   in a track rather than a slab spanning the panel.
+
+   LINES EARN THEIR PLACE. There were three horizontal rules inside 45px, and
+   the two heaviest belonged to the minor control — out-weighing the 1px line
+   that marks the actual nav|content boundary. The team row's own borders go.
+   The panel-tabs divider stays, because that one separates regions, which is
+   the same rule the section dividers were dropped under.
+
+   PROXIMITY SHOULD ENCODE GROUPING. Home/Away belongs to Edit Team, so it
+   sits tight under the tabs and takes its air BELOW, before the first
+   section. Equal gaps on both sides said nothing about what owns what. */
+html[data-theme="paper"] .team-row {
+  border: none;
+  background: var(--panel2);
+  border-radius: 999px;
+  padding: 2px;
+  margin-top: 0;
+  margin-bottom: var(--space-4);
+}
+html[data-theme="paper"] .team-pill {
+  height: 26px;
+  font-size: 11px;
+  border-radius: 999px;
+}
+html[data-theme="paper"] .team-pill.active {
+  background: var(--border-strong);
+  color: var(--panel);
+  font-weight: 600;
+}
