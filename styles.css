@@ -5336,3 +5336,34 @@ html[data-theme="paper"][data-cols="3"] .tool-group {
 html[data-theme="paper"][data-cols="3"] .tool-group-save {
   grid-template-columns: 1fr;
 }
+
+/* ─── Paper · Home/Away binds DOWNWARD ─────────────────────────────────────
+   It sat 14px under the tabs and 42px above the first section label, which
+   is the grouping backwards. Home/Away does not belong to the tabs — it
+   SCOPES everything below it: every control from Team appearance down acts
+   on whichever of the two is selected. Proximity should say so, and it was
+   saying the opposite three times over.
+
+   An earlier pass here reasoned that Home/Away belongs to Edit Team and so
+   should sit tight under it. That was reading the DOM rather than the job:
+   the tab chooses which PANEL you are in, the pill chooses which TEAM the
+   panel edits. They are consecutive, not nested, and the thing the pill
+   actually governs is underneath it.
+
+   28 above, 14 below — a clean 2:1, so the binding is unambiguous rather
+   than merely nudged. The 42px was three separate values stacking (the row's
+   own 18px margin, the section's 6px floor, the next section's 18px ceiling);
+   they are zeroed at the source rather than cancelled with a negative, so the
+   next person to read it sees one number per gap.
+
+   Scoped with :has(.team-row) instead of :first-child/:nth-child for the same
+   reason the tab strip was: position selectors describe where something sits
+   today, not what it is. #pane-pitch keeps its own 14px first-child rule. */
+html[data-theme="paper"] #pane-players > .panel-section:has(.team-row) {
+  padding-top: 28px;
+  padding-bottom: 0;
+}
+html[data-theme="paper"] .team-row { margin-bottom: 0; }
+html[data-theme="paper"] #pane-players > .panel-section:has(.team-row) + .panel-section {
+  padding-top: 14px;
+}
