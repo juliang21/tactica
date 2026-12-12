@@ -5483,3 +5483,25 @@ html[data-auth="in"] #topbar-signin-link { display: none !important; }
    rather than wrong. visibility, not display: the space stays reserved, so
    nothing shifts when the text appears. */
 html[data-auth="in"]:not([data-auth-painted]) .app-menu-labels { visibility: hidden; }
+
+/* ─── Tool rail density ─────────────────────────────────────────────────────
+   The grid gap between tool cells is already only 3px — the air between two
+   rows is not the gap, it is slack INSIDE each cell. A 48px button holding a
+   20px icon, a 4px gap and a ~10px label is 34px of content, so it carries
+   7px of empty space above and below; two stacked rows put 17px between the
+   icons and that is what reads as "far apart".
+
+   So the height is the lever, not the gap. 44px leaves 5px a side, which is
+   still clear of the label's descenders and keeps the whole cell a
+   comfortable target — the icon and text do not move, the box around them
+   just stops being so generous.
+
+   Eight rows in the rail, so this takes ~32px off a column whose whole
+   problem is fitting a laptop screen.
+
+   A variable, so the density can be tried without a rebuild:
+     document.documentElement.style.setProperty('--tool-row-h', '40px')
+   Below about 38px the label starts to crowd the icon. */
+html[data-theme="paper"][data-rail="grouped"] .tool-btn {
+  height: var(--tool-row-h, 44px);
+}
