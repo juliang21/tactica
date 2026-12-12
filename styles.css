@@ -4617,6 +4617,16 @@ html[data-theme="paper"] .team-pill {
   font-weight: 600;
   text-transform: none;
   letter-spacing: normal;
+  /* And the same shape, for the same reason. Home/Away floated a fully
+     rounded pill inside its track while Clubs/National filled a square half
+     of an identical track, so two controls that do the same job and sit a
+     few centimetres apart in the same panel disagreed about what "selected"
+     looks like. The pill wins: it reads as a thing that MOVED to the side
+     you picked, where the square half only reads as a half that changed
+     colour. Earlier rules set border-radius: 0 on .kit-tab (4287) and on
+     .team-pill (4463); both are superseded here. */
+  border-radius: 999px;
+  height: 26px;
 }
 html[data-theme="paper"] .kit-tab.active,
 html[data-theme="paper"] .team-pill.active { font-weight: 700; }
