@@ -4342,3 +4342,22 @@ html[data-theme="paper"] .tool-btn:not(.active)[data-tool="player-b"] svg circle
 html[data-theme="paper"] .tool-btn:not(.active)[data-tool="hoop"] svg ellipse,
 html[data-theme="paper"] .tool-btn:not(.active)[data-tool="ladder"] svg g { stroke: #A16207; }
 html[data-theme="paper"] .tool-btn:not(.active)[data-tool="disc-cone"] svg ellipse[stroke] { stroke: #8A6D0F; }
+
+/* ─── Paper theme · two fixes the pills exposed ─────────────────────────────
+
+   1. The tab row's divider sat flush against the active tab. In dark the tab
+      carries no border and the active state is an underline, so zero bottom
+      padding was exactly right — the underline IS meant to meet the divider.
+      Turn the tab into a bordered pill and that same zero becomes a collision,
+      with the pill's edge landing on the divider. The pill needs room. */
+html[data-theme="paper"] .panel-tabs { padding-bottom: var(--space-2); }
+
+/*  2. Colour swatches carry a 2px TRANSPARENT border that turns accent when
+      selected — so on cream a white swatch had no edge at all and dissolved
+      into the panel. The border is spoken for by the selected state, so the
+      ring has to be a box-shadow; using border-color here would have made
+      every swatch look permanently selected. Same for the kit buttons, where
+      a white kit (Madrid) had the same problem and selection uses outline. */
+html[data-theme="paper"] .custom-swatch,
+html[data-theme="paper"] .color-swatch { box-shadow: 0 0 0 1px rgba(31,26,20,0.28); }
+html[data-theme="paper"] .kit-btn { box-shadow: 0 0 0 1px rgba(31,26,20,0.25); }
