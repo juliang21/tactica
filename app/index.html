@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=109">
+<link rel="stylesheet" href="/styles.css?v=110">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -130,6 +130,28 @@ try {
   window.getTheme = function () {
     return document.documentElement.getAttribute('data-theme') || 'dark';
   };
+  // One switch, the whole package. The three flags above stay separate so a
+  // single variant can still be isolated from the console, but "Light mode" in
+  // the UI has to mean the design as it currently stands: paper + the grouped
+  // rail + monochrome icons. Going back to dark clears all three, or the next
+  // visit to paper would inherit half of an old experiment.
+  window.toggleAppTheme = function () {
+    var toPaper = window.getTheme() !== 'paper';
+    window.setTheme(toPaper ? 'paper' : 'dark');
+    window.setRail(toPaper ? 'grouped' : 'cells');
+    window.setIcons(toPaper ? 'mono' : 'colour');
+    window.__syncThemeSwitch();
+    return toPaper ? 'paper' : 'dark';
+  };
+  // The switch's visual state rides on the checkbox (same idiom as the
+  // settings rows), so the checkbox has to be told what the theme already is
+  // on every load — the attribute is set above, long before this element
+  // exists.
+  window.__syncThemeSwitch = function () {
+    var box = document.getElementById('app-menu-theme-input');
+    if (box) box.checked = window.getTheme() === 'paper';
+  };
+  document.addEventListener('DOMContentLoaded', window.__syncThemeSwitch);
 })();
 </script>
 <link rel="stylesheet" href="/js/modes/training/training.css?v=19">
@@ -161,7 +183,44 @@ try {
 </div>
 
 <!-- ── Logo ── -->
-<div class="tool-logo"><span class="logo-text">Táctica</span></div>
+<div class="tool-logo"><span class="logo-text">Táctica</span><!--
+  The beta mark only exists in the light theme (CSS hides it in dark). It is a
+  button, not a label, because it is also the way in to rating the theme — one
+  affordance instead of two, and it is where the eye already goes to ask "why
+  does this look different?".
+--><button class="theme-beta" id="theme-beta" aria-haspopup="dialog" aria-expanded="false"
+    title="The light theme is in beta — tell us how it feels"
+    onclick="window.toggleThemeFeedback && window.toggleThemeFeedback()">Beta</button></div>
+
+<!-- Light-theme verdict. A sibling of the logo, not a child: .tool-logo sets
+     Outfit/uppercase/3px tracking, and every one of those would leak in. -->
+<div class="theme-fb" id="theme-fb" role="dialog" aria-label="Light theme feedback" style="display:none">
+  <div class="theme-fb-head">
+    <span class="theme-fb-title">Light theme <span class="beta-tag">Beta</span></span>
+    <button class="theme-fb-x" aria-label="Close" onclick="closeThemeFeedback()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <p class="theme-fb-q" id="theme-fb-q">How does it feel to work in?</p>
+  <div class="theme-fb-votes" id="theme-fb-votes">
+    <button class="theme-fb-vote" id="theme-fb-love" onclick="voteTheme('love')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/></svg>
+      <span>Love it</span>
+    </button>
+    <button class="theme-fb-vote" id="theme-fb-down" onclick="voteTheme('down')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15.5V20a2 2 0 0 0 2 2l3-7V3H6.3a2 2 0 0 0-2 1.7l-1.3 8.6A2 2 0 0 0 5 15.5h5z"/><path d="M18 3h1.5A1.5 1.5 0 0 1 21 4.5v8A1.5 1.5 0 0 1 19.5 14H18"/></svg>
+      <span>Not for me</span>
+    </button>
+  </div>
+  <!-- Revealed by a thumbs-down only. The vote is already recorded by then, so
+       closing this without typing still counts. -->
+  <div class="theme-fb-note" id="theme-fb-note" style="display:none">
+    <textarea id="theme-fb-text" rows="3" maxlength="800"
+      placeholder="What's worse than the dark one? (optional)"></textarea>
+    <button class="theme-fb-send" id="theme-fb-send" onclick="sendThemeFeedback()">Send</button>
+  </div>
+  <div class="theme-fb-status" id="theme-fb-status" style="display:none"></div>
+</div>
 
 <!-- ── Top-right: Sign-in link (when logged out) + Share + Export CTA ── -->
 <div class="topbar-right" id="topbar-right">
@@ -514,6 +573,17 @@ try {
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span data-i18n="ui.manage-subscription">Manage Subscription</span>
         </button>
+        <!-- Light theme — opt-in while it is being tested. It sits in this
+             dropdown rather than in Settings because Settings only appears
+             once you are signed in, and the theme is not an account setting.
+             A real checkbox, so the switch's state can be pure CSS. -->
+        <div class="app-menu-divider"></div>
+        <label class="app-menu-item app-menu-theme">
+          <span class="app-menu-theme-label">Light mode<span class="beta-tag">Beta</span></span>
+          <input type="checkbox" id="app-menu-theme-input" onchange="toggleAppTheme()">
+          <span class="app-menu-switch"></span>
+        </label>
+
         <!-- Settings live in their own panel. A dropdown is the wrong shape
              for a growing list of preferences: one toggle already wrapped
              onto four lines here. -->
@@ -3162,7 +3232,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=8"></script>
-<script type="module" src="/js/app.js?v=149"></script>
+<script type="module" src="/js/app.js?v=151"></script>
 </body>
 </html>
 
