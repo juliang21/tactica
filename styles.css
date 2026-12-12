@@ -5303,3 +5303,36 @@ html[data-theme="paper"] .panel-tab.tab-first {
 html[data-theme="paper"] .panel-tab.tab-last {
   border-radius: 0 999px 999px 0;
 }
+
+/* ─── Paper · two tool columns, not three ──────────────────────────────────
+   Behind ?cols so the two can be compared without a rebuild; ?cols=3 goes
+   back. Kept apart from ?rail for the same reason every other flag here is
+   kept apart — frames and column count are different questions, and bundling
+   them makes it impossible to tell which one you are reacting to.
+
+   What it buys: at a 210px rail three columns leave each tool 59.7px, and
+   .tool-label has been living inside that on a single line only because the
+   labels are short. Two columns give each cell about 50% more width, so a
+   label has room to be a word rather than an abbreviation, and the icon has
+   somewhere to sit that is not its own edge.
+
+   What it costs is height — same tools, fewer per row. The row-gap stays at
+   --space-3 rather than growing with the cells: the gap's job is to separate
+   rows within a group, and with fewer, taller rows a bigger gap would start
+   reading as a group boundary instead, which is what the group padding is
+   for.
+
+   .tool-group-save sets its own 1fr and is untouched; it is one full-width
+   button, not a grid of tools. */
+html[data-theme="paper"] .tool-group {
+  grid-template-columns: 1fr 1fr;
+}
+html[data-theme="paper"] .tool-group-save {
+  grid-template-columns: 1fr;
+}
+html[data-theme="paper"][data-cols="3"] .tool-group {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+html[data-theme="paper"][data-cols="3"] .tool-group-save {
+  grid-template-columns: 1fr;
+}
