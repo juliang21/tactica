@@ -4642,3 +4642,31 @@ html[data-theme="paper"] .panel-tab.active {
   z-index: 1;
   border-color: var(--border-strong);
 }
+
+/* ─── Paper theme · breathing room in the panel head ────────────────────────
+   The divider under the tabs goes. Once the tabs became a bordered track
+   they state their own extent, so the line was repeating what the outline
+   already said — the same reason the section dividers went. .panel-tabs
+   keeps its opaque background, which is what actually matters here: it is
+   position:sticky, and the background (not the border) is what stops content
+   showing through as it scrolls underneath.
+
+   Spacing set as a deliberate rhythm rather than nudged: 14px between the
+   two controls, 24px before the first section label. The larger gap marks
+   the real boundary — tabs and Home/Away are both navigation and belong
+   together, while TEAM APPEARANCE starts the content. Space does the
+   grouping the removed line was being asked to do. */
+html[data-theme="paper"] .panel-tabs {
+  border-bottom: none;
+  padding: 12px var(--space-4) 0;
+}
+/* 18px here, not 24: it stacks with the next section's own 18px top padding,
+   so 24 was landing 48px of air before the first label against 13px above —
+   a gap nearly four times the one it was being compared with. 18 gives 36,
+   which still reads as clearly the larger of the two without the panel
+   falling apart into disconnected pieces. */
+html[data-theme="paper"] .team-row { margin-bottom: 18px; }
+html[data-theme="paper"] #pane-players > .panel-section:first-child,
+html[data-theme="paper"] #pane-pitch > .panel-section:first-child {
+  padding-top: 14px;
+}
