@@ -4361,3 +4361,30 @@ html[data-theme="paper"] .panel-tabs { padding-bottom: var(--space-2); }
 html[data-theme="paper"] .custom-swatch,
 html[data-theme="paper"] .color-swatch { box-shadow: 0 0 0 1px rgba(31,26,20,0.28); }
 html[data-theme="paper"] .kit-btn { box-shadow: 0 0 0 1px rgba(31,26,20,0.25); }
+
+/* ─── Paper theme · section dividers ───────────────────────────────────────
+   Dropping the hairline between panel sections. Each section already carries
+   a mono small-caps label in a register nothing else on the panel uses, plus
+   a chevron — the line is a fourth signal saying what three already say. On
+   dark it genuinely worked harder: the panel was a flat near-black field with
+   low-contrast labels, so the rule was the main boundary cue. Ink labels on
+   cream carry that themselves.
+
+   The rule worth keeping is LINES BETWEEN REGIONS, WHITESPACE WITHIN THEM.
+   The rail and tab-row borders stay: they divide different KINDS of thing
+   (tools | board | panel). These divided sections of one kind, already named.
+
+   The spacing is redistributed, not added. These panes were trimmed to 11px
+   because four stacked sections "ran well past a laptop screen", so buying
+   the boundary with extra height would undo that work on purpose. Moving the
+   air above the label instead — where the boundary actually is — costs
+   nothing: 11+1+11 between sections becomes 6+18. Space belongs to the thing
+   it separates. */
+html[data-theme="paper"] .panel-section { border-bottom: none; }
+html[data-theme="paper"] #pane-players .panel-section,
+html[data-theme="paper"] #pane-pitch .panel-section {
+  padding-top: 18px;
+  padding-bottom: 6px;
+}
+html[data-theme="paper"] #pane-players .panel-section:first-child,
+html[data-theme="paper"] #pane-pitch .panel-section:first-child { padding-top: 11px; }
