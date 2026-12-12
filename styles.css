@@ -4222,13 +4222,21 @@ html[data-theme="paper"] .panel-tab.active {
   background: var(--accent);
   color: var(--on-accent);
 }
-html[data-theme="paper"] .kit-tab {
+/* The kit toggle is ONE segmented pill, not two pills side by side.
+   .kit-tabs already draws the container border, so giving each tab its own
+   edge too put a seam down the middle where the two met. The container owns
+   the shape; the tabs just fill their half of it. */
+html[data-theme="paper"] .kit-tabs {
+  border: 2px solid var(--border-strong);
   border-radius: 999px;
-  border: 2px solid var(--border);
+  overflow: hidden;
+}
+html[data-theme="paper"] .kit-tab {
+  border: none;
+  border-radius: 0;
 }
 html[data-theme="paper"] .kit-tab.active {
   background: var(--border-strong);
-  border-color: var(--border-strong);
   color: var(--panel);
 }
 
@@ -4252,3 +4260,85 @@ html[data-theme="paper"] #toolbar,
 html[data-theme="paper"] .drill-left-panel {
   border-color: var(--border);
 }
+
+/* ─── Paper theme · tool icons ──────────────────────────────────────────────
+   Some of these icons were drawn to sit on dark chrome and on green grass:
+   neon lime for zones, a near-white spotlight cone, pale blue vision, a plain
+   white arrow. On cream they all but disappear.
+
+   Only those move. Home purple, Away amber, Joker red, the cones and poles
+   stay exactly as they are, because for those the colour IS the meaning — it
+   tells the coach what will land on the pitch, and a saturated mid-tone reads
+   on cream perfectly well. Changing them would be a lie about the output.
+
+   Each rule keeps its icon's hue and takes it down until it reads, rather
+   than flattening everything to ink: a zone is still lime, vision is still
+   blue. CSS wins over SVG presentation attributes, so no markup changes.
+
+   :not(.active) throughout — a selected tool fills with ink, and on ink the
+   ORIGINAL light colours are exactly right. They were designed for a dark
+   backdrop, so the active state simply lets them be themselves. */
+
+/* Zones — lime down to a deep olive that still reads as the same family. */
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="shadow-rect"] svg rect,
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="freeform"] svg path {
+  fill: rgba(111,127,13,0.20);
+  stroke: #6F7F0D;
+}
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="freeform"] svg circle { fill: #6F7F0D; }
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="zoom"] svg circle[fill="#d8ff3c"] { fill: #6F7F0D; }
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="zoom"] svg circle[stroke="#d8ff3c"] { stroke: #6F7F0D; }
+
+/* The spotlight cone was a pale wash meant to glow against dark. */
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="spotlight"] svg path {
+  fill: rgba(31,26,20,0.17);
+}
+
+/* Vision and unit zones keep their blue, deepened. */
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="vision"] svg polygon {
+  fill: rgba(37,99,235,0.26);
+  stroke: #2563EB;
+}
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="net-zone"] svg polygon {
+  fill: rgba(37,99,235,0.18);
+  stroke: #2563EB;
+}
+
+/* A white arrow on cream is just a gap in the page. */
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="arrow"] svg line { stroke: var(--text); }
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="arrow"] svg polygon { fill: var(--text); }
+
+/* The marker rings are pure white at low alpha — nothing at all on cream. */
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="mark-player"] svg ellipse {
+  fill: rgba(31,26,20,0.10);
+  stroke: rgba(31,26,20,0.55);
+}
+
+/* Neon callout text, and the white strokes under pole, mannequin and pair. */
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="tag"] svg text { fill: #1A7F37; }
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="pair"] svg ellipse { stroke: rgba(31,26,20,0.42); }
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="pole"] svg ellipse[fill^="rgba(255"],
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="mannequin"] svg ellipse[fill^="rgba(255"] {
+  fill: rgba(31,26,20,0.13);
+}
+
+/* Detect used the old mint accent, which is pale on cream. */
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="detect-player"] svg path { stroke: var(--accent); }
+
+/* The amber family needs two different treatments on cream, not one.
+
+   Away is a filled circle in the away-team colour. That colour has to keep
+   matching what actually lands on the pitch, so it is NOT re-tinted — it gets
+   an ink ring instead. The hue survives; the shape becomes legible. Home,
+   Joker and the cones already clear 4:1 on their own and are left alone. */
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="player-b"] svg circle {
+  stroke: rgba(31,26,20,0.75);
+  stroke-width: 1.2;
+}
+
+/* Hoop and Ladder are drawn ENTIRELY in yellow stroke — there is no fill to
+   ring, so the mark itself has to deepen. Unlike a team colour, the exact
+   yellow of a training ladder carries no meaning, so this costs nothing. */
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="hoop"] svg ellipse,
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="ladder"] svg g { stroke: #A16207; }
+html[data-theme="paper"] .tool-btn:not(.active)[data-tool="disc-cone"] svg ellipse[stroke] { stroke: #8A6D0F; }
