@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=95">
+<link rel="stylesheet" href="/styles.css?v=96">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -1143,18 +1143,18 @@ try {
 
   <!-- Zoom controls -->
   <div id="zoom-controls" class="zoom-controls">
-    <button class="zoom-btn" onclick="zoomOut()" title="Zoom out">
+    <button class="zoom-btn" onclick="zoomOut()" title="Zoom out" data-tip="Zoom out">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><line x1="3" y1="7" x2="11" y2="7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
     </button>
     <input id="zoom-level" class="zoom-level" type="text" inputmode="numeric" value="100%" autocomplete="off" spellcheck="false" aria-label="Zoom level" title="Zoom level — click to type a value">
-    <button class="zoom-btn" onclick="zoomIn()" title="Zoom in">
+    <button class="zoom-btn" onclick="zoomIn()" title="Zoom in" data-tip="Zoom in">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><line x1="7" y1="3" x2="7" y2="11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="3" y1="7" x2="11" y2="7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
     </button>
-    <button class="zoom-btn" onclick="zoomReset()" title="Reset zoom" style="margin-left:2px;font-size:10px;font-family:'Manrope',sans-serif;font-weight:600;color:var(--text-dim)">
+    <button class="zoom-btn" onclick="zoomReset()" title="Reset zoom" data-tip="Reset to 100%" style="margin-left:2px;font-size:10px;font-family:'Manrope',sans-serif;font-weight:600;color:var(--text-dim)">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 5A4.5 4.5 0 117 11.5 4.5 4.5 0 012.5 5z" stroke="currentColor" stroke-width="1.2"/><path d="M2.5 2v3h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <span class="zoom-sep"></span>
-    <button class="zoom-btn" id="tilt-btn" title="Pitch angle — view the board on a 3D angle">
+    <button class="zoom-btn" id="tilt-btn" title="Pitch angle — view the board on a 3D angle" data-tip="Pitch angle — tilt the board in 3D">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2.6l5.6 3.1-5.6 3.1-5.6-3.1L8 2.6z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path d="M2.4 9.2L8 12.3l5.6-3.1" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg>
     </button>
     <div class="tilt-pop" id="tilt-pop" hidden>

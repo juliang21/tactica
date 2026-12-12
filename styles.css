@@ -513,6 +513,31 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
   transition: all 0.12s;
 }
 .zoom-btn:hover { background: var(--panel2); color: var(--text); }
+/* Instant tooltips on the zoom bar. Five unlabelled glyphs sitting over the
+   pitch said nothing about what they do, and the native title tooltip needs
+   about a second of hover before it answers — long enough that most people
+   never see it. Same idiom as the layer-order buttons: title="" stays for
+   assistive tech and as the fallback, data-tip is what a coach actually sees.
+   The tooltip goes ABOVE, since this bar sits at the bottom of the viewport. */
+.zoom-btn[data-tip] { position: relative; }
+.zoom-btn[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 7px); left: 50%;
+  transform: translateX(-50%);
+  background: #0c0c0c; color: #e8e8e8;
+  border: 1px solid var(--border); border-radius: 5px;
+  padding: 4px 7px; font-size: 10.5px; font-weight: 600; line-height: 1.2;
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.12s ease 0.02s;
+  z-index: 60;
+}
+.zoom-btn[data-tip]:hover::after,
+.zoom-btn[data-tip]:focus-visible::after { opacity: 1; }
+/* The bar is pinned to the bottom-RIGHT, so a centred tooltip on the last
+   button would run off the viewport. Anchor the tilt button's to its right
+   edge, and the first button's to its left. */
+#zoom-controls .zoom-btn[data-tip]:first-child::after { left: 0; transform: none; }
+#zoom-controls #tilt-btn[data-tip]::after { left: auto; right: 0; transform: none; }
 .zoom-level {
   font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 600;
   color: var(--text-dim); width: 46px; text-align: center;
