@@ -394,6 +394,8 @@ const STRINGS = {
     'panel.options': "Options",
     'panel.pitch-colour': "Pitch colour",
     'panel.player': "Player",
+    'panel.general': "General",
+    'panel.jersey': "Jersey",
     'panel.player-s-vision': "Player's Vision",
     'panel.pole': "Pole",
     'panel.referee': "Referee",

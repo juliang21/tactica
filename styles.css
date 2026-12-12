@@ -5334,3 +5334,19 @@ html[data-theme="paper"] .team-row { margin-bottom: 0; }
 html[data-theme="paper"] #pane-players > .panel-section:has(.team-row) + .panel-section {
   padding-top: 14px;
 }
+
+/* ─── Size, when it sits inside Player > General ───────────────────────────
+   #size-section is one node shared by every element type that can be scaled.
+   For players it is moved into the General group (see relocateSizeSection in
+   interaction.js) and has to stop looking like a section while it is there:
+   its own SIZE heading would be a second header inside a group that already
+   has one, and its padding would indent the slider against the fields above
+   it. Both themes — this is structure, not colour. */
+#size-section.size-section-inline {
+  padding: 0;
+  border-bottom: none;
+}
+#size-section.size-section-inline > h3 { display: none; }
+/* Matches the gap .field-group leaves under itself, so Scale sits in the
+   same rhythm as Name and Name size rather than on one of its own. */
+#size-section.size-section-inline > .slider-wrap { margin-bottom: 14px; }

@@ -23,6 +23,26 @@ function _getElementIcon(type, el) {
 // ─── Textbox rewrap callback (set from app.js to avoid circular import) ──────
 let _rewrapFn = null;
 let _selectTrackFn = null;
+// The Size block belongs to no single element type: every type that can be
+// scaled shares one #size-section, which is what keeps one slider wired to one
+// handler. For players it reads as part of General rather than as a section of
+// its own, so the node is MOVED into #player-size-anchor and moved back to
+// #size-section-home for everything else.
+//
+// Moved, not duplicated. A second copy of the slider would be a second source
+// of truth for the same number, and the two would drift the first time one of
+// them was updated from code rather than from a drag.
+function relocateSizeSection(intoPlayer) {
+  const sec = document.getElementById('size-section');
+  if (!sec) return;
+  const home = document.getElementById(intoPlayer ? 'player-size-anchor' : 'size-section-home');
+  if (!home || sec.parentNode === home) return;
+  home.appendChild(sec);
+  // Inside General it is a field group, not a section: no heading of its own,
+  // no padding, no divider. The class does that; see styles.css.
+  sec.classList.toggle('size-section-inline', !!intoPlayer);
+}
+
 export function registerSelectTracker(fn) { _selectTrackFn = fn; }
 // app.js owns the animation frames, so it has to be told when the selection
 // goes away in order to take its path handle off the pitch.
@@ -644,11 +664,19 @@ export function select(el, opts = {}) {
     : type === 'marker' ? 'Marker'
     : type === 'net-zone' ? 'Unit'
     : 'Zone';
-  const hint = (type === 'player' || type === 'referee') ? ' · double-click to rename' : (type === 'textbox' || type === 'headline' || type === 'tag') ? ' · double-click to edit' : type?.startsWith('shadow') || type === 'freeform' ? ' · double-click to edit label' : '';
+  // The second line here used to read "Drag to move · double-click to
+  // rename". It went for the room: it restated the two gestures a coach has
+  // already performed by the time they can read it — you cannot have an
+  // element selected without having clicked it, and dragging is how it got
+  // where it is. It cost a line at the top of the panel on every selection,
+  // which is the most expensive line on the page.
+  //
+  // The multi-select readout in app.js keeps its hint, deliberately: Ctrl+
+  // click to toggle is not a gesture you arrive at by accident.
   const icon = _getElementIcon(type, el);
   S.selInfo.innerHTML = icon
-    ? `<div style="display:flex;align-items:center;gap:10px"><div class="el-icon">${icon}</div><div><strong>${typeLabel}</strong><br><span style="font-size:10px;color:var(--text-muted)">Drag to move${hint}</span></div></div>`
-    : `<strong>${typeLabel}</strong><br><span style="font-size:10px;color:var(--text-muted)">Drag to move${hint}</span>`;
+    ? `<div style="display:flex;align-items:center;gap:10px"><div class="el-icon">${icon}</div><strong>${typeLabel}</strong></div>`
+    : `<strong>${typeLabel}</strong>`;
 
   // Mobile context bar
   if (window.innerWidth <= 768) {
@@ -739,6 +767,7 @@ export function select(el, opts = {}) {
   const isImage = type === 'image';
   const showSize = !isArrow && !isZone && !isNetZone && !isText && !isHeadline && !isLink && !isImage;
   document.getElementById('size-section').style.display = showSize ? '' : 'none';
+  relocateSizeSection(type === 'player');
   // Vision and zones use the standalone rotation-section; players use inline arm-rotation-group
   // Pair rotation is driven by player positions, not editable
   // Net-zone has no rotation (vertices are players)
@@ -767,17 +796,10 @@ export function select(el, opts = {}) {
 
   if (type === 'player') {
     playerSec.style.display = '';
-    // For Joker players, surface Size at the top of the panel — they have no
-    // team kit/colour scheme so size is the most useful first control.
-    const sizeSec = document.getElementById('size-section');
-    const rotSec = document.getElementById('rotation-section');
-    if (sizeSec && playerSec.parentNode) {
-      if (el.dataset.team === 'joker') {
-        playerSec.parentNode.insertBefore(sizeSec, playerSec);
-      } else if (rotSec) {
-        playerSec.parentNode.insertBefore(sizeSec, rotSec);
-      }
-    }
+    // The Joker special-case that used to live here hoisted Size above the
+    // whole player panel, because a Joker has no kit and size was its most
+    // useful first control. Size is now inside General, which is already the
+    // first group for every player, so the hoist has nothing left to do.
     document.getElementById('number-input').value = el.dataset.label || '';
     document.getElementById('name-input').value = el.dataset.playerName || '';
     const nameSize = el.dataset.nameSize || '11';
@@ -2533,6 +2555,7 @@ function _updateMultiSelectUI() {
   }
 
   // Show player-specific multi-edit if all are players
+  relocateSizeSection(types.size === 1 && types.has('player'));
   if (types.size === 1 && types.has('player')) {
     const playerSec = document.getElementById('player-edit-section');
     if (playerSec) {
