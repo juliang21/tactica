@@ -5118,3 +5118,40 @@ html[data-theme="paper"] body.image-mode #pitch-wrap > #pitch-container {
     0 1px 2px rgba(var(--shadow-rgb), 0.10),
     0 10px 28px rgba(var(--shadow-rgb), 0.17);
 }
+
+/* ─── Paper · the mode tabs join up, like every other segmented control ─────
+   Tactical Board | Image Analysis | Session Builder is the same kind of
+   choice as Edit Team | Pitch | Selection: pick exactly one of a set. It was
+   still drawn as three free-standing pills with 4px of air between them,
+   which reads as "three buttons that happen to be adjacent". Everything else
+   in the theme that means "one of these" — Home/Away, Clubs/National, the
+   pane tabs — says so with a connected track; this was the last holdout.
+
+   Same construction as the pane tabs (see that block above): collapse the
+   segments into each other with a -2px pull so neighbours share one border
+   rather than stacking two, round only the outer ends, and lift the chosen
+   segment on z-index so its full outline shows instead of being clipped by
+   whichever sibling paints after it.
+
+   The active tab's border drops from 2.5px to 2px. That half-pixel was
+   invisible while the pills were separate, but in a shared-border track it
+   is the difference between a clean seam and a 0.5px misalignment that
+   shifts its neighbours — the overlap has to equal the border exactly. The
+   ink colour still carries the weight, which is what the 2.5px was for. */
+html[data-theme="paper"] .mode-tab-group { gap: 0; }
+html[data-theme="paper"] .mode-tab {
+  border-radius: 0;
+  margin-left: -2px;
+}
+html[data-theme="paper"] .mode-tab:first-child {
+  border-radius: 999px 0 0 999px;
+  margin-left: 0;
+}
+html[data-theme="paper"] .mode-tab:last-child {
+  border-radius: 0 999px 999px 0;
+}
+html[data-theme="paper"] .mode-tab.active {
+  position: relative;
+  z-index: 1;
+  border-width: 2px;
+}
