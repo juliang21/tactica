@@ -68,7 +68,36 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=81">
+<link rel="stylesheet" href="/styles.css?v=83">
+<script>
+/* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
+   not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
+   (or window.setTheme('paper')) and it sticks; ?theme=dark or setTheme('dark')
+   puts it back.
+
+   Inline and above every stylesheet on purpose: it has to run before the first
+   paint, or the board flashes dark before going cream. */
+(function () {
+  var KEY = 'tactica-theme';
+  try {
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q === 'paper' || q === 'dark') localStorage.setItem(KEY, q);
+    if (localStorage.getItem(KEY) === 'paper') {
+      document.documentElement.setAttribute('data-theme', 'paper');
+    }
+  } catch (e) { /* private mode: just stay on the default theme */ }
+  window.setTheme = function (name) {
+    var paper = name === 'paper';
+    if (paper) document.documentElement.setAttribute('data-theme', 'paper');
+    else document.documentElement.removeAttribute('data-theme');
+    try { localStorage.setItem(KEY, paper ? 'paper' : 'dark'); } catch (e) {}
+    return paper ? 'paper' : 'dark';
+  };
+  window.getTheme = function () {
+    return document.documentElement.getAttribute('data-theme') || 'dark';
+  };
+})();
+</script>
 <link rel="stylesheet" href="/js/modes/training/training.css?v=19">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
@@ -3099,7 +3128,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=8"></script>
-<script type="module" src="/js/app.js?v=146"></script>
+<script type="module" src="/js/app.js?v=147"></script>
 </body>
 </html>
 
