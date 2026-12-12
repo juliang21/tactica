@@ -4139,3 +4139,116 @@ body.cropping-pitch #pitch-svg [data-type] { pointer-events: none !important; }
   border-color: rgba(var(--ink-rgb),0.16); padding: 6px 8px;
 }
 .crop-bar-cancel:hover { color: #fff; border-color: rgba(255,255,255,0.35); } /* over the photo, not the chrome */
+
+/* ─── Paper theme · structure ───────────────────────────────────────────────
+   The palette above is only half of this design. Its character comes from the
+   shape: heavy ink edges, generously rounded panels, controls that are proper
+   pills, and metadata set in mono small-caps. Those are component rules rather
+   than variables, so every one of them is scoped to the paper theme — dark
+   cannot be reached from in here.
+
+   Borders are the load-bearing idea. On cream there is no elevation to lean
+   on: a dark UI separates panels by making them lighter than their ground,
+   which does nothing when the ground is already light. Edges do that work
+   instead, which is why they are 2–3px of ink rather than a hairline. */
+
+/* Section labels: mono small-caps. System mono on purpose — a webfont here
+   would be a second network request for eleven words of chrome. */
+html[data-theme="paper"] .tool-group-title,
+html[data-theme="paper"] .panel-section-title,
+html[data-theme="paper"] .kit-tab {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* Tools: square-ish cards with a real edge, filling to ink when selected. */
+html[data-theme="paper"] .tool-btn {
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--panel);
+}
+html[data-theme="paper"] .tool-btn:hover { background: var(--panel2); }
+html[data-theme="paper"] .tool-btn.active {
+  background: var(--border-strong);
+  border-color: var(--border-strong);
+  color: var(--panel);
+}
+html[data-theme="paper"] .tool-btn.active .tool-label { color: var(--panel); }
+html[data-theme="paper"] .tool-btn.danger { border-color: var(--danger); }
+
+/* Mode tabs become pills, so the underline that used to mark the active one
+   has nothing left to do. */
+html[data-theme="paper"] .mode-tab {
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel2);
+  padding: 7px 16px;
+}
+html[data-theme="paper"] .mode-tab.active {
+  background: var(--accent);
+  border-color: var(--border-strong);
+  border-width: 2.5px;
+  color: var(--on-accent);
+}
+html[data-theme="paper"] .mode-tab.active::after { display: none; }
+html[data-theme="paper"] .mode-tab.active svg { color: var(--on-accent); }
+
+/* Top-bar actions. */
+html[data-theme="paper"] #topbar-save-btn,
+html[data-theme="paper"] #topbar-export-btn,
+html[data-theme="paper"] .topbar-share-btn {
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+}
+html[data-theme="paper"] #topbar-export-btn {
+  border-width: 2.5px;
+  background: #E07B39;
+  color: var(--border-strong);
+}
+
+/* Chips and panel tabs. */
+html[data-theme="paper"] .formation-btn,
+html[data-theme="paper"] .panel-tab {
+  border: 2px solid var(--border);
+  border-radius: 999px;
+}
+html[data-theme="paper"] .formation-btn.active,
+html[data-theme="paper"] .panel-tab.active {
+  border-color: var(--border-strong);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+html[data-theme="paper"] .kit-tab {
+  border-radius: 999px;
+  border: 2px solid var(--border);
+}
+html[data-theme="paper"] .kit-tab.active {
+  background: var(--border-strong);
+  border-color: var(--border-strong);
+  color: var(--panel);
+}
+
+/* The zoom cluster is one pill holding its buttons. */
+html[data-theme="paper"] #zoom-controls {
+  border: 2.5px solid var(--border-strong);
+  border-radius: 999px;
+}
+
+/* The board itself: the heaviest edge on the page, because it is the subject.
+   On #pitch-wrap rather than #pitch-container — the container carries the
+   pan/zoom/tilt transform, and a border there would scale and tilt with it. */
+html[data-theme="paper"] #pitch-wrap > #pitch-container {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px var(--border-strong);
+}
+
+/* Rails get an ink edge instead of a hairline. */
+html[data-theme="paper"] #toolbar,
+html[data-theme="paper"] .drill-left-panel {
+  border-color: var(--border);
+}
