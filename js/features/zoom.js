@@ -488,6 +488,24 @@ window.zoomReset = zoomReset;
 // Pan by a delta, returning whether anything actually moved — the wheel
 // handler uses that to decide whether to swallow the event.
 export function panBy(dx, dy) {
+  // A pan only means anything while the board has a box to move.
+  //
+  // In Session Builder the pitch is display:none, and so it is in Image
+  // Analysis until a photo is loaded. clampPan() measures a 0x0 rect there and
+  // early-returns, which left the pan completely unbounded: every wheel tick
+  // over the Session Builder page pushed an invisible board further into
+  // nowhere, and because panBy kept reporting "yes, it moved", the handler
+  // swallowed the event — so the page could not be scrolled at all. Switch to
+  // a mode that DOES draw the board and it was a thousand pixels off-screen,
+  // which is why an uploaded image looked like it had vanished.
+  //
+  // Measured rather than asked of CSS: the rect is what clampPan works in, so
+  // this agrees with it by construction. Returning false leaves the wheel to
+  // the page, which is what makes that page scroll again.
+  const pitch = pitchEl();
+  const box = pitch && pitch.getBoundingClientRect();
+  if (!box || !box.width || !box.height) return false;
+
   const beforeX = _panX, beforeY = _panY;
   _panX += dx;
   _panY += dy;
