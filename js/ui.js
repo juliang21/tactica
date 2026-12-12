@@ -1493,7 +1493,11 @@ export function applySize(val) {
     trackElementEdited(el.dataset.type, 'scale');
     el.dataset.scale = val/100;
     const t = el.dataset.type;
-    if (t === 'player' || t === 'ball' || t === 'cone' || t === 'disc-cone' || t === 'small-goal' || t === 'ladder' || t === 'pole' || t === 'hoop' || t === 'mannequin' || t === 'vision' || t === 'marker' || t === 'spotlight' || t.startsWith('shadow') || t === 'tag') applyTransform(el);
+    // 'referee' belongs here: it is transform-driven like a player, and the
+    // drag path (interaction.js) already lists it. Its absence here meant the
+    // slider wrote dataset.scale and nothing re-rendered, so the referee
+    // simply would not resize.
+    if (t === 'player' || t === 'referee' || t === 'ball' || t === 'cone' || t === 'disc-cone' || t === 'small-goal' || t === 'ladder' || t === 'pole' || t === 'hoop' || t === 'mannequin' || t === 'vision' || t === 'marker' || t === 'spotlight' || t.startsWith('shadow') || t === 'tag') applyTransform(el);
     else if (t === 'arrow') updateArrowVisual(el);
     // Keep resize handles in sync with the slider
     if (S.selectedEl === el) updateHandlePositions(el);
