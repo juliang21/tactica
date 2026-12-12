@@ -561,6 +561,15 @@
       <div id="training-lib-depth" style="margin-top:18px"></div>
       <div id="training-lib-categories" style="margin-top:18px"></div>
     </div>
+    <!-- Light mode (beta). Two different questions live here and they must
+         not be confused: how many people PRESSED the switch, and how many
+         are actually ON it. The first comes from theme_switched events, the
+         second from meta.theme, which logAction stamps on every row. -->
+    <div class="section" data-sec="theme-beta">
+      <div class="section-header"><span class="icon">☀️</span> Light Mode (beta): Switches &amp; who is on it</div>
+      <div class="stats-grid" id="theme-beta-stats"></div>
+      <div id="theme-beta-split" style="margin-top:18px"></div>
+    </div>
     <!-- Beta: /drills-review.html. Usage only — the drills themselves are
          counted by the Drill Library section above. -->
     <div class="section" data-sec="library-beta">
@@ -1026,6 +1035,7 @@ window.applyDateFilter = function() {
   renderChart(filteredSessions, startStr, endStr);
   renderUsersTable(filteredUsers, filteredActions);
   renderFeaturesTab(filteredActions, activeUids.size);
+  renderThemeBeta(filteredActions);
   renderLibraryBeta(filteredActions);
   renderDrillSharing(filteredActions);
   renderReviewsTab(filteredActions);
@@ -2423,6 +2433,102 @@ function renderZoneAnalytics(actions) {
 // Three questions, in order: do coaches open it, do they open a drill once
 // they are in, and do they take one. Anything else is detail until those
 // three have answers.
+// ─── Light mode (beta) ──────────────────────────────────────────────────────
+// Counts start at zero on the day the tracking shipped — there is no backfill,
+// and every row logged before it is untagged. Untagged rows are read as dark,
+// which is correct: dark is where everyone starts and was the only theme that
+// existed.
+function renderThemeBeta(actions) {
+  const el = document.getElementById('theme-beta-stats');
+  const splitEl = document.getElementById('theme-beta-split');
+  if (!el) return;
+
+  const people = (rows) => new Set(rows.map(a => a.uid)).size;
+  const sessKey = (a) => a.sessionId || (a.uid + ':' + a.date);
+  const card = (label, value, sub) =>
+    `<div class="stat-card"><div class="label">${label}</div>` +
+    `<div class="value">${value}</div><div class="sub">${sub || ''}</div></div>`;
+  const coaches = (n) => n + (n === 1 ? ' coach' : ' coaches');
+
+  // ── 1. The switch ──
+  const switches = actions.filter(a => a.action === 'theme_switched');
+  const toLight = switches.filter(a => a.meta && a.meta.to === 'paper');
+  const toDark  = switches.filter(a => a.meta && a.meta.to === 'dark');
+
+  // "Reverted" is not every switch back to dark — it is a coach who went to
+  // light and then left it. Counting coaches, not events, so one restless
+  // coach toggling ten times does not read as ten rejections.
+  const triedLight = new Set(toLight.map(a => a.uid));
+  const leftLight  = new Set(toDark.filter(a => triedLight.has(a.uid)).map(a => a.uid));
+  const stayed = [...triedLight].filter(u => !leftLight.has(u)).length;
+
+  // How long the ones who left actually lasted. The median, not the mean —
+  // one coach who forgot about it for a month would drag an average anywhere.
+  const dwell = toDark.map(a => a.meta && a.meta.heldSeconds)
+                      .filter(v => typeof v === 'number' && v >= 0)
+                      .sort((x, y) => x - y);
+  const medianDwell = dwell.length ? dwell[Math.floor(dwell.length / 2)] : null;
+  const human = (sec) => sec == null ? '—'
+    : sec < 90 ? sec + 's'
+    : sec < 5400 ? Math.round(sec / 60) + 'm'
+    : sec < 172800 ? Math.round(sec / 3600) + 'h'
+    : Math.round(sec / 86400) + 'd';
+
+  // ── 2. Who is actually on it ──
+  // A session is classified by its LAST action, which is the theme the coach
+  // settled on rather than one they passed through. Same for a coach, across
+  // the whole filtered range.
+  const lastBy = (keyFn) => {
+    const m = new Map();
+    for (const a of actions) {
+      const k = keyFn(a);
+      const prev = m.get(k);
+      if (!prev || a.timestamp > prev.timestamp) m.set(k, a);
+    }
+    return m;
+  };
+  const themeOf = (a) => (a.meta && a.meta.theme === 'paper') ? 'paper' : 'dark';
+  const sessLast = lastBy(sessKey);
+  const userLast = lastBy(a => a.uid);
+  const lightSess = [...sessLast.values()].filter(a => themeOf(a) === 'paper').length;
+  const lightUsers = [...userLast.values()].filter(a => themeOf(a) === 'paper').length;
+  const totalSess = sessLast.size, totalUsers = userLast.size;
+  const pct = (n, d) => d ? Math.round((n / d) * 100) + '%' : '—';
+
+  el.innerHTML =
+    card('Switched To Light', toLight.length,
+         coaches(triedLight.size) + ' · ' + pct(triedLight.size, totalUsers) + ' of active coaches') +
+    card('Reverted To Dark', coaches(leftLight.size),
+         'of the ' + triedLight.size + ' who tried light') +
+    card('Still On Light', coaches(stayed),
+         triedLight.size ? pct(stayed, triedLight.size) + ' of those who tried it' : 'nobody has tried it yet') +
+    card('Median Time Before Reverting', human(medianDwell),
+         dwell.length ? 'across ' + dwell.length + ' switches back' : 'no reverts yet') +
+    card('Sessions On Light', pct(lightSess, totalSess),
+         lightSess + ' of ' + totalSess + ' sessions') +
+    card('Coaches On Light', pct(lightUsers, totalUsers),
+         lightUsers + ' of ' + coaches(totalUsers));
+
+  if (splitEl) {
+    const bar = (label, n, d, colour) => {
+      const w = d ? Math.round((n / d) * 100) : 0;
+      return `<div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+        <div style="width:170px;color:#ddd;font-size:13px">${label}</div>
+        <div style="flex:1;background:#1a1a1a;border-radius:6px;height:22px;overflow:hidden">
+          <div style="width:${w}%;background:${colour};height:100%"></div>
+        </div>
+        <div style="width:150px;color:#aaa;font-size:12px">${n} of ${d} · ${w}%</div>
+      </div>`;
+    };
+    splitEl.innerHTML =
+      bar('Sessions on light', lightSess, totalSess, '#34D399') +
+      bar('Sessions on dark', totalSess - lightSess, totalSess, '#6B7280') +
+      bar('Coaches on light', lightUsers, totalUsers, '#34D399') +
+      bar('Coaches on dark', totalUsers - lightUsers, totalUsers, '#6B7280') +
+      (switches.length ? '' : '<div style="color:#777;font-size:12px;margin-top:8px">No theme switches in this date range yet. Rows logged before the tracking shipped have no theme and are read as dark.</div>');
+  }
+}
+
 function renderLibraryBeta(actions) {
   const el = document.getElementById('library-beta-stats');
   const funnelEl = document.getElementById('library-beta-funnel');

@@ -3,7 +3,7 @@
 
 import { getCurrentUser } from '../auth.js';
 // Share app.js's firestore.js instance (?v=7) so notes events carry the session id.
-import { logAction } from '../firestore.js?v=9';
+import { logAction } from '../firestore.js?v=10';
 
 let _notesOpenTracked = false;
 

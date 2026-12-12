@@ -136,12 +136,46 @@ try {
   // rail + monochrome icons. Going back to dark clears all three, or the next
   // visit to paper would inherit half of an old experiment.
   window.toggleAppTheme = function () {
-    var toPaper = window.getTheme() !== 'paper';
-    window.setTheme(toPaper ? 'paper' : 'dark');
+    var from = window.getTheme();
+    var toPaper = from !== 'paper';
+    var to = toPaper ? 'paper' : 'dark';
+    window.setTheme(to);
     window.setRail(toPaper ? 'grouped' : 'cells');
     window.setIcons(toPaper ? 'mono' : 'colour');
     window.__syncThemeSwitch();
-    return toPaper ? 'paper' : 'dark';
+
+    // How long they held the theme they are now leaving. Without this,
+    // "switched back to dark" is a single number that cannot tell apart a
+    // coach who bounced off light in ten seconds from one who used it for a
+    // fortnight and then changed their mind — and those two mean opposite
+    // things about the design. It spans visits deliberately: the question is
+    // how long they LIVED with it, not how long one tab was open.
+    //
+    // null on the very first switch, which is honest — we have no idea when
+    // they started on dark, since dark is where everyone begins.
+    var held = null;
+    try {
+      var SINCE = 'tactica-theme-since';
+      var now = Date.now();
+      var since = parseInt(localStorage.getItem(SINCE) || '0', 10);
+      if (since) held = Math.round((now - since) / 1000);
+      localStorage.setItem(SINCE, String(now));
+    } catch (e) { /* private mode: lose the dwell time, keep the event */ }
+
+    try {
+      if (typeof window._trackExportEvent === 'function') {
+        // theme is passed explicitly rather than left to logAction's
+        // auto-tag. The auto-tag reads the live attribute, which this
+        // function has already flipped, so it would agree — but on the one
+        // row where the theme is the SUBJECT rather than the context, that
+        // agreement should be stated, not relied upon.
+        window._trackExportEvent('theme_switched', {
+          to: to, from: from, heldSeconds: held, theme: to
+        });
+      }
+    } catch (e) { /* a lost analytics row must never break the switch */ }
+
+    return to;
   };
   // The switch's visual state rides on the checkbox (same idiom as the
   // settings rows), so the checkbox has to be told what the theme already is
@@ -3262,7 +3296,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=9"></script>
-<script type="module" src="/js/app.js?v=156"></script>
+<script type="module" src="/js/app.js?v=157"></script>
 </body>
 </html>
 

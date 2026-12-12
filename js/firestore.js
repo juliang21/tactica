@@ -210,6 +210,14 @@ export async function logAction(uid, email, action, meta) {
     try { fullMeta.mode = (typeof window !== 'undefined' && window.getActiveModeId?.()) || 'pitch'; }
     catch (e) { fullMeta.mode = 'pitch'; }
   }
+  // Same idea for the theme. Light is an opt-in beta, so unless every row
+  // says which skin it was recorded under there is no way to ask what share
+  // of sessions or coaches are actually on it — only how many times the
+  // switch was pressed, which is a different question. Caller can override.
+  if (!fullMeta.theme) {
+    try { fullMeta.theme = (typeof window !== 'undefined' && window.getTheme?.()) || 'dark'; }
+    catch (e) { fullMeta.theme = 'dark'; }
+  }
   const ref = doc(collection(db, 'tactica_actions'));
   await setDoc(ref, {
     uid,
