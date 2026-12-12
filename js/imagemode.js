@@ -1,5 +1,5 @@
 import * as S from './state.js';
-import { rebuildPitch } from './pitch.js';
+import { rebuildPitch, fitPitchToViewport } from './pitch.js';
 import { deselect, switchTab, select, makeDraggable, applyTransform } from './interaction.js';
 import { trackModeSwitch, trackElementInserted } from './analytics.js';
 import { addPlayer, addBall, addCone, addReferee, addArrow, addShadow, addSpotlight, addVision, addTextBox, addHeadline, addTag } from './elements.js';
@@ -103,6 +103,20 @@ export function enterImageMode(dataUrl, natW, natH) {
   const pitchContainer = document.getElementById('pitch-container');
   if (overlay) overlay.classList.remove('visible');
   if (pitchContainer) pitchContainer.style.display = '';
+
+  // Re-fit now the SVG describes the photo and not the pitch.
+  //
+  // The width/height ATTRIBUTES were just rewritten above, but the inline
+  // style still carries whatever fitPitchToViewport last computed for the
+  // board — and an inline style beats an attribute. So the SVG kept the
+  // pitch's box and the photo letterboxed inside it: on a 16:9 still in an
+  // 870x596 box that is 53px of dead space above and below, inside the
+  // element that any frame or shadow is drawn around.
+  //
+  // Invisible on the dark theme, where the container has no visible edge in
+  // image mode, which is why it went unnoticed; the Paper theme's ink frame
+  // drew it plainly, 53px clear of the photo on two sides.
+  fitPitchToViewport();
 
   // Enable grab-to-pan on the pitch wrap
   _initPanScroll();

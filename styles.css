@@ -5093,3 +5093,28 @@ html[data-theme="paper"] .theme-beta:not(.no-hint) { animation: betaHint 1.9s ea
 }
 .theme-fb-status.success { color: var(--accent); }
 .theme-fb-status.error { color: var(--danger); }
+
+/* ── Paper · Image Analysis: the photo wears a print's lift, not the board's
+      ink frame ──
+   A photo arrives with its own hard edges and its own subject. Ringing it in
+   3px of ink and a 20px radius puts a second, louder frame around a picture
+   that did not ask for one, and the radius cuts its corners off.
+
+   The base theme already drops the board's treatment here
+   (body.image-mode #pitch-container), for the same reason. The Paper rule
+   above carries an attribute and two ids and simply outranked it — which is
+   how the ink frame came back in light mode only. Listing image mode with the
+   same weight hands it back.
+
+   What replaces it is a hairline and a warm shadow: on cream that reads as a
+   print lying on the page, which is the one thing the theme is trying to say.
+   The shadow is on #pitch-container, which now shrink-wraps the photo exactly
+   — see the fitPitchToViewport() call in imagemode.js, without which this
+   would float 53px clear of the picture on two sides. */
+html[data-theme="paper"] body.image-mode #pitch-wrap > #pitch-container {
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgba(var(--ink-rgb), 0.13),
+    0 1px 2px rgba(var(--shadow-rgb), 0.10),
+    0 10px 28px rgba(var(--shadow-rgb), 0.17);
+}
