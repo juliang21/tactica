@@ -4453,10 +4453,19 @@ html[data-theme="paper"] .panel-section {
 /* Nothing to divide from at the end of a pane — a trailing rule just draws a
    line under the whole panel. */
 html[data-theme="paper"] .panel-section:last-child { border-bottom: none; }
+/* 18/6 was right while there was no line: all the air went above the label,
+   where the boundary was implied. Now the boundary is drawn, and air that
+   sits 7px under one section and 18px over the next makes the rule look
+   stuck to the block above it.
+
+   Even it up. The total is unchanged — 7+18 and 12+12 are both 25px of gap,
+   so no pane gets taller; the rule just moves to the middle of the air it
+   already had. padding-bottom is 11 rather than 12 because the measured gap
+   runs 1px over the padding. */
 html[data-theme="paper"] #pane-players .panel-section,
 html[data-theme="paper"] #pane-pitch .panel-section {
-  padding-top: 18px;
-  padding-bottom: 6px;
+  padding-top: 12px;
+  padding-bottom: 11px;
 }
 html[data-theme="paper"] #pane-players .panel-section:first-child,
 html[data-theme="paper"] #pane-pitch .panel-section:first-child { padding-top: 11px; }
@@ -5360,6 +5369,12 @@ html[data-theme="paper"] .panel-tab.tab-last {
 html[data-theme="paper"] #pane-players > .panel-section:has(.team-row) {
   padding-top: 28px;
   padding-bottom: 0;
+  /* No rule under Home/Away. Every other section divider separates two peers;
+     this one would cut the switch off from the only thing it does, which is
+     decide which team everything BELOW it edits. That is the same argument
+     that moved its spacing downward in the first place — a line here undoes
+     it in one stroke. */
+  border-bottom: none;
 }
 html[data-theme="paper"] .team-row { margin-bottom: 0; }
 html[data-theme="paper"] #pane-players > .panel-section:has(.team-row) + .panel-section {
