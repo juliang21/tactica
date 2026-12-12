@@ -88,6 +88,11 @@ html[data-theme="paper"] {
   --accent-hover: #2A5D39;
   --accent-subtle: rgba(57,124,76,0.14);
   --on-accent: #FFFDF9;     /* type that sits ON the accent */
+  /* The same green, taken down until it reads as TYPE. --accent is pitched to
+     be a fill; as 11px text on the ground it lands at 4.33:1, under the 4.5
+     AA floor. This step is 6.62:1 there and 5.57:1 on --accent-subtle, with
+     no change of hue. Fills keep --accent; ink takes this. */
+  --accent-ink: #2A5D39;
 
   /* The two that make the 179 untouched overlay rules work in reverse. */
   --ink-rgb: 31,26,20;
@@ -5180,3 +5185,64 @@ html[data-theme="paper"] .mode-tab.active {
   z-index: 1;
   border-width: 2px;
 }
+
+
+/* ─── Paper · green marks what is chosen, ink marks what to do ──────────────
+   Two separate findings, one answer.
+
+   FIRST, a straight bug. Seven rules pair `background: var(--accent)` with a
+   hardcoded `color: #000` / `#0A0A0A`. That was written against the dark
+   theme, where --accent is a bright emerald (#34D399) and black on it reads
+   about 9:1. Paper repointed --accent to a forest green and the labels never
+   followed: black on #397C4C is 3.92:1, under the 4.5 AA floor. The theme has
+   carried --on-accent for exactly this since it was built, unused.
+
+   SECOND, and the reason a fix alone was not enough. Count the green on
+   Session Builder: the eyebrow, three icon tiles, three go-links, the All
+   pill, the NEW badge. Nine greens at much the same value, so none of them is
+   the primary action and the page has no answer to "what do I do here". A
+   contrast fix would have left that untouched.
+
+   So the two jobs get two materials. Green keeps SELECTED — the active mode
+   tab, Home/Away, the filter pills — which is the one thing it was already
+   saying clearly. Ink takes DO THIS. The theme's whole identity is the heavy
+   ink edge, so the primary action becomes the darkest thing on a cream page,
+   which is where the eye goes first anyway. 17:1, and the hierarchy reads
+   without relying on colour at all.
+
+   Deliberately NOT here: .share-banner-signup, .share-modal-btn.confirm and
+   .sdc-cta ("Build your own drills — free"). Those are sign-up surfaces, and
+   a conversion button going black is a different decision from a file picker
+   going black — one for numbers, not for taste. They stay green, which also
+   means they stay at 3.92:1 for now. */
+html[data-theme="paper"] .upload-dropzone-btn,
+html[data-theme="paper"] .training-welcome-btn,
+html[data-theme="paper"] .mobile-hint-btn,
+html[data-theme="paper"] .feature-announce-cta {
+  background: var(--border-strong);
+  border-color: var(--border-strong);
+  color: var(--on-accent);
+}
+/* Each of these had its own hover — two of them `opacity: .9`, which on ink
+   over cream just washes the button out rather than darkening it. A lift to
+   the muted ink reads as a press on every one of them. */
+html[data-theme="paper"] .upload-dropzone-btn:hover,
+html[data-theme="paper"] .training-welcome-btn:hover,
+html[data-theme="paper"] .mobile-hint-btn:hover,
+html[data-theme="paper"] .feature-announce-cta:hover {
+  background: var(--text-muted);
+  opacity: 1;
+}
+/* The icon was stroked #0A0A0A alongside the label and would have been the
+   one black thing left on an ink button. */
+html[data-theme="paper"] .upload-dropzone-btn svg { stroke: var(--on-accent); }
+
+/* ── Green as type, not as fill ──
+   Every one of these is text on cream, where --accent is a fill colour doing
+   a typeface's job. The two at 11px and under were failing outright; the rest
+   are swept with them so one green does not sit beside another. */
+html[data-theme="paper"] .training-hero-eyebrow,
+html[data-theme="paper"] .training-welcome-eyebrow,
+html[data-theme="paper"] .training-action-go,
+html[data-theme="paper"] .beta-tag,
+html[data-theme="paper"] .theme-beta { color: var(--accent-ink); }
