@@ -4682,3 +4682,51 @@ html[data-theme="paper"] #pane-pitch > .panel-section:first-child {
    .mode-bar border below it stays: that one separates the header from the
    workspace, which is a region boundary and not a tab mechanism. */
 html[data-theme="paper"] .mode-tab-group { border-bottom: none; }
+
+/* ─── Paper theme · variant D, one frame per group ──────────────────────────
+   Behind its own flag (?rail=grouped) so it can be compared against the
+   current rail without rebuilding either. ?rail=cells goes back.
+
+   The problem it answers, measured rather than felt: the cell border reads
+   at 17:1 against its background while the label reads at 9.72:1, so the
+   FRAME is louder than the thing it frames — you see boxes before you read
+   words. And the ink border is this theme's strongest device, spent 32 times
+   over; in the reference design that weight appears on few large elements,
+   never on a dense grid of small ones. Here it is spent 4 times, once per
+   group, which is also what the mono label already claims: these belong
+   together. The rail drops from 32 outlines to 4.
+
+   The label sits INSIDE the frame rather than above it, unlike the mockup,
+   because .tool-group is a CSS grid holding the title and the buttons as
+   siblings — framing only the buttons needs a wrapper in the markup. This
+   version changes no HTML.
+
+   Labels go to full ink and icons grow, which is the other half of the fix:
+   the icon occupied 12% of its cell, so each one was mostly empty frame. */
+html[data-theme="paper"][data-rail="grouped"] .tool-group {
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--panel);
+  padding: 10px;
+  margin: 0 10px 10px;
+  gap: 3px;
+}
+html[data-theme="paper"][data-rail="grouped"] .tool-group:first-child { margin-top: 10px; }
+html[data-theme="paper"][data-rail="grouped"] .tool-group-title { margin-bottom: 2px; }
+html[data-theme="paper"][data-rail="grouped"] .tool-btn {
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+}
+html[data-theme="paper"][data-rail="grouped"] .tool-btn:hover { background: var(--panel2); }
+html[data-theme="paper"][data-rail="grouped"] .tool-btn.active {
+  background: var(--border-strong);
+  color: var(--panel);
+}
+html[data-theme="paper"][data-rail="grouped"] .tool-btn.danger { color: var(--danger); }
+html[data-theme="paper"][data-rail="grouped"] .tool-label {
+  color: var(--text);
+  font-size: 9.5px;
+}
+html[data-theme="paper"][data-rail="grouped"] .tool-btn.active .tool-label { color: var(--panel); }
+html[data-theme="paper"][data-rail="grouped"] .tool-btn svg { width: 20px; height: 20px; }
