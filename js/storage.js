@@ -9,6 +9,19 @@ import {
   saveFolderToCloud, listFoldersFromCloud, deleteFolderFromCloud,
 } from './firestore.js?v=10';   // same ?v everywhere — a bare specifier is a SECOND module instance
 
+// The Neon Green preset used to be stored as a TRANSLUCENT fill, which only
+// looked dark because the page behind the board was near-black. Under the
+// paper theme the same fill composites against cream and the pitch comes out
+// washed-out off-white. The swatch now carries the opaque colour it always
+// resolved to on dark, but boards saved before that still hold the old
+// strings — so map them on the way in. Nothing is rewritten on disk: a board
+// opened and not saved keeps its stored value, and one that IS saved picks up
+// the new colour through the normal save path.
+const NEON_FIX = {
+  'rgba(0,230,118,0.05)': '#101C16',
+  'rgba(0,230,118,0.10)': '#0F261B',
+};
+
 const STORAGE_KEY = 'tactica_analyses';
 const CURRENT_KEY = 'tactica_current_id';
 const FOLDERS_KEY = 'tactica_folders';
@@ -206,8 +219,8 @@ export async function loadAnalysis(id, onReady) {
       // restoring first would be undone.
       if (d.pitchCrop) setPitchCrop(d.pitchCrop);
       if (d.pitchColors) {
-        S.pitchColors.s1 = d.pitchColors.s1;
-        S.pitchColors.s2 = d.pitchColors.s2;
+        S.pitchColors.s1 = NEON_FIX[d.pitchColors.s1] || d.pitchColors.s1;
+        S.pitchColors.s2 = NEON_FIX[d.pitchColors.s2] || d.pitchColors.s2;
         S.pitchColors.line = d.pitchColors.line;
         // Sync stripes toggle
         const stripesEl = document.getElementById('pitch-toggle-stripes');
