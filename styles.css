@@ -4893,3 +4893,19 @@ html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="ne
 html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="net-zone"] svg [stroke="#FBBF24"] {
   stroke: rgba(31,26,20,0.6);
 }
+
+/* Variant D without the frames (?rail=grouped keeps the grouping, drops the
+   boxes). What held a group together was never only the border — the label
+   names it and the spacing separates it. The frame was a third cue doing
+   work the other two already did, and at four repeats down a narrow rail it
+   read as four stacked containers rather than one list of tools.
+
+   The gap between groups grows to carry what the border was carrying. */
+html[data-theme="paper"][data-rail="grouped"] .tool-group {
+  border: none;
+  background: transparent;
+  padding: 0 12px;
+  margin: 0 0 22px;
+}
+html[data-theme="paper"][data-rail="grouped"] .tool-group:first-child { margin-top: 14px; }
+html[data-theme="paper"][data-rail="grouped"] .tool-group-title { margin-bottom: 6px; }
