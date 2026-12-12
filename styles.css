@@ -5246,3 +5246,36 @@ html[data-theme="paper"] .training-welcome-eyebrow,
 html[data-theme="paper"] .training-action-go,
 html[data-theme="paper"] .beta-tag,
 html[data-theme="paper"] .theme-beta { color: var(--accent-ink); }
+
+/* ─── Paper · the last two greens on Session Builder ────────────────────────
+   Both turned out to be the same hardcoded-label bug as the seven CTAs, in a
+   file that had never been swept for this theme at all: #08130e on the chip
+   and #0d1a12 on the filter pill, 3.75:1 and 3.55:1. Two more labels written
+   against an emerald that is no longer there.
+
+   But they get different answers, because under this theme's rule they are
+   different things.
+
+   THE FILTER PILL IS A SELECTION. "All" versus "Possession" is the same kind
+   of statement as the active mode tab or Home/Away, and green is exactly what
+   this theme now uses to say "this one". It keeps the fill and only loses the
+   black label: 5.05:1, hue untouched.
+
+   THE CARD CHIPS ARE NEITHER. They do not mark a choice and they are not the
+   action — the card's action is the "Start a drill" link underneath. They are
+   card badges, and they were the largest part of why nine greens were
+   competing on one page with no primary among them. Ink is what this theme
+   uses for structure, so that is what they take, which leaves green doing
+   exactly one job on the page.
+
+   The glow goes with them. `rgba(52,211,153,0.6)` is the dark theme's emerald
+   bloom, and on cream it is a green halo around a tile that is no longer
+   green. Replaced with the warm shadow the rest of the theme uses. */
+html[data-theme="paper"] .lib-chip.active {
+  color: var(--on-accent);
+}
+html[data-theme="paper"] .training-action-chip {
+  background: var(--border-strong);
+  color: var(--on-accent);
+  box-shadow: 0 4px 12px -3px rgba(var(--shadow-rgb), 0.35);
+}
