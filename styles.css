@@ -4192,12 +4192,21 @@ body.cropping-pitch #pitch-svg [data-type] { pointer-events: none !important; }
 
 /* Section labels: mono small-caps. System mono on purpose — a webfont here
    would be a second network request for eleven words of chrome. */
-html[data-theme="paper"] .tool-group-title,
-html[data-theme="paper"] .panel-section-title {
-  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
-  font-size: 9.5px;
+/* The rail's group titles follow the RIGHT PANEL's section headings, which
+   are the house style for "this is a section label": Manrope 10px/700 with
+   2px tracking. They were in a mono face at 9.5px with 1px tracking, so the
+   two sides of the app labelled the same kind of thing two different ways.
+
+   This retires the mono register. It was the closest thing here to the
+   reference design's mono metadata, but one consistent label style across
+   both panels beats a borrowed flourish that only half the app speaks.
+   (.panel-section-title, previously listed alongside, matches nothing in the
+   markup — the right panel's labels are .panel-section h3.) */
+html[data-theme="paper"] .tool-group-title {
+  font-family: 'Manrope', sans-serif;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.11em;
+  letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--text-dim);
 }
@@ -4730,3 +4739,29 @@ html[data-theme="paper"][data-rail="grouped"] .tool-label {
 }
 html[data-theme="paper"][data-rail="grouped"] .tool-btn.active .tool-label { color: var(--panel); }
 html[data-theme="paper"][data-rail="grouped"] .tool-btn svg { width: 20px; height: 20px; }
+
+/* The rail's collapse tab kept rgba(26,26,30,0.85) — a hardcoded tinted
+   slate, sibling of the one the Save button had. Tinted literals like these
+   slipped through the overlay sweep, which converted pure white and black
+   only. It is chrome on a cream rail, so it takes the panel colours. */
+html[data-theme="paper"] .toolbar-toggle {
+  background: var(--panel2);
+  color: var(--text-muted);
+  border-color: var(--border);
+  border-left-color: var(--border);
+}
+html[data-theme="paper"] .toolbar-toggle:hover {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+/* Third and last of the same literal: rgba(30,30,40,0.6), shared with the
+   Save button and a sibling of the collapse tab's rgba(26,26,30,0.85). It is
+   hidden behind a photo for anyone who has one, and a dark disc on cream for
+   anyone who does not. Swept for the whole family afterwards — searching for
+   BLUE-TINTED darks used as chrome, with kits, swatches and pitch layers
+   excluded as data — and this was the only one left. */
+html[data-theme="paper"] .app-menu-avatar-slot {
+  background: var(--panel2);
+  color: var(--text-muted);
+}
