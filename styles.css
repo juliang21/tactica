@@ -4909,3 +4909,20 @@ html[data-theme="paper"][data-rail="grouped"] .tool-group {
 }
 html[data-theme="paper"][data-rail="grouped"] .tool-group:first-child { margin-top: 14px; }
 html[data-theme="paper"][data-rail="grouped"] .tool-group-title { margin-bottom: 6px; }
+
+/* The account block is the last child of .toolbar-scroll, which is a flex
+   column — so it simply flowed after the last tool group. It LOOKED anchored
+   only because the rail's content overflowed and it sat below the fold; with
+   the Paper rail's tighter spacing the content fits, and the block came to
+   rest mid-rail with empty space under it.
+
+   margin-top:auto pins it for real. Deliberately not theme-scoped: free space
+   is what an auto margin consumes, so when the rail overflows (dark and
+   ?rail=cells both do today) there is none to take and this changes nothing. */
+/* Listed per theme because the Paper rail's own .tool-group rule carries two
+   attribute selectors and would otherwise win and reset this to 0. */
+.toolbar-scroll > .tool-group-account,
+html[data-theme="paper"] .toolbar-scroll > .tool-group-account,
+html[data-theme="paper"][data-rail="grouped"] .toolbar-scroll > .tool-group-account {
+  margin-top: auto;
+}
