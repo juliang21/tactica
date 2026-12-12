@@ -98,6 +98,28 @@ function applySidePanelForMode(modeConfig) {
     }
   });
 
+  // Mark which visible tabs are the ENDS of the strip.
+  //
+  // The Paper theme draws these three as one segmented control, so the two
+  // ends are round and everything between them is square. Which tab is an end
+  // depends on what this mode just hid, and :first-child/:last-child cannot
+  // see that: in the drill editor they still pick #tab-players, which is
+  // display:none here, leaving Drill square on both sides against a rounded
+  // Selection. Mark it from the DOM order of what is actually visible, here,
+  // where we already know.
+  //
+  // DOM order, not allTabIds order — the markup is players, drill, pitch,
+  // element, which is not the order that array lists them in.
+  const strip = document.querySelector('.panel-tabs');
+  if (strip) {
+    const shown = [...strip.querySelectorAll('.panel-tab')]
+      .filter(b => b.style.display !== 'none');
+    shown.forEach((b, i) => {
+      b.classList.toggle('tab-first', i === 0);
+      b.classList.toggle('tab-last', i === shown.length - 1);
+    });
+  }
+
   // Activate the default tab
   const defaultTab = modeConfig.sidePanel.defaultTab || tabs[0]?.id;
   if (defaultTab) switchTabForMode(defaultTab, modeConfig);

@@ -5279,3 +5279,27 @@ html[data-theme="paper"] .training-action-chip {
   color: var(--on-accent);
   box-shadow: 0 4px 12px -3px rgba(var(--shadow-rgb), 0.35);
 }
+
+/* ─── Paper · the segmented strip's ends follow what is VISIBLE ─────────────
+   :first-child and :last-child above are right only while every tab is
+   showing. Each mode declares its own set (see mode-registry's
+   applySidePanelForMode) and hides the rest with display:none, and a hidden
+   element is still the first child — so in the drill editor the rounding went
+   to #tab-players, which is not on screen, and Drill sat square on both sides
+   next to a rounded Selection.
+
+   mode-registry now marks the first and last tab that are actually visible.
+   These come after the structural rules so they win where the two disagree;
+   the structural pair stays as the cold-start default, and where a hidden tab
+   keeps its rounding it costs nothing, because it has no box to draw.
+
+   margin-left matters as much as the radius here: every segment pulls 2px
+   left to share its neighbour's border, and the one that starts the strip
+   must not, or it hangs 2px outside the panel. */
+html[data-theme="paper"] .panel-tab.tab-first {
+  border-radius: 999px 0 0 999px;
+  margin-left: 0;
+}
+html[data-theme="paper"] .panel-tab.tab-last {
+  border-radius: 0 999px 999px 0;
+}

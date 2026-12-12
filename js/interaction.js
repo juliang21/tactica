@@ -1,6 +1,6 @@
 import * as S from './state.js';
 import { trackElementSelected } from './analytics.js';
-import { switchTabForMode, getActiveMode } from './core/mode-registry.js';
+import { switchTabForMode, getActiveMode } from './core/mode-registry.js?v=1';
 
 // ─── Element icon for selection panel ─────────────────────────────────────────
 function _getElementIcon(type, el) {
