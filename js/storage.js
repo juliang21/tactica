@@ -7,7 +7,7 @@ import {
   saveAnalysisToCloud, loadAnalysisFromCloud, listAnalysesFromCloud,
   deleteAnalysisFromCloud, duplicateAnalysisInCloud, migrateLocalToCloud,
   saveFolderToCloud, listFoldersFromCloud, deleteFolderFromCloud,
-} from './firestore.js?v=10';   // same ?v everywhere — a bare specifier is a SECOND module instance
+} from './firestore.js?v=11';   // same ?v everywhere — a bare specifier is a SECOND module instance
 
 // The Neon Green preset used to be stored as a TRANSLUCENT fill, which only
 // looked dark because the page behind the board was near-black. Under the

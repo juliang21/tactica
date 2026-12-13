@@ -426,6 +426,7 @@
     <button class="admin-tab" onclick="switchAdminTab('tactical')">⚽&ensp;Tactical Board</button>
     <button class="admin-tab" onclick="switchAdminTab('image')">🖼️&ensp;Image Analysis</button>
     <button class="admin-tab" onclick="switchAdminTab('training')">🏋️&ensp;Training</button>
+    <button class="admin-tab" onclick="switchAdminTab('newux')">✨&ensp;New UX</button>
     <button class="admin-tab" onclick="switchAdminTab('retention')">Retention</button>
     <button class="admin-tab" onclick="switchAdminTab('reviews')">Reviews</button>
   </div>
@@ -470,15 +471,6 @@
     <div class="section" data-sec="key-features">
       <div class="section-header"><span class="icon">&#128273;</span> Key Features Usage</div>
       <div class="stats-grid" id="feature-stats"></div>
-    </div>
-    <!-- Light mode (beta). Two different questions live here and they must
-         not be confused: how many people PRESSED the switch, and how many
-         are actually ON it. The first comes from theme_switched events, the
-         second from meta.theme, which logAction stamps on every row. -->
-    <div class="section" data-sec="theme-beta">
-      <div class="section-header"><span class="icon">☀️</span> Light Mode (beta): Switches &amp; who is on it</div>
-      <div class="stats-grid" id="theme-beta-stats"></div>
-      <div id="theme-beta-split" style="margin-top:18px"></div>
     </div>
     <div class="section" data-sec="sessions-chart">
       <h2 id="chart-title">Sessions</h2>
@@ -588,6 +580,33 @@
       <div id="drill-share-funnel" style="margin-top:18px"></div>
     </div>
     <div id="features-training"></div>
+  </div>
+
+  <!-- ═══ NEW UX TAB ═══ -->
+  <!-- The light theme stopped being a side experiment the moment deprecating
+       dark became the plan, so it gets its own tab rather than a card buried
+       in Overview. The question this tab exists to answer is not "is light
+       popular" — it is "can dark be switched off": invited → tried → still on
+       it, read left to right. -->
+  <div class="tab-content" id="tab-newux">
+    <!-- The invitation. Separate from the switch numbers below on purpose:
+         this measures the PROMPT (did they see it, did they take it), and
+         those measure the THEME. Conflating them would let a badly-timed
+         tooltip read as a rejected design. -->
+    <div class="section" data-sec="newux-invite">
+      <div class="section-header"><span class="icon">📣</span> The Invitation: Who was asked, and what they answered</div>
+      <div class="stats-grid" id="newux-invite-stats"></div>
+      <div id="newux-invite-funnel" style="margin-top:18px"></div>
+    </div>
+    <!-- Light mode (beta). Two different questions live here and they must
+         not be confused: how many people PRESSED the switch, and how many
+         are actually ON it. The first comes from theme_switched events, the
+         second from meta.theme, which logAction stamps on every row. -->
+    <div class="section" data-sec="theme-beta">
+      <div class="section-header"><span class="icon">☀️</span> Light Mode (beta): Switches &amp; who is on it</div>
+      <div class="stats-grid" id="theme-beta-stats"></div>
+      <div id="theme-beta-split" style="margin-top:18px"></div>
+    </div>
   </div>
 
   <!-- ═══ REVIEWS TAB ═══ -->
@@ -1035,6 +1054,7 @@ window.applyDateFilter = function() {
   renderChart(filteredSessions, startStr, endStr);
   renderUsersTable(filteredUsers, filteredActions);
   renderFeaturesTab(filteredActions, activeUids.size);
+  renderNewUxInvite(filteredActions);
   renderThemeBeta(filteredActions);
   renderLibraryBeta(filteredActions);
   renderDrillSharing(filteredActions);
@@ -2438,6 +2458,94 @@ function renderZoneAnalytics(actions) {
 // and every row logged before it is untagged. Untagged rows are read as dark,
 // which is correct: dark is where everyone starts and was the only theme that
 // existed.
+// ─── The New-UX invitation ───────────────────────────────────────
+// Coaches who had been signed up more than a week are offered the new UX once
+// (twice at most, if they close it without answering). Four things can happen
+// and they are NOT the same thing:
+//   · Try out      → feature_announce_cta_clicked
+//   · No, thanks   → feature_announce_declined   (an answer: they said no)
+//   · closed (×)   → feature_announce_dismissed  (not an answer: they are busy)
+//   · nothing      → shown with none of the above
+// Rolling the × into "no" would read a dismissed tooltip as a rejected design,
+// which is the single easiest way to kill a good change with bad data.
+//
+// Counted in COACHES, not events: the tip can be shown twice, and one coach
+// seeing it twice is still one coach who was asked.
+function renderNewUxInvite(actions) {
+  const el = document.getElementById('newux-invite-stats');
+  const funnelEl = document.getElementById('newux-invite-funnel');
+  if (!el) return;
+
+  const FEATURE = 'newux-invite-v1';
+  const of = (act) => actions.filter(a =>
+    a.action === act && a.meta && a.meta.feature === FEATURE);
+  const uids = (rows) => new Set(rows.map(a => a.uid));
+
+  const shownRows = of('feature_announce_shown');
+  const invited  = uids(shownRows);
+  const tried    = uids(of('feature_announce_cta_clicked'));
+  const refused  = uids(of('feature_announce_declined'));
+  const closed   = uids(of('feature_announce_dismissed'));
+
+  // An answer beats a close: a coach who shut it the first time and pressed
+  // "Try out" the second is someone who said yes, not someone who ignored it.
+  const answered = new Set([...tried, ...refused]);
+  const closedOnly = [...closed].filter(u => !answered.has(u));
+  const silent = [...invited].filter(u => !answered.has(u) && !closed.has(u));
+
+  // Did the yes stick? The last row each coach wrote carries meta.theme, so
+  // this is where they ENDED the range, not what they clicked in the moment.
+  const lastBy = new Map();
+  for (const a of actions) {
+    const prev = lastBy.get(a.uid);
+    if (!prev || a.timestamp > prev.timestamp) lastBy.set(a.uid, a);
+  }
+  const onLight = (u) => {
+    const a = lastBy.get(u);
+    return !!(a && a.meta && a.meta.theme === 'paper');
+  };
+  const stuck = [...tried].filter(onLight).length;
+
+  const coaches = (n) => n + (n === 1 ? ' coach' : ' coaches');
+  const pct = (n, d) => d ? Math.round((n / d) * 100) + '%' : '\u2014';
+  const card = (label, value, sub) =>
+    `<div class="stat-card"><div class="label">${label}</div>` +
+    `<div class="value">${value}</div><div class="sub">${sub || ''}</div></div>`;
+
+  el.innerHTML =
+    card('Invited', coaches(invited.size),
+         shownRows.length + ' showing' + (shownRows.length === 1 ? '' : 's') + ' in all') +
+    card('Said "Try out"', coaches(tried.size),
+         pct(tried.size, invited.size) + ' of those invited') +
+    card('Said "No, thanks"', coaches(refused.size),
+         pct(refused.size, invited.size) + ' of those invited') +
+    card('Closed Without Answering', coaches(closedOnly.length),
+         'pressed \u00d7 \u2014 not a no') +
+    card('Never Responded', coaches(silent.length),
+         pct(silent.length, invited.size) + ' of those invited') +
+    card('Took It And Stayed', coaches(stuck),
+         tried.size ? pct(stuck, tried.size) + ' of those who tried it'
+                    : 'nobody has accepted yet');
+
+  if (funnelEl) {
+    const bar = (label, n, d, colour) => {
+      const w = d ? Math.round((n / d) * 100) : 0;
+      return `<div style="display:flex;align-items:center;gap:12px;margin:6px 0">
+        <div style="width:170px;color:#ddd;font-size:13px">${label}</div>
+        <div style="flex:1;background:#1a1a1a;border-radius:6px;height:22px;overflow:hidden">
+          <div style="width:${w}%;background:${colour};height:100%"></div>
+        </div>
+        <div style="width:150px;color:#aaa;font-size:12px">${n} of ${d} \u00b7 ${w}%</div>
+      </div>`;
+    };
+    funnelEl.innerHTML = invited.size
+      ? bar('Invited', invited.size, invited.size, '#3B82F6') +
+        bar('Pressed "Try out"', tried.size, invited.size, '#34D399') +
+        bar('Still on light', stuck, invited.size, '#A7F3D0')
+      : '<div style="color:#777;font-size:13px">Nobody has been invited yet in this range.</div>';
+  }
+}
+
 function renderThemeBeta(actions) {
   const el = document.getElementById('theme-beta-stats');
   const splitEl = document.getElementById('theme-beta-split');

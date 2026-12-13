@@ -183,7 +183,10 @@ export async function logSession(uid, email, displayName) {
     browserLang: lm.browserLang || '',
   });
 
-  return { sessionCount, hasReviewed };
+  // firstSeen rides along because the doc has already been read here — any
+  // caller that wants to know how long someone has been a coach would
+  // otherwise pay for a second getDoc to learn something we are holding.
+  return { sessionCount, hasReviewed, firstSeen };
 }
 
 // Persist a "user submitted a review" flag on the user doc so the prompt is

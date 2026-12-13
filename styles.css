@@ -334,6 +334,25 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
   border: none; cursor: pointer; transition: background 0.15s;
 }
 .feature-announce-cta:hover { background: var(--accent-hover); }
+/* A tip that asks a question needs two answers. The row only exists when a
+   second button was passed, so every announcement-style tip still renders a
+   bare .feature-announce-cta exactly as before. */
+.feature-announce-actions { display: flex; align-items: center; gap: var(--space-2); }
+/* Quiet on purpose: "No, thanks" is a real answer and has to be clickable,
+   but two filled pills would make declining look like the recommended move.
+   --text-muted rather than the rgba(ink,.55) the body text uses — that value
+   lands at 3.78:1 on cream, which is fine for a sentence you are reading and
+   not fine for a control you are aiming at. This one is 9.0:1 on paper and
+   stays the established medium-emphasis grey on dark, so neither theme needs
+   an override. */
+.feature-announce-cta2 {
+  padding: var(--space-2) var(--space-3);
+  background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 600; border-radius: 20px;
+  border: none; cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.feature-announce-cta2:hover { background: var(--surface-hover); color: var(--text); }
 .feature-announce-close {
   position: absolute; top: 8px; right: 8px;
   width: 24px; height: 24px; border-radius: 50%;
@@ -5542,6 +5561,46 @@ html[data-theme="paper"][data-rail="grouped"] .tool-btn {
   html[data-theme="paper"] #side-panel { background: var(--panel); }
 }
 
+/* ─── Feature-tip title on paper ────────────────────────────────────────
+   .feature-announce-title is hardcoded #fff, which was invisible on a cream
+   tooltip — white on --panel2 is 1.06:1. It had not bitten yet because every
+   tip so far fires on a dark board; the New-UX follow-up fires immediately
+   AFTER the coach switches to light, so it would have been the first tip ever
+   shown on paper and it would have shown a blank line where the headline goes.
+   An override rather than tokenising the base rule: dark's --text is #e2e2e2,
+   not #fff, so swapping the base rule for var(--text) would quietly take the
+   shine off every existing tip on dark. */
+html[data-theme="paper"] .feature-announce-title { color: var(--text); }
+/* And the body with it. rgba(ink,.55) on --panel2 measures 3.77:1 — fine on
+   near-black, under the 4.5 floor on cream at 12px. --text-dim is the token
+   pitched for exactly this (5.92:1 here) and still sits well below the 15.78
+   of the headline, so the hierarchy inside the tip is unchanged. */
+html[data-theme="paper"] .feature-announce-text { color: var(--text-dim); }
+
+/* ─── "It is right here" ring ────────────────────────────────────────────────
+   showFeatureAnnounce has always REMOVED .announce-highlight from its anchor
+   on dismiss, but nothing ever added it and the only rule was scoped to
+   .notes-toggle-btn — a hook with no hand in it. The New-UX follow-up has to
+   do more than say the switch is in the account menu, so it lights the button
+   it is pointing at while the tip is open.
+
+   A ring rather than a background: the account button already changes its
+   background on hover, and the coach will be moving a cursor towards it.
+   box-shadow follows the element's own 10px radius, so nothing is redrawn.
+   Left out on purpose: the .notes-toggle-btn rule above, which is more
+   specific and keeps its own green pulse. */
+.announce-highlight {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px var(--accent-subtle);
+  animation: announce-ring 1.9s ease-in-out 3;
+}
+@keyframes announce-ring {
+  0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px var(--accent-subtle); }
+  50%      { box-shadow: 0 0 0 2px var(--accent), 0 0 0 11px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .announce-highlight { animation: none; }
+}
+
 /* ─── The rail's scrollbar was eating one side of it ─────────────────────────
    .toolbar-scroll is overflow-y:auto with no horizontal padding, so the group
    cards sit flush against both edges of the rail — until the rail is long
@@ -5569,4 +5628,46 @@ html[data-theme="paper"][data-rail="grouped"] .tool-btn {
    looked at and not what is being changed. */
 html[data-theme="paper"] .toolbar-scroll {
   scrollbar-gutter: stable both-edges;
+}
+
+/* ─── The centred feature tip ────────────────────────────────────────────────
+   An anchored tip labels a control: it points at the thing it is talking
+   about. A tip that asks a question has nothing on screen to point at, so it
+   goes in the middle over a scrim and drops the arrow.
+
+   Wider than the anchored form (340 vs 280) because a centred card at 280 is a
+   sliver, and the peek image is the argument — the source is 560px, so it is
+   still over 1x at this width on a retina screen.
+
+   Its own keyframes: the shared one animates transform, and transform is what
+   is holding this card in the middle, so reusing it would fling the card to
+   the top-left for the length of the animation. */
+.feature-announce--center {
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 340px;
+  animation: announce-in-center 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.feature-announce--center::before { display: none; }
+@keyframes announce-in-center {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(0.97); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+/* Under the card (10001) and over everything else. --shadow-rgb so it dims
+   towards near-black on dark and towards warm brown on paper, rather than
+   laying a grey film over a cream page. */
+.feature-announce-scrim {
+  position: fixed; inset: 0; z-index: 10000;
+  background: rgba(var(--shadow-rgb), 0.45);
+  animation: announce-scrim-in 0.25s ease;
+}
+@keyframes announce-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .feature-announce--center, .feature-announce-scrim { animation: none; }
+}
+/* On a phone the card must not run to the edges. It is desktop-only today,
+   but the breakpoint costs one rule and stops the centred form being a trap
+   the day it is turned on for mobile. */
+@media (max-width: 420px) {
+  .feature-announce--center { width: calc(100vw - 32px); }
 }

@@ -29,13 +29,14 @@ import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAn
 import { onAuthChange, getCurrentUser } from './auth.js';
 // access-check.js kept for future reactivation (Turkey/email blocking disabled)
 // import { shouldBlockUser, shouldBlockAnonymous, showMaintenanceOverlay, isBlockedEmail } from './access-check.js';
-import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnalysis, markUserReviewed, getLandingStats, getLibraryOptOut, setLibraryOptOut } from './firestore.js?v=10';
+import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnalysis, markUserReviewed, getLandingStats, getLibraryOptOut, setLibraryOptOut } from './firestore.js?v=11';
 import { hideUpgradePrompt, setUserTier, updateLockedUI, initSubscriptionListener, stopSubscriptionListener, startCheckout, openManageSubscription, isPro } from './subscription.js';
 import './features/feedback.js';
 import './features/bundles.js';
 import './features/zoom.js?v=18';
 import './features/notes.js';
 import './features/theme-feedback.js';
+import { maybeInviteNewUX } from './features/newux-invite.js?v=6';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=5';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=1';
 import { pitchMode } from './modes/pitch/config.js?v=2';
@@ -5805,10 +5806,24 @@ window.hideNotification = hideNotification;
 //   text:     description string
 //   cta:      button label (default "Got it")
 //   onCta:    optional callback when CTA is clicked
-//   position: 'right' (default) or 'above' — where tooltip appears relative to anchor
+//   cta2:     optional SECOND button, for a tip that asks a question rather
+//             than announcing something — "No, thanks" beside "Try out". The
+//             × in the corner is not a no, it is "not now", so a tip that
+//             wants an answer has to offer one.
+//   onCta2:   optional callback for that second button
+//   stopOnCta: once either button is pressed, never show the tip again,
+//             whatever maxShows says. For a question: having answered it, the
+//             coach should not be asked a second time. Off by default, so the
+//             announcement-style callers keep counting showings as before.
+//   position: 'right' (default), 'above', 'below' — relative to the anchor —
+//             or 'center', which ignores the anchor, puts the card in the
+//             middle of the screen over a scrim, and drops the arrow. For a
+//             tip that asks a question rather than labelling a control: there
+//             is nothing on screen for it to point at, and a card floating
+//             mid-board with an arrow aimed at nothing reads as a glitch.
 //   skipCheck: if true, skip the localStorage "already seen" check (for chained tooltips)
 let _activeAnnounce = null;
-function showFeatureAnnounce({ id, anchorEl, img, title, text, cta = 'Got it', onCta, position = 'right', skipCheck = false, maxShows = 1, dismissible = false }) {
+function showFeatureAnnounce({ id, anchorEl, img, title, text, cta = 'Got it', onCta, cta2, onCta2, stopOnCta = false, position = 'right', skipCheck = false, maxShows = 1, dismissible = false }) {
   const key = 'tactica_announce_' + id;
   if (!skipCheck) {
     const seen = parseInt(localStorage.getItem(key) || '0', 10);
@@ -5832,6 +5847,14 @@ function showFeatureAnnounce({ id, anchorEl, img, title, text, cta = 'Got it', o
        </label>`
     : '';
 
+  // One button stays a bare button, exactly as it was; the row only appears
+  // when there is something to put in it.
+  const actionsHTML = cta2
+    ? `<div class="feature-announce-actions">` +
+      `<button class="feature-announce-cta">${cta}</button>` +
+      `<button class="feature-announce-cta2">${cta2}</button></div>`
+    : `<button class="feature-announce-cta">${cta}</button>`;
+
   el.innerHTML = `
     <button class="feature-announce-close" aria-label="Close">&times;</button>
     ${imgHTML}
@@ -5839,16 +5862,32 @@ function showFeatureAnnounce({ id, anchorEl, img, title, text, cta = 'Got it', o
       <div class="feature-announce-badge">New</div>
       <div class="feature-announce-title">${title}</div>
       <div class="feature-announce-text">${text}</div>
-      <button class="feature-announce-cta">${cta}</button>
+      ${actionsHTML}
       ${dismissHTML}
     </div>
   `;
+
+  // The scrim belongs to the centred form only. It is what makes a card in the
+  // middle of the board read as deliberate rather than dropped there, and it
+  // gives the coach somewhere to click that is not a button — closing by
+  // clicking away is the same answer as closing with the ×.
+  let scrim = null;
+  if (position === 'center') {
+    scrim = document.createElement('div');
+    scrim.className = 'feature-announce-scrim';
+    document.body.appendChild(scrim);
+    scrim.addEventListener('click', () => dismiss('dismissed'));
+  }
 
   document.body.appendChild(el);
   _activeAnnounce = el;
 
   // Position relative to the anchor element
   function positionTooltip() {
+    // Centred needs no measuring and no anchor: CSS holds it in the middle,
+    // so it also stays there when the window is resized, which the anchored
+    // branches below do not (they are measured once, on open).
+    if (position === 'center') { el.classList.add('feature-announce--center'); return; }
     if (!anchorEl || !el.parentNode) return;
     const rect = anchorEl.getBoundingClientRect();
     const tooltipH = el.offsetHeight;
@@ -5886,24 +5925,38 @@ function showFeatureAnnounce({ id, anchorEl, img, title, text, cta = 'Got it', o
   const au = getCurrentUser();
   if (au) logAction(au.uid, au.email, 'feature_announce_shown', { feature: id }).catch(() => {});
 
-  function dismiss(action) {
+  function dismiss(action, stop) {
     const never = el.querySelector('.feature-announce-never')?.checked;
     const prev = parseInt(localStorage.getItem(key) || '0', 10);
-    localStorage.setItem(key, never ? '9999' : String(prev + 1));
+    localStorage.setItem(key, (never || stop) ? '9999' : String(prev + 1));
     if (anchorEl) anchorEl.classList.remove('announce-highlight');
     if (typeof window.gtag === 'function') window.gtag('event', 'feature_announce_' + action, { feature_id: id });
     const du = getCurrentUser();
     if (du) logAction(du.uid, du.email, 'feature_announce_' + action, { feature: id }).catch(() => {});
     el.style.transition = 'opacity 0.2s, transform 0.2s';
     el.style.opacity = '0';
-    el.style.transform = 'translateY(4px) scale(0.97)';
-    setTimeout(() => { el.remove(); _activeAnnounce = null; }, 200);
+    el.style.transform = position === 'center'
+      ? 'translate(-50%, calc(-50% + 4px)) scale(0.97)'
+      : 'translateY(4px) scale(0.97)';
+    if (scrim) { scrim.style.transition = 'opacity 0.2s'; scrim.style.opacity = '0'; }
+    setTimeout(() => {
+      el.remove();
+      if (scrim) scrim.remove();
+      _activeAnnounce = null;
+    }, 200);
   }
 
   el.querySelector('.feature-announce-close').addEventListener('click', () => dismiss('dismissed'));
   el.querySelector('.feature-announce-cta').addEventListener('click', () => {
     if (onCta) onCta();
-    dismiss('cta_clicked');
+    dismiss('cta_clicked', stopOnCta);
+  });
+  // 'declined' rather than 'dismissed': pressing "No, thanks" is an answer and
+  // the × is not, and the two must not land in the same bucket — a tooltip
+  // closed by a busy coach would otherwise be counted as a rejected design.
+  el.querySelector('.feature-announce-cta2')?.addEventListener('click', () => {
+    if (onCta2) onCta2();
+    dismiss('declined', stopOnCta);
   });
 }
 window.showFeatureAnnounce = showFeatureAnnounce;
@@ -7283,13 +7336,21 @@ onAuthChange(async (user) => {
     setSessionId(user.uid + '_' + Date.now());
     let _sc = 0;
     let _hasReviewed = false;
+    let _firstSeen = 0;
     try {
       const res = await logSession(user.uid, user.email, user.displayName);
       _sc = res?.sessionCount || 0;
       _hasReviewed = res?.hasReviewed === true;
+      _firstSeen = res?.firstSeen || 0;
     } catch (e) { console.warn('Session log error:', e); }
     // Show review modal based on real Firestore session count + reviewed flag
     maybeShowReview(_sc, _hasReviewed);
+
+    // Invite coaches who have been here longer than a week over to the new
+    // look. Deliberately after maybeShowReview: that one owns the modal lane
+    // and the invite stands down if a modal is up, so the order decides which
+    // question gets asked when both are due on the same load.
+    maybeInviteNewUX(_firstSeen);
 
     // Always start a fresh board on new session
     clearCurrentId();
