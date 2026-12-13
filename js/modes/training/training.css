@@ -1090,3 +1090,183 @@ a.training-action-card-lib { text-decoration: none; color: inherit; display: blo
 /* Signed out there is nothing to share, so the pill goes — this beats the
    mode rules above because it is both later and more specific. */
 body.training-drill-mode #drill-share-pill.is-hidden { display: none !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIGHT THEME — Session Builder on paper
+   ═══════════════════════════════════════════════════════════════════════════
+   This file had no theme rules at all. It is mostly tokenised already (192
+   var(--…) uses), so what follows is not a rewrite: it is the forty rules that
+   still hardcode dark-theme values, and most of them are the same rule.
+
+   The problem is not that they are off-palette, it is that they are INVISIBLE.
+   A `rgba(255,255,255,0.08)` hairline on --panel measures 1.00:1 against the
+   cream behind it — white on near-white. Measured live before this block was
+   written: .training-action-card and .training-empty both resolved to exactly
+   1.00, which is why the New Drill / New Session cards and the empty library
+   slot had no edges at all. Every card in Session Builder is defined by one of
+   those borders, so on light the mode arrived with its edges rubbed out.
+
+   Appended and paper-scoped, so dark is untouched by construction rather than
+   by inspection — the same pattern as styles.css and drills-review.html.
+
+   Deliberately NOT here:
+     · .drill-left-panel, .training-welcome-btn (+hover), .training-welcome-
+       eyebrow, .training-hero-eyebrow, .training-action-go, .lib-chip.active
+       and .training-action-chip. Those already have paper rules in styles.css.
+       This file loads AFTER it, so anything restated here at equal specificity
+       would quietly win and undo a decision taken elsewhere.
+     · .drill-card-thumb's #1a1f2e fill. Its comment says it matches the colour
+       baked into the thumbnail canvas, so a portrait board letterboxed into a
+       landscape card reads as one surface. Change the CSS alone and every
+       existing thumbnail grows bars that do not match it.
+     · The scrim over a card's thumbnail (rgba(5,9,7,…)) and the white title on
+       it. That sits on a green pitch, not on the page, so it lands the same
+       way in both themes — the same call made on the Drill Library page.
+     · The @media print block. It is already dark-on-white by design.
+     · The error reds. They are a known gap: --danger (#B3261E) exists for
+       paper but these rules predate it, and swapping them is a change to the
+       error state, which deserves its own look rather than riding along here.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Welcome modal ───────────────────────────────────────────────────────── */
+/* The backdrop dims towards warm brown rather than black: a black veil over
+   cream reads as grey film, not as depth. */
+html[data-theme="paper"] .training-welcome-overlay {
+  background: rgba(var(--shadow-rgb), 0.42);
+}
+html[data-theme="paper"] .training-welcome-card {
+  border-color: var(--border);
+  box-shadow: 0 12px 50px rgba(var(--shadow-rgb), 0.22);
+}
+html[data-theme="paper"] .training-welcome-list li { border-color: var(--border); }
+html[data-theme="paper"] .training-welcome-feedback {
+  background: var(--accent-subtle);
+  border-color: rgba(57, 124, 76, 0.30);
+}
+/* The beta badge: the emerald is a glow colour built for near-black and lands
+   about 1.7:1 on cream, so both the wash and the edge move to the paper green.
+   The label is --accent-ink, which is the same hue taken down until it reads
+   as type at 9px. */
+html[data-theme="paper"] .mode-tab-beta {
+  color: var(--accent-ink);
+  background: var(--accent-subtle);
+  border-color: rgba(57, 124, 76, 0.35);
+}
+
+/* ── Action cards (New Drill / New Session) ──────────────────────────────── */
+/* The two cards that had no edge. A hairline at rest and a soft warm shadow on
+   hover, the same move as the Drill Library grid: on cream, depth reads better
+   than a coloured outline, and the emerald bloom was a green halo around a
+   tile that is no longer green. */
+html[data-theme="paper"] .training-action-card {
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.06);
+}
+html[data-theme="paper"] .training-action-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 10px 24px -8px rgba(var(--shadow-rgb), 0.34),
+              0 2px 6px rgba(var(--shadow-rgb), 0.10);
+}
+/* The art's bottom fade ran transparent → rgba(20,21,20,0.55) → var(--panel).
+   On paper that is a dark grey band appearing in the middle of a fade between
+   two light colours. Fading the panel's own colour in instead keeps the pitch
+   meeting the card without a bruise across it. */
+html[data-theme="paper"] .training-action-art::after {
+  background: linear-gradient(180deg,
+    transparent 42%,
+    rgba(255, 253, 249, 0.55) 78%,
+    var(--panel));
+}
+
+/* ── Library: chips, sort, cards ─────────────────────────────────────────── */
+html[data-theme="paper"] .training-empty,
+html[data-theme="paper"] .session-empty { border-color: var(--border); }
+html[data-theme="paper"] .lib-chip { border-color: var(--border); }
+html[data-theme="paper"] .lib-chip:hover { border-color: var(--border-strong); }
+html[data-theme="paper"] .lib-sort-select { border-color: var(--border); }
+html[data-theme="paper"] .drill-card {
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.06);
+}
+html[data-theme="paper"] .drill-card:hover,
+html[data-theme="paper"] .drill-card:focus-visible {
+  border-color: var(--border-strong);
+  box-shadow: 0 10px 24px -8px rgba(var(--shadow-rgb), 0.34);
+}
+html[data-theme="paper"] .drill-card-thumb { border-bottom-color: var(--border); }
+html[data-theme="paper"] .drill-card-stats { border-top-color: var(--border); }
+html[data-theme="paper"] .drill-tag {
+  background: rgba(var(--ink-rgb), 0.05);
+  border-color: var(--border);
+}
+/* The hover buttons on a thumbnail are dark glass, which works over a green
+   pitch on a dark page and turns into two black chips on a cream card. Light
+   glass instead, with the ink edge the rest of the theme uses. */
+html[data-theme="paper"] .drill-card-copy,
+html[data-theme="paper"] .drill-card-delete {
+  background: rgba(255, 253, 249, 0.82);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+html[data-theme="paper"] .drill-card-copy:hover { color: var(--on-accent); }
+
+/* ── Drill editor ────────────────────────────────────────────────────────── */
+html[data-theme="paper"] .drill-meta-input,
+html[data-theme="paper"] .drill-meta-textarea,
+html[data-theme="paper"] .drill-tag-input,
+html[data-theme="paper"] .drill-insert-action-btn,
+html[data-theme="paper"] .topbar-drill-back-btn { border-color: var(--border); }
+html[data-theme="paper"] .topbar-drill-back-btn:hover { border-color: var(--border-strong); }
+html[data-theme="paper"] .drill-tag-group { border-top-color: var(--border); }
+html[data-theme="paper"] .drill-insert-group { border-bottom-color: var(--border); }
+html[data-theme="paper"] .drill-tag-chip { border-color: rgba(57, 124, 76, 0.30); }
+/* The one that is not a hairline. Every insert tool's glyph is stroked
+   #ffffff, so on cream the whole Insert palette was a column of labels with
+   nothing above them. The danger variant keeps its red and is left alone. */
+html[data-theme="paper"] .drill-insert-icon { color: var(--text); }
+html[data-theme="paper"] .drill-insert-btn-danger .drill-insert-icon { color: inherit; }
+/* Near-black type on the dark theme's bright emerald is right; on the paper
+   green it lands under AA. --on-accent is the token for type that sits ON the
+   accent, and it is what every other green button in the theme already uses. */
+html[data-theme="paper"] .topbar-drill-save-btn,
+html[data-theme="paper"] .drill-lib-new { color: var(--on-accent); }
+
+/* ── Session builder ─────────────────────────────────────────────────────── */
+html[data-theme="paper"] .session-drill-card,
+html[data-theme="paper"] .session-drill-iconbtn { border-color: var(--border); }
+html[data-theme="paper"] .session-add-btn { border-color: rgba(57, 124, 76, 0.35); }
+html[data-theme="paper"] .session-add-btn:hover { background: rgba(57, 124, 76, 0.18); }
+
+/* ── Drill picker modal ──────────────────────────────────────────────────── */
+html[data-theme="paper"] .drill-picker-overlay { background: rgba(var(--shadow-rgb), 0.42); }
+html[data-theme="paper"] .drill-picker-card,
+html[data-theme="paper"] .drill-picker-item { border-color: var(--border); }
+html[data-theme="paper"] .drill-picker-header { border-bottom-color: var(--border); }
+html[data-theme="paper"] .drill-picker-item:hover {
+  border-color: var(--border-strong);
+  background: var(--accent-subtle);
+}
+
+/* ── Drill Library promo and link ────────────────────────────────────────── */
+html[data-theme="paper"] .library-promo-chip {
+  color: var(--accent-ink);
+  background: var(--accent-subtle);
+  border-color: rgba(57, 124, 76, 0.30);
+}
+html[data-theme="paper"] .drill-lib-link {
+  background: linear-gradient(135deg, rgba(57, 124, 76, 0.14), rgba(57, 124, 76, 0.05));
+  border-color: rgba(57, 124, 76, 0.38);
+}
+html[data-theme="paper"] .drill-lib-link:hover {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(57, 124, 76, 0.22), rgba(57, 124, 76, 0.09));
+}
+html[data-theme="paper"] .drill-lib-ico {
+  background: rgba(57, 124, 76, 0.16);
+  color: var(--accent-ink);
+}
+/* The equipment readout reused the emerald wash for the same reason as the
+   chips above. */
+html[data-theme="paper"] .drill-equipment-readout {
+  border-color: rgba(57, 124, 76, 0.30);
+}
