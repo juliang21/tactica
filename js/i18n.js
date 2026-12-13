@@ -19,6 +19,26 @@ export const LANGS = {
   ar: 'العربية', ja: '日本語', ko: '한국어',
 };
 
+// Flags for the language switcher. Kept apart from LANGS because LANGS is the
+// language's NAME and is read in a few places; a flag glued into it would turn
+// up wherever the name is used.
+//
+// Emoji rather than images, because these go in <option> elements and a native
+// <select> cannot hold markup — no <img>, no background. The trade is that
+// Windows ships no flag glyphs, so there the pair renders as the two letters
+// of the country code ("DE Deutsch"). That degrades to something still worth
+// reading; images everywhere would mean replacing the native select with a
+// custom listbox, and with it the keyboard and screen-reader behaviour a
+// native select gives for free.
+//
+// ar is the one that is not a country: Arabic is spoken across many, and the
+// Saudi flag is a stand-in for the language, not a claim about the audience.
+export const LANG_FLAGS = {
+  en: '\u{1F1EC}\u{1F1E7}', es: '\u{1F1EA}\u{1F1F8}', de: '\u{1F1E9}\u{1F1EA}',
+  fr: '\u{1F1EB}\u{1F1F7}', it: '\u{1F1EE}\u{1F1F9}', tr: '\u{1F1F9}\u{1F1F7}',
+  ar: '\u{1F1F8}\u{1F1E6}', ja: '\u{1F1EF}\u{1F1F5}', ko: '\u{1F1F0}\u{1F1F7}',
+};
+
 // Right-to-left languages. setLang() writes document.dir from this, which is
 // what flips the whole UI: the CSS uses logical properties and [dir="rtl"]
 // overrides rather than a mirrored stylesheet.
@@ -551,7 +571,7 @@ function paintSwitches() {
   document.querySelectorAll('.lang-select').forEach(sel => {
     if (sel.options.length !== Object.keys(LANGS).length) {
       sel.innerHTML = Object.entries(LANGS)
-        .map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
+        .map(([code, name]) => `<option value="${code}">${LANG_FLAGS[code] || ''} ${name}</option>`).join('');
     }
     sel.value = _lang;
   });
