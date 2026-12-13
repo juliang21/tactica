@@ -471,6 +471,15 @@
       <div class="section-header"><span class="icon">&#128273;</span> Key Features Usage</div>
       <div class="stats-grid" id="feature-stats"></div>
     </div>
+    <!-- Light mode (beta). Two different questions live here and they must
+         not be confused: how many people PRESSED the switch, and how many
+         are actually ON it. The first comes from theme_switched events, the
+         second from meta.theme, which logAction stamps on every row. -->
+    <div class="section" data-sec="theme-beta">
+      <div class="section-header"><span class="icon">☀️</span> Light Mode (beta): Switches &amp; who is on it</div>
+      <div class="stats-grid" id="theme-beta-stats"></div>
+      <div id="theme-beta-split" style="margin-top:18px"></div>
+    </div>
     <div class="section" data-sec="sessions-chart">
       <h2 id="chart-title">Sessions</h2>
       <div class="chart-container">
@@ -560,15 +569,6 @@
       <div class="stats-grid" id="training-lib-stats"></div>
       <div id="training-lib-depth" style="margin-top:18px"></div>
       <div id="training-lib-categories" style="margin-top:18px"></div>
-    </div>
-    <!-- Light mode (beta). Two different questions live here and they must
-         not be confused: how many people PRESSED the switch, and how many
-         are actually ON it. The first comes from theme_switched events, the
-         second from meta.theme, which logAction stamps on every row. -->
-    <div class="section" data-sec="theme-beta">
-      <div class="section-header"><span class="icon">☀️</span> Light Mode (beta): Switches &amp; who is on it</div>
-      <div class="stats-grid" id="theme-beta-stats"></div>
-      <div id="theme-beta-split" style="margin-top:18px"></div>
     </div>
     <!-- Beta: /drills-review.html. Usage only — the drills themselves are
          counted by the Drill Library section above. -->
