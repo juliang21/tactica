@@ -6,6 +6,23 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Táctica · Drill Library</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Outfit:wght@800;900&display=swap" rel="stylesheet">
+<script>
+/* Theme, read before the first paint — same key the app writes, so a coach who
+   switched to light in the board arrives here already light instead of being
+   thrown back into the dark page. Inline and above the stylesheet on purpose:
+   run it any later and the library flashes dark before going cream.
+   ?theme=paper|dark works here too, so this page can be checked on its own. */
+(function () {
+  var KEY = 'tactica-theme';
+  try {
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q === 'paper' || q === 'dark') localStorage.setItem(KEY, q);
+    if (localStorage.getItem(KEY) === 'paper') {
+      document.documentElement.setAttribute('data-theme', 'paper');
+    }
+  } catch (e) { /* private mode: stay on the default */ }
+})();
+</script>
 <style>
   /* ─────────────────────────────────────────────────────────────────────────
      TEMPORARY admin tool. Read-only window onto the drills coaches have saved,
@@ -372,6 +389,202 @@
   .kv { display: flex; gap: 26px; flex-wrap: wrap; }
   .kv > div { font-size: 13px; color: #ddd; }
   .kv span { color: #777; font-size: 11px; display: block; margin-bottom: 2px; }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     LIGHT THEME — the library on paper
+     ═══════════════════════════════════════════════════════════════════════
+     Appended as an override block rather than tokenising the rules above,
+     deliberately: this page is 366 lines of hardcoded colour, and rewriting
+     every one of them into variables to add a second theme risks the theme
+     that already works. Everything below is additive, so dark is untouched
+     by construction, not by inspection.
+
+     The palette is the app's paper theme — same cream, same warm hairline,
+     same green — because this is the same product and a coach moves between
+     them in one click. The STRUCTURE takes after Airbnb's browse grid, which
+     is the thing this page is: a wall of picture-led cards you skim.
+
+     What that means in practice, and what it costs:
+       · A card is a quiet surface with a hairline, and lifts on a soft shadow
+         rather than lighting up a coloured border. On dark, a green border is
+         the only way a card can answer a hover; on cream a shadow reads as
+         depth and leaves the colour to the thumbnail.
+       · Filter chips are hairline pills that go solid ink when active, not
+         bright green. Nine chips of accent green above a grid of green
+         pitches was the single loudest thing on the page.
+       · Secondary text is warm grey rather than neutral — #6A5C49 against
+         the cream, which keeps the whole page on one temperature.
+       · The accent is #397C4C, not the dark theme's #34D399. That emerald is
+         a glow colour: it is built to sit on near-black, and on cream it
+         drops to roughly 1.7:1 — invisible as text and nearly so as a chip. */
+
+  html[data-theme="paper"] body {
+    background: #F3EDE2;
+    color: #1F1A14;
+  }
+  html[data-theme="paper"] .header { border-bottom-color: #E2D7C3; }
+  html[data-theme="paper"] .header h1 { color: #1F1A14; }
+  html[data-theme="paper"] .header .badge {
+    background: rgba(57,124,76,.12); color: #2A5D39;
+  }
+  html[data-theme="paper"] .header-back {
+    background: #FFFDF9; border-color: #E2D7C3; color: #4A4238;
+  }
+  html[data-theme="paper"] .header-back:hover {
+    background: #FBF4E6; border-color: #C8B99E; color: #1F1A14;
+  }
+
+  html[data-theme="paper"] .loading { color: #6A5C49; }
+  html[data-theme="paper"] .auth-gate h2 { color: #2A5D39; }
+  html[data-theme="paper"] .auth-gate p { color: #6A5C49; }
+  html[data-theme="paper"] .auth-gate button {
+    background: #397C4C; color: #FFFDF9;
+    box-shadow: 0 4px 14px rgba(57,124,76,.28);
+  }
+
+  /* The sticky bar sits over cards as they scroll under it, so it needs to be
+     opaque enough to read against a thumbnail, not just against the page. */
+  html[data-theme="paper"] .chips { background: rgba(243,237,226,.94); }
+  html[data-theme="paper"] .chips.is-stuck {
+    box-shadow: 0 1px 0 #E2D7C3, 0 12px 22px -16px rgba(120,100,70,.5);
+  }
+  html[data-theme="paper"] .chip {
+    background: #FFFDF9; border-color: #E2D7C3; color: #4A4238;
+  }
+  html[data-theme="paper"] .chip:hover {
+    border-color: #1F1A14; color: #1F1A14;
+  }
+  html[data-theme="paper"] .chip.active {
+    background: #1F1A14; border-color: #1F1A14; color: #FFFDF9;
+  }
+
+  /* The card. A hairline at rest; on hover the border stays put and a soft
+     shadow does the work, which is why the transition has to name box-shadow
+     — the rule above it only animates border-color and transform, so a shadow
+     added here would otherwise snap in. */
+  html[data-theme="paper"] .card {
+    background: #FFFDF9; border-color: #E2D7C3;
+    box-shadow: 0 1px 2px rgba(120,100,70,.06);
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+  }
+  html[data-theme="paper"] .card:hover {
+    border-color: #D6C8AE;
+    box-shadow: 0 10px 24px -8px rgba(120,100,70,.34), 0 2px 6px rgba(120,100,70,.10);
+  }
+  /* A warm placeholder: a drill whose thumbnail has not arrived should read as
+     an empty card on this page, not as a dark hole punched in it. */
+  html[data-theme="paper"] .card-media { background: #EFE7D8; }
+  html[data-theme="paper"] .card-thumb.is-empty { background: #EFE7D8; }
+  html[data-theme="paper"] .card-media .empty { color: #8B7B63; }
+
+  /* The thumbnail is a green pitch in both themes, so the title keeps its
+     white-on-scrim treatment — it is reading against the board, not the page.
+     The scrim is eased slightly because it no longer has to bridge into a
+     dark card below it. */
+  html[data-theme="paper"] .card-overlay {
+    background: linear-gradient(to bottom, rgba(5,9,7,.12) 0%, rgba(5,9,7,.40) 46%, rgba(5,9,7,.70) 100%);
+  }
+
+  html[data-theme="paper"] .pill {
+    color: #2A5D39; background: rgba(57,124,76,.11);
+  }
+  html[data-theme="paper"] .card-desc { color: #6A5C49; }
+  html[data-theme="paper"] .card-desc i { color: #9B8B72 !important; }
+  html[data-theme="paper"] .card-stats { color: #7A6B56; }
+  html[data-theme="paper"] .flag.yes { color: #2A5D39; background: rgba(57,124,76,.11); }
+  /* #776A55 rather than a lighter grey: this flag means "missing", so it is
+     meant to recede — but it was the one thing on the page that fell under
+     AA at 3.64:1 against its own chip. This clears it at 4.74 and still reads
+     as the quiet one beside the green ticks. */
+  html[data-theme="paper"] .flag.no  { color: #776A55; background: rgba(31,26,20,.055); }
+  html[data-theme="paper"] .empty-state { color: #6A5C49; }
+
+  /* Save and share ride on the thumbnail, not on the card, so they stay glassy
+     — but light glass over a green pitch instead of black. */
+  html[data-theme="paper"] .card-save,
+  html[data-theme="paper"] .card-share {
+    background: rgba(255,253,249,.82); border-color: rgba(31,26,20,.14); color: #1F1A14;
+  }
+  html[data-theme="paper"] .card:hover .card-save:not(.is-saved),
+  html[data-theme="paper"] .card:hover .card-share {
+    background: rgba(255,253,249,.95); border-color: rgba(31,26,20,.28);
+  }
+  html[data-theme="paper"] .card-save:hover:not(:disabled):not(.is-saved),
+  html[data-theme="paper"] .card-share:hover,
+  html[data-theme="paper"] .card:hover .card-share:hover {
+    background: #397C4C; border-color: #397C4C; color: #FFFDF9;
+  }
+  html[data-theme="paper"] .card-save.is-saved {
+    background: #397C4C; border-color: #397C4C; color: #FFFDF9;
+  }
+  html[data-theme="paper"] .card:hover .card-save.is-saved,
+  html[data-theme="paper"] .card-save.is-saved:hover {
+    background: #2A5D39; border-color: #2A5D39; color: #FFFDF9;
+  }
+
+  html[data-theme="paper"] .saves-badge { background: #397C4C; color: #FFFDF9; }
+  /* Left dark on purpose. It sits on the thumbnail, and the rule above it
+     already explains why: every board is green, so a dark chip out-reads a
+     green one. That argument does not change with the page colour. */
+  html[data-theme="paper"] .anim-badge { border-color: rgba(57,124,76,.55); }
+
+  /* Sheet and share dialog */
+  html[data-theme="paper"] .sheet,
+  html[data-theme="paper"] .share-modal { background: rgba(60,50,36,.42); }
+  html[data-theme="paper"] .sheet-inner,
+  html[data-theme="paper"] .share-modal-inner {
+    background: #FFFDF9; border-color: #E2D7C3;
+    box-shadow: 0 18px 50px -12px rgba(120,100,70,.45);
+  }
+  html[data-theme="paper"] .sheet-head { border-bottom-color: #E2D7C3; }
+  html[data-theme="paper"] .sheet-head h2,
+  html[data-theme="paper"] .share-modal-inner h3 { color: #1F1A14; }
+  html[data-theme="paper"] .sheet-head .sub,
+  html[data-theme="paper"] .share-modal-sub { color: #6A5C49; }
+  html[data-theme="paper"] .sheet-close { border-color: #E2D7C3; color: #6A5C49; }
+  html[data-theme="paper"] .sheet-close:hover { color: #1F1A14; border-color: #1F1A14; }
+  /* The fade that says "there is more below" is painted in the sheet's own
+     colour; left dark it would be a grey smear across cream. */
+  html[data-theme="paper"] .sheet-scroll-wrap::after {
+    background: linear-gradient(to top, #FFFDF9 10%, rgba(255,253,249,0));
+  }
+  html[data-theme="paper"] .sheet-board,
+  html[data-theme="paper"] .sheet-anim { background: #EFE7D8; }
+  html[data-theme="paper"] .sheet-board .empty { color: #8B7B63; }
+  html[data-theme="paper"] .sheet-actions { background: #FBF4E6; border-top-color: #E2D7C3; }
+  html[data-theme="paper"] .field .k { color: #2A5D39; }
+  html[data-theme="paper"] .field .v { color: #2E2821; }
+  html[data-theme="paper"] .field .v.none { color: #9B8B72; }
+  html[data-theme="paper"] .tag { background: #F3EDE2; color: #4A4238; }
+  html[data-theme="paper"] .kv > div { color: #2E2821; }
+  html[data-theme="paper"] .kv span { color: #7A6B56; }
+  html[data-theme="paper"] .translate-note { color: #2A5D39; }
+  html[data-theme="paper"] .translate-note a { color: #6A5C49; }
+  html[data-theme="paper"] .translate-note a:hover { color: #1F1A14; }
+
+  html[data-theme="paper"] .share-url-input {
+    background: #FBF4E6; border-color: #E2D7C3; color: #1F1A14;
+  }
+  html[data-theme="paper"] .share-url-input:focus { border-color: #397C4C; }
+
+  /* Buttons take the soft Airbnb treatment rather than the board's hard
+     offset shadow: this page is a grid of quiet cards, and a stack of
+     3px-drop buttons in the sheet would be the loudest thing on it. */
+  html[data-theme="paper"] .btn {
+    background: #FFFDF9; border-color: #D6C8AE; color: #1F1A14;
+  }
+  html[data-theme="paper"] .btn:hover:not(:disabled) {
+    background: #FBF4E6; border-color: #1F1A14;
+  }
+  html[data-theme="paper"] .btn-primary {
+    background: #397C4C; border-color: #397C4C; color: #FFFDF9;
+  }
+  html[data-theme="paper"] .btn-primary:hover:not(:disabled) {
+    background: #2A5D39; border-color: #2A5D39;
+  }
+  html[data-theme="paper"] .btn-note { color: #6A5C49; }
+  html[data-theme="paper"] .btn-note.ok { color: #2A5D39; }
+  html[data-theme="paper"] .btn-note.err { color: #B91C1C; }
 </style>
 </head>
 <body>
