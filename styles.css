@@ -5505,3 +5505,39 @@ html[data-auth="in"]:not([data-auth-painted]) .app-menu-labels { visibility: hid
 html[data-theme="paper"][data-rail="grouped"] .tool-btn {
   height: var(--tool-row-h, 44px);
 }
+
+/* ─── Mobile: keep the phone layout authoritative over theme rules ──────────
+   The mobile compaction block hides .topbar-signin-link, and said in its own
+   comment that it was "appended so it wins the cascade" — source order was
+   the whole mechanism. Theme rules are written html[data-theme="paper"] .x,
+   which outranks a bare class, and a media query adds no specificity of its
+   own, so paper's Sign-in button (display:inline-flex, to make it a button
+   like its neighbours rather than a bare link) silently un-hid it on a phone.
+
+   At 375px that put five controls in a row sized for four: the export button
+   overlapped the panel toggle, which overlapped Sign in, and the mode
+   dropdown ran under the lot. Dark was fine, which is what made it look like
+   a theme bug rather than a specificity one.
+
+   Same weight as any html[data-theme] rule, and last in the file, so the
+   breakpoint wins on order the way the original block intended. */
+@media (max-width: 768px) {
+  html[data-theme] .topbar-signin-link { display: none; }
+}
+
+/* ─── Mobile: the slide-over panel's own background ─────────────────────────
+   #side-panel is background: var(--panel) everywhere, but the phone
+   breakpoint turns it into a slide-over and hardcodes rgba(20,20,30,0.92)
+   with it. That value predates the light theme, so on paper the panel stayed
+   near-black while everything inside it had already gone cream: section
+   headings at rgb(106,92,73), labels at rgb(74,66,56), chips on --border.
+   Warm brown on near-black measures 1.86:1 — under the 4.5:1 minimum, so the
+   labels were genuinely hard to read on a phone, not merely off-palette.
+
+   Opaque rather than a translucent cream: the dark panel let the board glow
+   through, which works behind white text, but a green pitch showing through
+   cream would sit directly behind warm brown labels and cost the contrast
+   this fixes. Matches the desktop paper panel instead. */
+@media (max-width: 768px) {
+  html[data-theme="paper"] #side-panel { background: var(--panel); }
+}
