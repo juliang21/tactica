@@ -5541,3 +5541,32 @@ html[data-theme="paper"][data-rail="grouped"] .tool-btn {
 @media (max-width: 768px) {
   html[data-theme="paper"] #side-panel { background: var(--panel); }
 }
+
+/* ─── The rail's scrollbar was eating one side of it ─────────────────────────
+   .toolbar-scroll is overflow-y:auto with no horizontal padding, so the group
+   cards sit flush against both edges of the rail — until the rail is long
+   enough to scroll. Then the scrollbar takes its 11px out of the content box,
+   and it takes them from the RIGHT only: the cards end up 0px from the left
+   edge and 12px from the right, and the whole menu reads as shoved left.
+
+   Measured on a 1280x560 window, paper + grouped:
+     not scrolling  →  card 0..209 in a 210 rail   (0 left, 1 right)
+     scrolling      →  card 0..198 in a 210 rail   (0 left, 12 right)
+
+   Which mode shows it is just a question of which rail is tall enough to
+   scroll at a given window height — Image Analysis carries 15 annotation
+   tools where the board carries 10 — so this is not an Image Analysis bug
+   with an Image Analysis fix. Pinning the mode would leave the same jump
+   waiting in the board at a shorter window.
+
+   scrollbar-gutter reserves the space on BOTH sides and reserves it whether
+   or not the bar is currently showing, so the cards are centred in every mode,
+   at every window height, and do not shift the moment a list grows past the
+   fold. Padding cannot do this: the gutter's width is the browser's to decide.
+
+   Paper only, so the dark theme is untouched by construction — it has the same
+   asymmetry and the same fix would work there, but dark is not what is being
+   looked at and not what is being changed. */
+html[data-theme="paper"] .toolbar-scroll {
+  scrollbar-gutter: stable both-edges;
+}
