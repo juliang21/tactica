@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=134">
+<link rel="stylesheet" href="/styles.css?v=138">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -1573,6 +1573,16 @@ try {
           <button class="formation-btn" onclick="placeFormation('3-5-2')">3-5-2</button>
           <button class="formation-btn" onclick="placeFormation('5-3-2')">5-3-2</button>
         </div>
+      </div>
+    </div>
+
+    <!-- SQUAD — names for the whole team in one pass (Tab/Enter between rows) -->
+    <div class="panel-section">
+      <h3 class="collapsible" data-collapse="squad"><span data-i18n="acc.squad">Squad</span></h3>
+      <div class="collapsible-body" data-collapse-body="squad">
+        <div class="squad-hint" data-i18n="ui.squad-hint">Tab or Enter moves down the list. Paste a team sheet to fill it in one go.</div>
+        <div class="squad-list" id="squad-list"></div>
+        <div class="squad-empty" id="squad-empty" data-i18n="ui.squad-empty">No players yet — place a formation above, or drop players on the pitch.</div>
       </div>
     </div>
 
@@ -3348,7 +3358,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=10"></script>
-<script type="module" src="/js/app.js?v=167"></script>
+<script type="module" src="/js/app.js?v=169"></script>
 </body>
 </html>
 

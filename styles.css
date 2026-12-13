@@ -5671,3 +5671,52 @@ html[data-theme="paper"] .toolbar-scroll {
 @media (max-width: 420px) {
   .feature-announce--center { width: calc(100vw - 32px); }
 }
+
+/* ─── Squad list (Edit Team ▸ Squad) ──────────────────────────────────────── */
+/* A team sheet in the panel: one row per player, one tab stop per player.
+   Built from the same tokens as .field-row input, so paper and dark both come
+   out right without a theme override — the whole point of the sweep. */
+.squad-hint {
+  font-size: 10.5px; line-height: 1.45; color: var(--text-muted);
+  margin-bottom: var(--space-3);
+}
+.squad-list { display: flex; flex-direction: column; gap: var(--space-1); }
+.squad-row { display: flex; align-items: center; gap: var(--space-2); }
+/* Fixed width so every name field starts on the same vertical line — a ragged
+   left edge is what makes a list like this hard to read down. */
+.squad-num {
+  flex: 0 0 26px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-active);
+  border: 1px solid var(--border);
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+/* The keeper reads as the keeper by hue alone, and nothing else changes.
+   An accent BORDER was the first try: at 14% alpha it measures ~1.15:1 on
+   cream against the 1.4 hairline every other chip carries, so one chip in the
+   column had a visibly weaker edge. An accent TINT behind the number was the
+   second: it drops the number itself to 4.14:1, under AA for 11px. Leaving the
+   chip alone keeps the number at 4.97 and the column's left edge straight —
+   and the number, not the colour, is what identifies the player anyway. */
+.squad-row.is-gk .squad-num { color: var(--accent); }
+/* The number is 11px type, which is the case --accent-ink exists for: paper's
+   --accent is pitched as a fill and lands at 4.15:1 on the chip, under AA. */
+html[data-theme="paper"] .squad-row.is-gk .squad-num { color: var(--accent-ink); }
+.squad-name {
+  flex: 1; min-width: 0; height: 28px; padding: 0 10px;
+  border: 1px solid var(--border); background: var(--surface-active);
+  border-radius: var(--radius-sm);
+  font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 500;
+  color: var(--text); outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.squad-name::placeholder { color: var(--text-muted); opacity: 0.7; }
+.squad-name:hover { border-color: var(--border-strong); }
+.squad-name:focus { border-color: var(--accent); background: var(--surface-hover); }
+.squad-empty {
+  font-size: 11px; line-height: 1.5; color: var(--text-muted);
+  padding: var(--space-2) 0;
+}

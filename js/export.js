@@ -208,6 +208,10 @@ export function doExport(action) {
   closeExport();
   const prevSelected = S.selectedEl;
   if (S.selectedEl) deselectVisual(S.selectedEl);
+  // The squad list rings the player whose row has focus. That ring belongs to
+  // the panel, not the board: deselectVisual won't take it (the list edits
+  // players it never selects), so strip it by name.
+  S.playersLayer?.querySelectorAll('.squad-focus-ring').forEach(r => r.remove());
 
   const svgExport = S.svg;
   const W = svgExport.viewBox.baseVal.width || 700;

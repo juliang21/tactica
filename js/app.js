@@ -21,11 +21,11 @@ import { setTool, setArrowType, selectTeamContext, applyKit, applyColor, placeFo
          applyLadderRungs, applyLadderColor, applyPoleColor, applyHoopColor, applyMannequinColor,
          applySize, applyRotation, clearAll, getOrCreateMarker } from './ui.js';
 import { setPitch, setPitchColor, setPitchOpt, setPitchVisual, togglePitchFlip, updatePitchFromToggles, setPitchLineColor, toggleStripes, rebuildPitch, fitPitchToViewport } from './pitch.js';
-import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=27';
+import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=28';
 import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=15';
 import { findPlayerAt, detectAt, flashDetection, isDetectionReady, getDetections } from './detect.js?v=15';
 import { trackElementInserted, trackModeSwitch, trackElementEdited, trackElementDragged, trackToolActivated, trackSignIn, registerAnalysisTracker } from './analytics.js';
-import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAnalysis, listAnalyses, getCurrentId, clearCurrentId, formatDate, quickSave, migrateLocalToCloud, captureState, generateThumbnail, listFolders, createFolder, renameFolder, deleteFolder, moveAnalysisToFolder } from './storage.js';
+import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAnalysis, listAnalyses, getCurrentId, clearCurrentId, formatDate, quickSave, migrateLocalToCloud, captureState, generateThumbnail, listFolders, createFolder, renameFolder, deleteFolder, moveAnalysisToFolder } from './storage.js?v=1';
 import { onAuthChange, getCurrentUser } from './auth.js';
 // access-check.js kept for future reactivation (Turkey/email blocking disabled)
 // import { shouldBlockUser, shouldBlockAnonymous, showMaintenanceOverlay, isBlockedEmail } from './access-check.js';
@@ -38,6 +38,7 @@ import './features/notes.js';
 import './features/theme-feedback.js';
 import { maybeInviteNewUX } from './features/newux-invite.js?v=6';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=5';
+import { initSquadList, renderSquadList } from './features/squad-list.js?v=2';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=1';
 import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
@@ -1554,6 +1555,9 @@ window._trackExportEvent = function(action, meta) {
   const u = getCurrentUser();
   if (u) logAction(u.uid, u.email, action, meta || {}).catch(() => {});
 };
+// The same hook under a name that doesn't lie about who uses it: any feature
+// module that doesn't import auth/firestore itself logs through this one.
+window._trackFeatureEvent = window._trackExportEvent;
 window.applyNameSize = applyNameSize;
 window.applyNameColor = applyNameColor;
 window.applyNameBg = applyNameBg;
@@ -7553,3 +7557,10 @@ onAuthChange(async (user) => {
     }
   } catch (e) { /* fall back to static values */ }
 })();
+
+// ─── Squad list (Edit Team ▸ Squad) ─────────────────────────────────────────
+// Module scope, so it runs once on load. renderSquadList goes on window for
+// selectTeamContext in ui.js: flipping the Home/Away pill changes nothing in
+// the DOM for the list's own MutationObserver to see, so it has to be told.
+window.renderSquadList = renderSquadList;
+initSquadList();

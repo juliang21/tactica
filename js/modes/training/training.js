@@ -3,7 +3,7 @@
 // All training state is kept here so the feature stays decoupled.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { captureState } from '../../storage.js';
+import { captureState } from '../../storage.js?v=1';
 import * as S from '../../state.js';
 import { getCurrentUser } from '../../auth.js';
 import { t, tf } from '../../i18n.js?v=10';   // same ?v as index.html — a different URL would be a SECOND module instance with its own language state

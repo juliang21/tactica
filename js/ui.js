@@ -57,6 +57,9 @@ export function selectTeamContext(team) {
     if (slider) slider.value = Math.round(avg * 100);
     if (label) label.textContent = (avg / 0.8).toFixed(2) + 'x';
   }
+  // The Squad list below shows this team's players, and a pill flip changes
+  // no DOM its observer watches — so tell it directly.
+  window.renderSquadList?.();
 }
 
 // ─── Kit Colours ──────────────────────────────────────────────────────────────

@@ -53,6 +53,10 @@ function getUid() {
 export function captureState() {
   // Deselect before serializing to avoid saving selection artifacts (e.g. inflated stroke-width)
   if (S.selectedEl) deselectVisual(S.selectedEl);
+  // The squad list rings the player whose row has focus. That ring belongs to
+  // the panel, not the board: deselectVisual won't take it (the list edits
+  // players it never selects), so strip it by name.
+  S.playersLayer?.querySelectorAll('.squad-focus-ring').forEach(r => r.remove());
   // Normalize url() references to relative form before saving
   const cleanHTML = html => html.replace(/url\(["']?[^)]*?(#[\w-]+)["']?\)/g, 'url($1)');
   return {
