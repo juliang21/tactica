@@ -3980,6 +3980,26 @@ body.shared-drill-view #feedback-bubble { display: none !important; }
 }
 .sidebar-lang .lang-select { max-width: 100%; }
 
+/* …except that 21px is measured from the TOOL GROUP's edge, and the language
+   row does not start where the tool groups start. .sidebar-lang is a SIBLING
+   of .toolbar-scroll, not a child, and .toolbar-scroll carries
+   `scrollbar-gutter: stable both-edges`. That reserves the classic scrollbar
+   width on each side, so every group inside is inset by it and the language
+   row below is not — the select sat exactly one gutter to the left of the
+   avatar it was supposed to line up with.
+
+   The gutter's width is the browser's to decide and CSS cannot read it, so it
+   is named once here instead of being buried in a longer calc. Mirroring the
+   property onto .sidebar-lang was tried first and does NOT work: with
+   `overflow: hidden` the UA reserved 4px per side against the scroll
+   container's 11, leaving the row out by 7 instead of 11.
+
+   Paper only, because the gutter it compensates for is paper only. */
+html[data-theme="paper"] .sidebar-lang {
+  --rail-gutter: 11px;
+  padding-inline-start: calc(var(--space-3) + var(--space-2) + 1px + var(--rail-gutter));
+}
+
 /* Bottom of the landing page, after the legal links. */
 .landing-legal .lang-select { margin-left: auto; }
 
@@ -4815,16 +4835,21 @@ html[data-theme="paper"] .mode-tab-group { border-bottom: none; }
 
    Labels go to full ink and icons grow, which is the other half of the fix:
    the icon occupied 12% of its cell, so each one was mostly empty frame. */
-html[data-theme="paper"][data-rail="grouped"] .tool-group {
-  border: 2px solid var(--border-strong);
-  border-radius: 14px;
-  background: var(--panel);
-  padding: 10px;
-  margin: 0 10px 10px;
-  gap: 3px;
-}
-html[data-theme="paper"][data-rail="grouped"] .tool-group:first-child { margin-top: 10px; }
-html[data-theme="paper"][data-rail="grouped"] .tool-group-title { margin-bottom: 2px; }
+/* The framed .tool-group rule that used to live here is gone. The frameless
+   variant further down supersedes it and carries the same selector, so every
+   declaration the two shared was already being overridden — but two were NOT
+   redeclared there and so stayed live by accident:
+
+     border-radius: 14px  — nothing left to round once `border: none` landed,
+                            except the 1px rule the frameless variant draws on
+                            TOP of each group. A radius curls a top border up
+                            at both ends, which is why the rail's dividers came
+                            out as shallow arcs while the right panel's, drawn
+                            from the same colour at the same width, were flat.
+     gap: 3px             — the tight rail everything is now spaced against.
+
+   The radius is dropped and the gap moved down to the live rule, where it is
+   stated rather than inherited from a rule that no longer applies. */
 html[data-theme="paper"][data-rail="grouped"] .tool-btn {
   border: none;
   border-radius: 9px;
@@ -5006,9 +5031,16 @@ html[data-theme="paper"][data-icons="mono"] .tool-btn:not(.active)[data-tool="ne
    The gap between groups grows to carry what the border was carrying. */
 html[data-theme="paper"][data-rail="grouped"] .tool-group {
   border: none;
+  /* Explicit, because the divider below is a border-top and any radius bends
+     it into an arc — which is exactly what a leftover 14px from the framed
+     variant used to do here. The right panel's rules are flat; so are these. */
+  border-radius: 0;
   background: transparent;
   padding: var(--space-2) var(--space-3) 0;
   margin: 0 0 var(--space-2);
+  /* Inherited from the framed variant until now. The rail is spaced against
+     this number, so it is set here rather than left to a dead rule. */
+  gap: 3px;
   /* The same hairline as the right panel, from the same variable, so one
      dial moves both. The 22px gap existed BECAUSE there was no line — it was
      carrying the separation on its own. With the line drawn, that air can
