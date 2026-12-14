@@ -229,6 +229,13 @@
      cannot turn back on. */
   .ke-legend-chip.off .ke-legend-key { opacity: .3; }
   .ke-legend-key { width: 16px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+  /* A view option, not a series: pushed to the far end of the legend row so
+     it never reads as a fourth line on the chart. Its key is a dash, because
+     the dashed tail is exactly what it turns off. */
+  .ke-legend-chip.ke-legend-opt { margin-left: auto; }
+  .ke-legend-key.is-dashed {
+    background: repeating-linear-gradient(90deg, #9a9a9a 0 4px, transparent 4px 7px);
+  }
 
   .chart-labels { display: flex; gap: 4px; margin-top: 6px; }
   .chart-labels span { flex: 1; text-align: center; font-size: 8px; color: #555; }
@@ -3057,6 +3064,21 @@ function wauSelection() {
 }
 let _wauSel = null;
 
+// The current week is a partial — it holds however many days have happened so
+// far, so it always reads as a fall off a cliff next to seven full days. The
+// dashed tail says so, but a shape you have to mentally discount is still a
+// shape you see. This hides it outright, for reading complete weeks only.
+const WAU_CUR_KEY = 'tactica_admin_wau_hide_current';
+let _wauHideCurrent = (() => {
+  try { return localStorage.getItem(WAU_CUR_KEY) === '1'; } catch (e) { return false; }
+})();
+
+window.toggleWauCurrentWeek = function () {
+  _wauHideCurrent = !_wauHideCurrent;
+  try { localStorage.setItem(WAU_CUR_KEY, _wauHideCurrent ? '1' : '0'); } catch (e) {}
+  renderWau();
+};
+
 window.toggleWauSeries = function (key) {
   if (!_wauSel) _wauSel = wauSelection();
   if (_wauSel.has(key)) _wauSel.delete(key); else _wauSel.add(key);
@@ -3110,9 +3132,15 @@ function renderWau() {
     w.total = w.uids.size;
   });
 
-  const n = weeks.length;
+  // Everything below plots `shown`, not `weeks`. `weeks` keeps all twelve so
+  // the footer can still name the last completed one either way; `tail` is how
+  // many points at the right edge are provisional — one normally, none when
+  // the current week is hidden, because then there is nothing provisional left.
+  const shown = _wauHideCurrent ? weeks.slice(0, -1) : weeks;
+  const tail = _wauHideCurrent ? 0 : 1;
+  const n = shown.length;
   const series = WAU_SERIES.filter(sr => _wauSel.has(sr.key))
-    .map(sr => ({ ...sr, counts: weeks.map(w => w[sr.key]) }));
+    .map(sr => ({ ...sr, counts: shown.map(w => w[sr.key]) }));
 
   // One axis for all of them, scaled to whatever is actually on screen.
   const maxCount = Math.max(1, ...series.flatMap(sr => sr.counts));
@@ -3131,7 +3159,7 @@ function renderWau() {
   let paths = '';
   series.forEach(sr => {
     const pts = sr.counts.map((c, i) => [xFor(i), yFor(c)]);
-    const solid = pts.slice(0, n - 1);
+    const solid = pts.slice(0, n - tail);
     const linePath = monotonePath(solid);
     if (fillTotal && solid.length > 1) {
       const area = `${linePath} L ${solid[solid.length - 1][0].toFixed(1)} ${H} L ${solid[0][0].toFixed(1)} ${H} Z`;
@@ -3139,7 +3167,7 @@ function renderWau() {
     }
     paths += `<path d="${linePath}" fill="none" stroke="${sr.color}" stroke-width="${sr.width}"` +
       ` vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`;
-    if (solid.length) {
+    if (tail && solid.length) {
       const a = solid[solid.length - 1], b = pts[n - 1];
       paths += `<path d="M ${a[0].toFixed(1)} ${a[1].toFixed(1)} L ${b[0].toFixed(1)} ${b[1].toFixed(1)}"` +
         ` fill="none" stroke="${sr.color}" stroke-width="${sr.width}" stroke-dasharray="4 4"` +
@@ -3149,8 +3177,8 @@ function renderWau() {
 
   let slots = '';
   labelsEl.innerHTML = '';
-  weeks.forEach((w, i) => {
-    const inProgress = i === n - 1;
+  shown.forEach((w, i) => {
+    const inProgress = tail > 0 && i === n - 1;
     const label = new Date(w.start).toLocaleDateString('en', { month: 'short', day: 'numeric' });
     let dots = '';
     series.forEach(sr => {
@@ -3184,7 +3212,12 @@ function renderWau() {
         ` aria-pressed="${on}" title="${on ? 'Hide' : 'Show'} ${sr.label}">` +
         `<span class="ke-legend-key" style="background:${sr.color}"></span>` +
         `${sr.label}</button>`;
-    }).join('');
+    }).join('')
+    + `<button class="ke-legend-chip ke-legend-opt ${_wauHideCurrent ? 'off' : 'on'}"` +
+      ` onclick="toggleWauCurrentWeek()" aria-pressed="${!_wauHideCurrent}"` +
+      ` title="${_wauHideCurrent ? 'Show the current week again (it is still filling)'
+                                 : 'Hide the current week and plot complete weeks only'}">` +
+      `<span class="ke-legend-key is-dashed"></span>Current week</button>`;
   }
 
   const done = weeks.slice(0, -1);
@@ -3196,10 +3229,12 @@ function renderWau() {
     delta = ` · last completed week ${last.total} (${d >= 0 ? '+' : ''}${d}% WoW`;
     delta += last.total ? `, ${last.new} new / ${last.returning} returning)` : ')';
   }
-  footEl.textContent = `Distinct coaches with at least one session, Mon–Sun · last ${WAU_WEEKS} weeks`
+  footEl.textContent = `Distinct coaches with at least one session, Mon–Sun · last ${n} weeks`
     + ' · independent of the date filter above'
     + ' · New = signed up that same week; Returning = signed up earlier and came back; the two sum to the total'
-    + ` · dashed tail is the current week, still in progress${delta}`
+    + (_wauHideCurrent
+        ? ` · current week hidden — complete weeks only${delta}`
+        : ` · dashed tail is the current week, still in progress${delta}`)
     + (excludeMe ? ' · admin accounts excluded' : '');
 }
 
