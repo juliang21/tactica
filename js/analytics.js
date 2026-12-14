@@ -88,7 +88,24 @@ export function trackElementInserted(elementType) {
 // ─── 3. Element Edited ──────────────────────────────────────────────────────
 // Fired when the user changes a property of an element.
 // `property` describes what changed (e.g. 'color', 'name', 'size', 'position').
+// A restyle the app performs on the coach's behalf is not an interaction.
+// The floating bar's Zones and Arrows flyouts ask for a purpose or a type
+// BEFORE the element exists, then apply it the moment it lands — one coach
+// action, but applyZonePurpose alone reaches applyZoneBorderStyle and friends,
+// each with its own trackElementEdited. Unguarded, a single drawn zone bumped
+// the counter twice, so "analysis started" fired on the 2nd zone instead of
+// the 3rd and the feature stats filled with edits nobody made.
+//
+// The guard lives here rather than at the call sites so a helper added to the
+// restyle path later is covered without anyone remembering to do it.
+let _suppressEdits = 0;
+export function suppressEditTracking(fn) {
+  _suppressEdits++;
+  try { return fn(); } finally { _suppressEdits--; }
+}
+
 export function trackElementEdited(elementType, property) {
+  if (_suppressEdits) return;
   send('element_edited', {
     element_type: elementType,
     edit_property: property,         // e.g. 'color', 'name', 'scale', …

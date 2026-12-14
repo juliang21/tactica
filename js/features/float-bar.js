@@ -1,0 +1,796 @@
+// ─── Floating tool bar (?bar=float) ─────────────────────────────────────────
+// Bare './state.js' is how every other module imports it, so '../state.js'
+// from here resolves to the same URL and therefore the same instance. A ?v=
+// here would mint a SECOND state module with its own undo stack.
+import * as S from '../state.js';
+// Namespace import, not a named one: a named import of a missing export is a
+// link-time error, and a returning coach can briefly hold a cached analytics.js
+// that predates suppressEditTracking. This way the bar still loads.
+import * as A from '../analytics.js';
+// An experiment, and deliberately a reversible one: the rail's 210px is the
+// single biggest thing standing between the coach and the pitch, and a
+// one-column floating bar of grouped icons hands almost all of it back.
+//
+// THE ONE RULE THIS FILE OBEYS: it MOVES the real .tool-btn elements into the
+// flyouts. It never clones them. Every button in the rail carries an inline
+// onclick, and js/ui.js clears the active state with a document-wide
+// querySelectorAll('.tool-btn') — so a moved button keeps its handler, keeps
+// its active ring, and keeps responding to whatever else in the app toggles
+// it. A cloned button would look identical and do nothing, and the bug would
+// not show up until someone clicked the ninth tool.
+//
+// Bar icons ARE cloned, because an <svg> carries no handlers.
+
+// Resolve a spec against the live rail: '#id' by id, anything else by
+// data-tool. Missing tools are skipped rather than thrown — the rail's
+// contents differ by mode, and a bar that dies in Image Analysis is worse
+// than one that comes up a button short.
+function find(spec) {
+  return spec[0] === '#'
+    ? document.getElementById(spec.slice(1))
+    : document.querySelector(`.tool-btn[data-tool="${spec}"]`);
+}
+
+// Julian's grouping, with two additions called out so they can be argued
+// with rather than discovered:
+//   · 'markup' — his list had no home for Arrow, Text, Headline, Callout,
+//     Logo or Marker, and they are a third of the Annotations group.
+//   · the Select / Undo / Clear tail — not tools you insert, so they sit in
+//     the bar itself rather than behind a flyout, the way the mockup has them.
+const GROUPS = [
+  { key: 'select',    label: 'Select',    icon: 'select',      items: ['select'], direct: true },
+  // `cluster` starts a new band of related tools. Spacing, not a rule —
+  // see the note on .starts-cluster in the stylesheet for why.
+  { key: 'players',   label: 'Players',   icon: 'player-a',    cluster: true, items: ['player-a', 'player-b', 'player-joker', 'referee', '#mark-player-btn', '#detect-player-btn'] },
+  { key: 'ball',      label: 'Ball',      icon: 'ball',        items: ['ball'], direct: true },
+  { key: 'elements',  label: 'Elements',  icon: 'cone',        items: ['cone', 'disc-cone', 'small-goal', 'ladder', 'pole', 'hoop', 'mannequin', '#logo-btn'] },
+  { key: 'zones',     label: 'Zones',     icon: 'shadow-rect', cluster: true, items: ['shadow-rect', 'net-zone', 'freeform'] },
+  { key: 'highlight', label: 'Highlight', icon: 'spotlight',   items: ['spotlight', '#connect-btn', '#pair-btn', 'vision', '#zoom-btn'] },
+  // Arrows are their own group now. The arrow tool had three types hidden in
+  // the right panel, reachable only after drawing one and then restyling it;
+  // here the choice comes first, the same way it now does for zones.
+  { key: 'arrows',    label: 'Arrows',    icon: 'arrow',       items: ['arrow'] },
+  // Logo sits with Elements, not here: it is a thing you place on the board
+  // like a cone or a goal, not something you write over it with.
+  { key: 'text',      label: 'Text',      icon: 'textbox',     items: ['textbox', 'headline', 'tag', 'marker'] },
+  { key: 'animate',   label: 'Animate',   icon: '#step-btn',   cluster: true, items: ['#step-btn'], direct: true },
+];
+const TAIL = ['#undo-btn', '.tool-btn.danger'];
+
+// ─── Group icons ────────────────────────────────────────────────────────────
+// Drawn, not borrowed. The bar used to clone its first member's glyph, which
+// meant Players was a purple dot and Zones a pale rectangle — each naming one
+// tool rather than the category it stands for.
+//
+// All five are stroke-only in currentColor, which has a second benefit beyond
+// looking deliberate: a currentColor icon needs no recolouring, so these are
+// reached by nothing in the 49-rule monochrome block and cannot be left
+// behind by it the way the clones were. They take the button's colour, in
+// either theme, including when it is open or hovered.
+const ICONS = {
+  // A shirt. The one thing on a pitch that means "player" without a colour.
+  players: '<path d="M6.8 2.6 3.2 4.2 2.2 7l2.6 1 .6-1.2v8.6h7.2V6.8l.6 1.2 2.6-1-1-2.8-3.6-1.6a2.2 2.2 0 0 1-4.4 0Z"/>',
+  // A training cone, upright on its base — equipment, not the Cone tool's
+  // filled orange triangle that sits inside this group.
+  elements: '<path d="M9 2.8 13.2 13H4.8Z"/><path d="M2.8 15.2h12.4"/><path d="M7 8.4h4"/>',
+  // A marked-out area: the dashes are what distinguish a zone from a box.
+  zones: '<rect x="2.6" y="4.6" width="12.8" height="8.8" rx="2" stroke-dasharray="2.6 2"/>',
+  // Focus brackets closing on a point — attention, which is what Spotlight,
+  // Connect, Pair, Vision and Zoom all do.
+  highlight: '<path d="M3.2 6.6V4.6a1.4 1.4 0 0 1 1.4-1.4h2"/><path d="M11.4 3.2h2a1.4 1.4 0 0 1 1.4 1.4v2"/><path d="M14.8 11.4v2a1.4 1.4 0 0 1-1.4 1.4h-2"/><path d="M6.6 14.8h-2a1.4 1.4 0 0 1-1.4-1.4v-2"/><circle cx="9" cy="9" r="1.9"/>',
+  // A pen, for the group that writes on top of the board.
+  // A plain arrow. Arrows left the Markup group because they are not markup:
+  // an arrow is the single most-used mark on a tactical board and it carries
+  // three distinct meanings (run, pass, line), which is a group's worth of
+  // choice sitting behind a tool that had none.
+  arrows: '<path d="M2.8 9h11.6"/><path d="M10.8 5.4 14.4 9l-3.6 3.6"/>',
+  // A T. Markup described how the tools work; Text describes what they make.
+  text: '<path d="M3.6 4.2h10.8"/><path d="M9 4.2v9.6"/><path d="M6.6 13.8h4.8"/>',
+};
+
+function groupIcon(key) {
+  if (!ICONS[key]) return null;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '18');
+  svg.setAttribute('height', '18');
+  svg.setAttribute('viewBox', '0 0 18 18');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.4');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.innerHTML = ICONS[key];
+  return svg;
+}
+
+let _bar = null;
+let _open = null;
+
+function closeFlyout() {
+  if (!_open) return;
+  _open.panel.classList.remove('open');
+  _open.btn.classList.remove('is-open');
+  _open = null;
+}
+
+function openFlyout(g) {
+  if (_open && _open.key === g.key) { closeFlyout(); return; }
+  closeFlyout();
+  g.panel.classList.add('open');
+  g.btn.classList.add('is-open');
+  // Anchored to its own bar button, clamped to the viewport. Fixed position
+  // rather than absolute: the bar is fixed, and a flyout that scrolls away
+  // from its button is worse than one that is occasionally off-centre.
+  const r = g.btn.getBoundingClientRect();
+  g.panel.style.left = (r.right + 10) + 'px';
+  g.panel.style.top = '0px';
+  const h = g.panel.offsetHeight;
+  g.panel.style.top = Math.max(8, Math.min(r.top - 8, window.innerHeight - h - 8)) + 'px';
+  _open = { key: g.key, panel: g.panel, btn: g.btn };
+}
+
+// The four zone purposes, as ways to START a zone rather than as a panel you
+// find afterwards. A zone's purpose is what the coach already knows when they
+// reach for the tool — a rondo, a pressing trap — and the rail made them draw
+// an anonymous box first and name its intent second.
+//
+// Rondo is not in this list because it is not a preset: a new rect zone is
+// ALREADY possession/faded/white (see elements.js), so the real shadow-rect
+// button IS the Rondo button. It only needed relabelling. Adding a fifth
+// entry would have meant two controls doing the same thing.
+// Each icon is the zone itself, drawn on a chip of pitch green (#3a7a38, the
+// board's own grass). Four outlined rectangles in grey are four of the same
+// thing, and the one property that actually separates these presets — colour —
+// was the one the icons threw away. Drawing them on grass is also the only way
+// to show that colour honestly: Rondo is white and Press is #D8FF3C, both of
+// which vanish on a cream panel and both of which are perfectly legible where
+// they are actually used.
+//
+// The fill alphas are boosted over the real ones (faded is 0.08, soft 0.15).
+// At 18px an 8% fill is nothing at all, so the icon keeps the hue and the
+// dash pattern and trades exact opacity for being visible.
+// Icons carry their colour in two CSS variables (--zi ink, --zw wash) set
+// per purpose AND per theme in styles.css, because the zone colours cannot be
+// shown raw on cream: Rondo is white and Press is #D8FF3C, and both disappear
+// against #FFFDF9. Paper gets the darkened members of the same families, dark
+// gets the true values.
+//
+// Inline style, not fill="" / stroke="" attributes. Rondo is the REAL
+// shadow-rect button, and paper's monochrome pass repaints exactly that
+// selector — .tool-btn:not(.active)[data-tool="shadow-rect"] svg rect — to
+// olive. A presentation attribute is the weakest thing in the cascade and
+// lost to it. Inline style wins (that rule carries no !important).
+//
+// The four shapes are deliberately different silhouettes, not one rectangle
+// in four colours: colour alone was asking the icon to do a job it cannot do
+// at 24px, and it made four presets look like four of the same thing.
+const ZI = 'fill:none;stroke:var(--zi);stroke-width:1.6';
+const ZONE_ART = {
+  // A ball in a box: the rondo itself.
+  possession:
+    '<rect x="3.5" y="6.5" width="17" height="11" rx="3" stroke-dasharray="3.2 2.4" style="fill:var(--zw);stroke:var(--zi);stroke-width:1.6"/>' +
+    '<circle cx="12" cy="12" r="2.1" style="fill:var(--zi);stroke:none"/>',
+  // Room to move, so: an area being stretched open.
+  space:
+    '<rect x="3.5" y="6.5" width="17" height="11" rx="3" stroke-dasharray="3.2 2.4" style="fill:var(--zw);stroke:var(--zi);stroke-width:1.6"/>' +
+    '<path d="M8.6 14.4 L15.4 9.6 M15.4 9.6 h-2.9 M15.4 9.6 v2.9 M8.6 14.4 h2.9 M8.6 14.4 v-2.9" stroke-linecap="round" stroke-linejoin="round" style="' + ZI + '"/>',
+  // The only one drawn by hand on the pitch, so the only one drawn by hand here.
+  square:
+    '<path d="M5.2 7.6 Q4.3 12.2 5.9 17.2 Q11.9 18.6 18.8 16.8 Q19.8 11.8 18.2 6.8 Q11.6 5.4 5.2 7.6 Z" stroke-linecap="round" stroke-linejoin="round" style="fill:none;stroke:var(--zi);stroke-width:2.4"/>',
+  // Squeezing in from both sides.
+  press:
+    '<rect x="7" y="7.5" width="10" height="9" rx="2.5" stroke-dasharray="3 2.2" style="fill:var(--zw);stroke:var(--zi);stroke-width:1.6"/>' +
+    '<path d="M2.4 12 h3.2 M5.6 12 l-1.6 -1.6 M5.6 12 l-1.6 1.6 M21.6 12 h-3.2 M18.4 12 l1.6 -1.6 M18.4 12 l1.6 1.6" stroke-linecap="round" stroke-linejoin="round" style="' + ZI + '"/>',
+};
+function zoneIcon(key) {
+  return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none">${ZONE_ART[key]}</svg>`;
+}
+
+// The three arrow types, as ways to START an arrow. S.arrowType is already
+// the default used at creation (elements.js: `type = type || S.arrowType`)
+// and applyArrowType sets it, so unlike the zone purposes this needs no
+// watcher: set the default, arm the tool, done.
+const ARROW_TYPES = [
+  { key: 'run',  i18n: 'ui.run',  label: 'Run',
+    art: '<path d="M3 12h13" stroke-dasharray="4 3"/><path d="M15.5 12 10 9v6Z" style="fill:var(--zi);stroke:none"/>' },
+  { key: 'pass', i18n: 'ui.pass', label: 'Pass',
+    art: '<path d="M3 12h13"/><path d="M15.5 12 10 9v6Z" style="fill:var(--zi);stroke:none"/>' },
+  { key: 'line', i18n: 'ui.line', label: 'Line',
+    art: '<path d="M2.5 12h19"/>' },
+];
+function arrowIcon(t) {
+  return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--zi)" stroke-width="2" stroke-linecap="round">${t.art}</svg>`;
+}
+
+const ARROW_DESC = {
+  run:  'A player moving without the ball',
+  pass: 'The ball played to a team-mate',
+  line: 'A plain line, no arrowhead',
+};
+
+// Which flyouts are described lists, and the line that opens each one.
+//
+// The bar is built once and then serves all three modes, so none of these
+// lines may name a surface. "Click the pitch" is a lie in Image Analysis,
+// where there is no pitch, only the coach's photo — and re-reading the mode
+// to patch the wording would mean watching for mode changes forever. Saying
+// "where you want it" is true everywhere and needs no machinery.
+const LIST_GROUPS = {
+  zones:    'Pick a zone, then click where you want it.',
+  arrows:   'Pick an arrow, then drag where you want it.',
+  players:  'Pick who, then click to place them.',
+  elements: 'Pick a piece of kit, then click to place it.',
+  highlight: 'Pick a way to draw the eye.',
+  text:     'Pick what to write, then click to place it.',
+};
+
+// Players and Elements, described. Marker and Detect only appear in Image
+// Analysis and the kit beyond Cone only in Session Builder, so most coaches
+// will never see most of these rows — which is the argument for the lines
+// rather than against them.
+const ITEM_DESC = {
+  'player-a': 'Your team',
+  'player-b': 'The opposition',
+  'player-joker': 'Neutral — plays for whoever has the ball',
+  'referee': 'Match official',
+  'mark-player': 'Ring a player in the photo',
+  'detect-player': 'Find the players in the photo automatically',
+  'cone': 'Standard upright training cone',
+  'disc-cone': 'Flat disc marker',
+  'small-goal': 'Small goal',
+  'ladder': 'Agility ladder',
+  'pole': 'Slalom pole',
+  'hoop': 'Floor hoop',
+  'mannequin': 'Free-kick mannequin',
+  'logo-btn': 'Upload a badge or logo onto the pitch',
+  'spotlight': 'Spotlight on a single player',
+  'link': 'Link two players with a line',
+  'pair': 'Ring two players as a pair',
+  'vision': 'Cone showing what a player can see',
+  'zoom': 'Magnify part of the photo',
+  'textbox': 'A box of plain text',
+  'headline': 'A title with a line beneath it',
+  'tag': 'Stat callout on a leader line',
+  'marker': 'Ring and beam marking a player',
+};
+
+// What each one is for, in the coach's words. The flyout is where the choice
+// is made, so it is where the choice has to be explained — the rail never
+// told anyone what a "Zone" was either, it just had fewer of them.
+const ZONE_DESC = {
+  possession: 'Possession box — 4v3, 5v2',
+  space:      'Open space to attack or protect',
+  square:     'Rough box drawn by hand — 2v2',
+  press:      'Pressing trap or trigger area',
+  'net-zone': 'Triangle between three players',
+  freeform:   'Draw your own shape, point by point',
+};
+
+const ZONE_PURPOSES = [
+  { key: 'space',  i18n: 'ui.space',  label: 'Space'  },
+  // No i18n key: "Handmade square" is this flyout's own wording, not the
+  // panel's "Square", so there is nothing to look up yet. It stays English in
+  // every language until a ui.handmade-square key is added across the locale
+  // files — worth doing before this ships, not before it is agreed.
+  { key: 'square', label: 'Handmade square', noI18n: true },
+  { key: 'press',  i18n: 'ui.press',  label: 'Press'  },
+];
+
+// Reuse the right panel's own translated strings rather than shipping a second
+// copy of four words in nine languages.
+function purposeLabel(key, fallback) {
+  const el = document.querySelector(`.purpose-btn[data-purpose="${key}"]`);
+  const txt = el && el.textContent.trim();
+  return txt || fallback;
+}
+
+// Paper's monochrome pass repaints 20 tools by data-tool, which is right in
+// the bar — a single column of icons wants to read as one strip — and wrong
+// in a flyout, where the colour IS the information: orange cone, amber tag,
+// the Home and Away shirts in their team colours.
+//
+// Rather than write 20 counter-rules, promote each SVG's own authored colours
+// from presentation attributes to inline style. Presentation attributes are
+// the weakest thing in the cascade and lose to those rules; inline style wins
+// (none of them carry !important), and the values are exactly what the icon's
+// author wrote, so nothing has to be kept in sync.
+const PAINT_ATTRS = ['fill', 'stroke', 'fill-opacity', 'stroke-opacity', 'stop-color'];
+function restoreIconColour(btn) {
+  const svg = btn.querySelector('svg');
+  if (!svg) return;
+  svg.querySelectorAll('*').forEach(node => {
+    PAINT_ATTRS.forEach(attr => {
+      const v = node.getAttribute(attr);
+      if (v != null && v !== '') node.style.setProperty(attr, v);
+    });
+  });
+}
+
+function arrowTypeButton(t) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tool-btn';
+  b.dataset.arrowTypeBtn = t.key;
+  b.innerHTML = arrowIcon(t);
+  const lab = document.createElement('span');
+  lab.className = 'tool-label';
+  lab.setAttribute('data-i18n', t.i18n);
+  const panelBtn = document.querySelector(`.shape-card[data-atype="${t.key}"] span`);
+  lab.textContent = (panelBtn && panelBtn.textContent.trim()) || t.label;
+  b.appendChild(lab);
+  b.addEventListener('click', () => {
+    // Sets S.arrowType for the next arrow, and restyles a selected arrow —
+    // the right thing to do with one selected.
+    _floatArrowType = t.key;
+    window.applyArrowType?.(t.key);
+    const real = find('arrow');
+    if (real) real.click();
+  });
+  return b;
+}
+
+function purposeButton(p) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tool-btn';
+  b.dataset.zonePurposeBtn = p.key;
+  b.innerHTML = zoneIcon(p.key);
+  const lab = document.createElement('span');
+  lab.className = 'tool-label';
+  if (p.noI18n) {
+    lab.textContent = p.label;
+  } else {
+    lab.setAttribute('data-i18n', p.i18n);
+    lab.textContent = purposeLabel(p.key, p.label);
+  }
+  b.appendChild(lab);
+  b.addEventListener('click', () => {
+    const rect = find('shadow-rect');
+    if (!rect) return;
+    _pendingPurpose = p.key;
+    rect.click();          // the real button: arms the tool, keeps its handler
+  });
+  return b;
+}
+
+// Set when a purpose button armed the tool, consumed by the first zone that
+// lands. Cleared either way, so an abandoned pick cannot colour a zone drawn
+// ten minutes later.
+let _pendingPurpose = null;
+
+// The type the coach last picked in the flyout. Sticky, not one-shot: the
+// pick means "arrows are passes now", and an arrow drawn a minute later
+// without reopening the flyout should still be a pass.
+//
+// It has to be re-applied AFTER the arrow lands, because arrowEnd calls
+// _applyDefaultArrowStyle (app.js), which overwrites colour and dash with
+// whatever was saved under "Set as default arrow". That default used to be
+// the only thing choosing an arrow's look, so nothing contradicted it; now
+// the flyout asks the coach for a type up front, and the saved default was
+// quietly throwing that answer away — every arrow came out red and dashed
+// however it had been asked for. An explicit pick wins; the saved default
+// keeps width, opacity and head size, and still governs arrows drawn
+// without a pick.
+let _floatArrowType = null;
+
+function watchForZone() {
+  const layer = document.getElementById('objects-layer');
+  if (!layer) return;
+  new MutationObserver(muts => {
+    if (!_pendingPurpose && !_floatArrowType) return;
+    for (const m of muts) {
+      for (const n of m.addedNodes) {
+        if (n.nodeType === 1 && n.dataset?.type === 'arrow' && _floatArrowType) {
+          const key = _floatArrowType;
+          setTimeout(() => {
+            const before = S.undoStack.length;
+            try {
+              const go = () => window.applyArrowType?.(key, { silent: true });
+              A.suppressEditTracking ? A.suppressEditTracking(go) : go();
+            } catch (e) {}
+            if (S.undoStack.length > before) S.undoStack.pop();
+          }, 0);
+          continue;
+        }
+        if (n.nodeType !== 1 || n.dataset?.type !== 'shadow-rect') continue;
+        if (!_pendingPurpose) continue;
+        const key = _pendingPurpose;
+        _pendingPurpose = null;
+        // Next tick: the creation path still has to select the zone, and
+        // applyZonePurpose works on the current selection.
+        setTimeout(() => {
+          // elements.js stamps every new rect zone '4v3', because a new rect
+          // IS a Rondo. applyZonePurpose refuses to overwrite an existing
+          // label — rightly, since it protects text the coach typed — so a
+          // Press zone would have come out styled as a press and labelled
+          // 4v3, with the panel input disagreeing with the pitch. One tick
+          // after creation nobody has typed anything, so this default is
+          // safe to clear and let the purpose supply its own.
+          if (n.dataset.zoneLabel) n.dataset.zoneLabel = '';
+          const before = S.undoStack.length;
+          try {
+          const go = () => window.applyZonePurpose(key, { silent: true });
+          A.suppressEditTracking ? A.suppressEditTracking(go) : go();
+        } catch (e) {}
+          // Drawing the zone and giving it its purpose is ONE thing the coach
+          // did. applyZonePurpose pushes an undo entry of its own, so without
+          // this a single Cmd+Z would turn a Press zone into a Rondo one and
+          // leave it sitting there.
+          if (S.undoStack.length > before) S.undoStack.pop();
+        }, 0);
+        return;
+      }
+    }
+  }).observe(layer, { childList: true });
+}
+
+// The toolbar manager hides individual tools per mode. The group buttons in
+// the bar are this file's own, so nothing hides those: a mode that drops
+// every zone tool would still show a Zones button opening an empty flyout.
+//
+// Synthetic rows (the zone purposes, the arrow types) stand in for one real
+// tool each and follow it — a Press row is only meaningful where the rect
+// zone tool exists.
+let _syncQueued = false;
+function syncGroupVisibility() {
+  GROUPS.forEach(g => {
+    if (!g.panel || !g.btn) return;
+    const real = [...g.panel.querySelectorAll('.tool-btn')]
+      .filter(b => !b.dataset.zonePurposeBtn && !b.dataset.arrowTypeBtn);
+    g.btn.style.display = real.some(b => b.style.display !== 'none') ? '' : 'none';
+
+    const follow = (toolSel, rowSel) => {
+      const lead = g.panel.querySelector(toolSel);
+      if (!lead) return;
+      const on = lead.style.display !== 'none';
+      g.panel.querySelectorAll(rowSel).forEach(b => { b.style.display = on ? '' : 'none'; });
+    };
+    follow('.tool-btn[data-tool="shadow-rect"]', '[data-zone-purpose-btn]');
+    follow('.tool-btn[data-tool="arrow"]', '[data-arrow-type-btn]');
+  });
+}
+
+function watchModeChanges() {
+  const obs = new MutationObserver(() => {
+    if (_syncQueued) return;
+    _syncQueued = true;
+    requestAnimationFrame(() => { _syncQueued = false; syncGroupVisibility(); });
+  });
+  // Only the REAL buttons are observed. syncGroupVisibility writes to the
+  // synthetic rows and to the bar buttons, and observing those would have it
+  // retrigger itself forever.
+  GROUPS.forEach(g => {
+    if (!g.panel) return;
+    g.panel.querySelectorAll('.tool-btn').forEach(b => {
+      if (b.dataset.zonePurposeBtn || b.dataset.arrowTypeBtn) return;
+      obs.observe(b, { attributes: true, attributeFilter: ['style'] });
+    });
+  });
+  syncGroupVisibility();
+}
+
+export function initFloatBar() {
+  if (_bar) return;
+  const toolbar = document.getElementById('toolbar');
+  if (!toolbar) return;
+
+  _bar = document.createElement('div');
+  _bar.className = 'float-bar';
+  _bar.setAttribute('role', 'toolbar');
+  _bar.setAttribute('aria-label', 'Tools');
+
+  GROUPS.forEach(g => {
+    const members = g.items.map(find).filter(Boolean);
+    if (!members.length) return;
+
+    if (g.direct) {
+      // One tool: the real button goes straight in the bar, icon only.
+      const b = members[0];
+      b.classList.add('float-bar-btn');
+      // The group's label wins over the tool's own. For Select and Ball the
+      // two agree; for Animate they do not — the button is called "Step",
+      // which names the thing it inserts rather than the thing it does, and
+      // in the bar this tooltip is the only name a coach ever sees.
+      b.dataset.tip = g.label;
+      b.removeAttribute('title');
+      if (g.cluster) b.classList.add('starts-cluster');
+      _bar.appendChild(b);
+      return;
+    }
+
+    const btn = document.createElement('button');
+    // 'tool-btn' and data-tool are not decoration. Paper's monochrome icon
+    // treatment is 49 rules shaped
+    //   html[data-theme="paper"][data-icons="mono"] .tool-btn[data-tool=X] svg …
+    // which recolour icons drawn in the dark theme's lime and blue. A cloned
+    // <svg> in a bare <button> matches none of them, so it keeps its dark
+    // colours — which on cream is how Markup came out invisible and Zones
+    // came out washed. Wearing the same two hooks, the clone is reached by
+    // exactly the rules the original is.
+    //
+    // Safe to wear: ui.js only ever REMOVES .active from .tool-btn, and open
+    // state here is .is-open, so nothing fights over it.
+    btn.type = 'button';
+    btn.dataset.tip = g.label;
+    btn.setAttribute('aria-label', g.label);
+
+    const drawn = groupIcon(g.key);
+    if (drawn) {
+      // A drawn icon wants none of the clone's scaffolding: no 'tool-btn',
+      // no data-tool. Those two existed only to let a borrowed glyph be
+      // found by the monochrome rules, and here they would instead let those
+      // rules repaint a shape that was never theirs.
+      btn.className = 'float-bar-btn float-bar-group';
+      btn.appendChild(drawn);
+    } else {
+      const src = find(g.icon) || members[0];
+      btn.className = 'tool-btn float-bar-btn float-bar-group';
+      if (src && src.dataset.tool) btn.dataset.tool = src.dataset.tool;
+      const svg = src && src.querySelector('svg');
+      if (svg) btn.appendChild(svg.cloneNode(true));
+    }
+
+    const panel = document.createElement('div');
+    panel.className = 'float-panel';
+    const h = document.createElement('div');
+    h.className = 'float-panel-title';
+    h.textContent = g.label;
+    panel.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'float-panel-grid';
+    // The move. After this the rail no longer owns these nodes.
+    members.forEach(m => { restoreIconColour(m); grid.appendChild(m); });
+    panel.appendChild(grid);
+
+    if (LIST_GROUPS[g.key]) {
+      grid.classList.add('float-desc-list');
+      const hint = document.createElement('div');
+      hint.className = 'float-panel-hint';
+      hint.textContent = LIST_GROUPS[g.key];
+      h.insertAdjacentElement('afterend', hint);
+      const a = g.key === 'arrows' && members.find(m => m.dataset.tool === 'arrow');
+      if (a) {
+        // The real button stays in the DOM, and hidden: the three rows below
+        // all fire its click to arm the tool, and a button that is not there
+        // has no handler to fire.
+        a.classList.add('float-row-hidden');
+        let anchorEl = a;
+        ARROW_TYPES.forEach(t => {
+          const ab = arrowTypeButton(t);
+          anchorEl.insertAdjacentElement('afterend', ab);
+          anchorEl = ab;
+        });
+      }
+      const z = g.key === 'zones' && members.find(m => m.dataset.tool === 'shadow-rect');
+      if (z) {
+        // The real tool button keeps its handler; only its picture changes,
+        // so Rondo sits beside the other three as the same kind of thing.
+        const zsvg = z.querySelector('svg');
+        if (zsvg) zsvg.outerHTML = zoneIcon('possession');
+        const lab = z.querySelector('.tool-label');
+        if (lab) {
+          lab.setAttribute('data-i18n', 'ui.rondo');
+          lab.textContent = purposeLabel('possession', 'Rondo');
+        }
+        let anchorEl = z;
+        ZONE_PURPOSES.forEach(p => {
+          const pb = purposeButton(p);
+          anchorEl.insertAdjacentElement('afterend', pb);
+          anchorEl = pb;
+        });
+      }
+      // Every row gets name-over-description. The real tool buttons keep
+      // their own label node (i18n rewrites it on a language switch), so it
+      // is MOVED into the text column rather than replaced.
+      [...grid.children].forEach(row => {
+        // Buttons addressed by id (Logo, Marker, Detect) have no data-tool,
+        // so the id is the fallback key.
+        const key = row.dataset.zonePurposeBtn || row.dataset.arrowTypeBtn
+          || (row.dataset.tool === 'shadow-rect' ? 'possession' : (row.dataset.tool || row.id));
+        const desc = ZONE_DESC[key] || ARROW_DESC[key] || ITEM_DESC[key];
+        if (!desc || row.querySelector('.float-zone-text')) return;
+        const lab = row.querySelector('.tool-label');
+        if (!lab) return;
+        const col = document.createElement('span');
+        col.className = 'float-zone-text';
+        lab.insertAdjacentElement('beforebegin', col);
+        col.appendChild(lab);
+        const d = document.createElement('span');
+        d.className = 'float-zone-desc';
+        d.textContent = desc;
+        col.appendChild(d);
+      });
+    }
+
+    g.btn = btn; g.panel = panel;
+    btn.addEventListener('click', e => { e.stopPropagation(); openFlyout(g); });
+    // A tool choice is the end of the errand — close behind it.
+    grid.addEventListener('click', () => closeFlyout());
+
+    if (g.cluster) btn.classList.add('starts-cluster');
+    _bar.appendChild(btn);
+    document.body.appendChild(panel);
+  });
+
+  const tail = TAIL.map(s => s[0] === '.' ? document.querySelector(s) : find(s)).filter(Boolean);
+  if (tail.length) {
+    const sep = document.createElement('div');
+    sep.className = 'float-bar-sep';
+    _bar.appendChild(sep);
+    tail.forEach(b => {
+      b.classList.add('float-bar-btn');
+      b.dataset.tip = b.querySelector('.tool-label')?.textContent.trim() || '';
+      b.removeAttribute('title');
+      _bar.appendChild(b);
+    });
+  }
+
+  document.body.appendChild(_bar);
+  buildTips();
+  watchForZone();
+  watchModeChanges();
+
+  // A tool you can enter but not leave.
+  //
+  // Picking Ball arms it until you either place one or press Escape — both
+  // real exits, neither discoverable. Clicking it again just re-arms it, so
+  // the green stays on and the bar looks stuck. The group buttons next to it
+  // DO close on a second click, which is what makes it read as a bug rather
+  // than a quirk: two neighbouring controls, same gesture, different answer.
+  //
+  // Capture phase on the bar, so this runs before the button's own inline
+  // onclick and can cancel it — otherwise setTool() would re-arm the tool a
+  // moment after we released it.
+  _bar.addEventListener('click', e => {
+    const b = e.target.closest('.float-bar-btn');
+    if (!b || !b.dataset.tool || b.dataset.tool === 'select') return;
+    if (!b.classList.contains('active')) return;
+    e.stopPropagation();
+    e.preventDefault();
+    window.setTool?.('select');
+  }, true);
+
+  // The rail carried more than tools: the account block and the language
+  // picker were pinned to its foot, and hiding #toolbar took both with them.
+  //
+  // They do NOT come back as a floating cluster. That was tried: a dock at
+  // the bottom-left sized itself to its contents (~118px), and the account
+  // menu is written `left:0; right:0; width:auto` so it tracks its wrapper —
+  // it came out half the width it was drawn for, with the name wrapped and
+  // the Light-mode toggle sitting on its own label. Widening it only moved
+  // the problem: 208px of menu opening upward from the foot of the window
+  // lands squarely on the tool bar.
+  //
+  // So account chrome goes where chrome belongs — the top bar — and the menu
+  // becomes a left drawer, which has room for its contents by construction
+  // rather than by arithmetic.
+  buildChrome();
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.float-bar') && !e.target.closest('.float-panel')) closeFlyout();
+  }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFlyout(); });
+  window.addEventListener('resize', closeFlyout);
+}
+
+// ─── Account chrome: top-bar trigger + left drawer ──────────────────────────
+let _drawer = null, _scrim = null;
+
+function toggleDrawer(force) {
+  const open = force !== undefined ? force : !_drawer.classList.contains('open');
+  _drawer.classList.toggle('open', open);
+  _scrim.classList.toggle('open', open);
+  // The menu's own dropdown is the drawer's body here, so it must not be
+  // left hidden by whatever last called toggleAppMenu().
+  const dd = document.getElementById('app-menu-dropdown');
+  if (dd && open) dd.style.display = 'block';
+}
+
+function buildChrome() {
+  const logo = document.querySelector('.tool-logo');
+  const account = document.querySelector('.tool-group-account');
+  const lang = document.querySelector('.sidebar-lang');
+  const avatarBtn = document.getElementById('app-menu-btn');
+  const dropdown = document.getElementById('app-menu-dropdown');
+  if (!logo) return;
+
+  _scrim = document.createElement('div');
+  _scrim.className = 'float-scrim';
+  _scrim.addEventListener('click', () => toggleDrawer(false));
+
+  _drawer = document.createElement('aside');
+  _drawer.className = 'float-drawer';
+  _drawer.setAttribute('aria-label', 'Account');
+
+  const head = document.createElement('div');
+  head.className = 'float-drawer-head';
+  const x = document.createElement('button');
+  x.className = 'float-drawer-x';
+  x.type = 'button';
+  x.setAttribute('aria-label', 'Close');
+  x.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+  x.addEventListener('click', () => toggleDrawer(false));
+  head.appendChild(x);
+  _drawer.appendChild(head);
+
+  // The dropdown IS the drawer's body — not a popover inside a drawer, which
+  // would be a menu nested in a menu and two clicks to reach Settings. Its
+  // inline display:none is overwritten here, and toggleAppMenu is rebound
+  // below so nothing puts it back.
+  if (dropdown) {
+    dropdown.style.display = 'block';
+    _drawer.appendChild(dropdown);
+  }
+  // The Beta mark used to be the only way into the light-theme feedback
+  // dialog. It is hidden in float mode, so the route is rebuilt here, next
+  // to the Light mode toggle — which is a better home for it anyway: beside
+  // the switch it asks about, rather than as a badge on the product name.
+  const themeRow = dropdown && dropdown.querySelector('.app-menu-theme');
+  if (themeRow && window.toggleThemeFeedback) {
+    const fbBtn = document.createElement('button');
+    fbBtn.type = 'button';
+    fbBtn.className = 'app-menu-item float-theme-fb-btn';
+    fbBtn.textContent = 'How does light mode feel?';
+    fbBtn.addEventListener('click', () => {
+      toggleDrawer(false);
+      window.toggleThemeFeedback();
+    });
+    themeRow.insertAdjacentElement('afterend', fbBtn);
+  }
+
+  if (lang) _drawer.appendChild(lang);
+
+  document.body.appendChild(_scrim);
+  document.body.appendChild(_drawer);
+
+  // One trigger before the wordmark, not two. The account button already
+  // shows a hamburger when signed out and the coach's picture when signed in
+  // — that swap is CSS on [data-auth] and predates the float bar — so a
+  // separate hamburger beside it was the same control drawn twice.
+  if (avatarBtn) {
+    avatarBtn.classList.add('float-avatar');
+    logo.parentNode.insertBefore(avatarBtn, logo);
+  }
+  // The account wrapper is now empty of both its parts; take it off screen so
+  // the hidden rail does not keep a stray grid cell alive.
+  if (account) account.remove();
+
+  // The avatar's inline onclick calls toggleAppMenu(). In float mode that has
+  // to mean the drawer, or the avatar would try to re-open a dropdown that is
+  // no longer a dropdown.
+  window.toggleAppMenu = function () { toggleDrawer(); };
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && _drawer.classList.contains('open')) toggleDrawer(false);
+  });
+}
+
+
+// ─── Hover labels ───────────────────────────────────────────────────────────
+// An icon-only bar has to say what its icons are, and the native title
+// attribute is the wrong instrument: it waits about a second, it cannot be
+// styled, and on a cream surface the OS tooltip is a second visual language
+// nobody chose. One shared element, positioned per hover, dark in both
+// themes — the contrast against the bar is the point, so this is the one
+// place that does not follow the theme.
+function buildTips() {
+  const tip = document.createElement('div');
+  tip.className = 'float-tip';
+  document.body.appendChild(tip);
+
+  const show = e => {
+    const b = e.target.closest('.float-bar-btn');
+    if (!b || !b.dataset.tip) return;
+    tip.textContent = b.dataset.tip;
+    tip.classList.add('on');
+    const r = b.getBoundingClientRect();
+    tip.style.left = (r.right + 10) + 'px';
+    tip.style.top = Math.round(r.top + r.height / 2 - tip.offsetHeight / 2) + 'px';
+  };
+  const hide = () => tip.classList.remove('on');
+
+  _bar.addEventListener('mouseover', show);
+  _bar.addEventListener('mouseout', hide);
+  // A tooltip left hanging over the flyout it just opened is worse than none.
+  _bar.addEventListener('click', hide);
+  window.addEventListener('scroll', hide, true);
+}

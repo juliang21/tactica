@@ -1444,11 +1444,12 @@ export function addShadow(x, y, type) {
     shape.setAttribute('x', x - defHw); shape.setAttribute('y', y - defHh);
     shape.setAttribute('width', defHw * 2); shape.setAttribute('height', defHh * 2); shape.setAttribute('rx','4');
     // Default rect to "Rondo" (possession) look — white/faded.
-    // The '4v3' placeholder is a Tactical Board convenience. In Session
-    // Builder a zone is usually the pitch area itself, and a stray "4v3"
-    // sitting on a drill a coach is about to publish is worse than no label,
-    // so the look is kept and the text is left empty.
-    g.dataset.zoneLabel = isTrainingMode() ? '' : '4v3';
+    // Session Builder used to be left blank, on the reasoning that a drill's
+    // zone is often just the pitch area and a stray "4v3" would follow the
+    // drill into the library. In practice coaches were typing the same label
+    // back in by hand, so the placeholder is now the same in both: a wrong
+    // suggestion is one click to clear, a missing one is a trip to the panel.
+    g.dataset.zoneLabel = '4v3';
     g.dataset.zonePurpose = 'possession';
     g.dataset.zoneFillStyle = 'faded';
     g.dataset.zoneHex = '#ffffff';

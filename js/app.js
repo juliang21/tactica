@@ -1701,7 +1701,14 @@ window.applyDiscConeColor = function(swatchEl) {
   );
 };
 
-window.applyZonePurpose = function(purpose) {
+// opts.silent: this call is not something the coach did. The floating bar's
+// Zones flyout arms a purpose BEFORE the zone exists, then applies it the
+// moment the rect lands — one coach action, two function calls. Without this
+// the automatic half would bump the engagement counter a second time, so
+// "analysis started" (3 interactions) would fire on the 2nd zone drawn, and
+// an element_edited/zone_purpose nobody performed would land in the feature
+// stats. Hand-picking a purpose from the right panel still tracks.
+window.applyZonePurpose = function(purpose, opts) {
   const el = S.selectedEl;
   if (!el || !el.dataset.type?.startsWith('shadow') && el.dataset.type !== 'freeform') return;
   S.pushUndo();
@@ -1711,8 +1718,10 @@ window.applyZonePurpose = function(purpose) {
   // The purpose sets the LOOK. Its label is only a starting suggestion, so it
   // never overwrites text the coach has already typed — picking "Rondo" to
   // restyle a zone called "Build-up box" used to silently rename it to 4v3.
+  // Same label in Session Builder as on the board — see the note in
+  // elements.js where the '4v3' placeholder is set.
   const _typed = (el.dataset.zoneLabel || '').trim();
-  if (!_typed) el.dataset.zoneLabel = isTrainingShell() ? '' : p.label;
+  if (!_typed) el.dataset.zoneLabel = p.label;
   _applyZoneColorAndStyle(el, p.color, p.fillStyle);
   applyZoneBorderStyle(p.border);
   // Hand-drawn wobble (only certain purposes opt in)
@@ -1769,9 +1778,11 @@ window.applyZonePurpose = function(purpose) {
   updateShadowLabel(el);
   _syncZonePanelState(el);
   // Analytics
-  trackElementEdited(el.dataset.type, 'zone_purpose');
-  const u = getCurrentUser();
-  if (u) logAction(u.uid, u.email, 'zone_purpose', { purpose, shape: el.dataset.type }).catch(() => {});
+  if (!opts || !opts.silent) {
+    trackElementEdited(el.dataset.type, 'zone_purpose');
+    const u = getCurrentUser();
+    if (u) logAction(u.uid, u.email, 'zone_purpose', { purpose, shape: el.dataset.type }).catch(() => {});
+  }
 };
 
 window.applyZoneLabelSize = function(val) {
@@ -1865,7 +1876,10 @@ window.applyVisionType = function(style) {
     c.classList.toggle('active', c.dataset.vstyle === style));
 };
 
-window.applyArrowType = function(type) {
+// opts.silent: see applyZonePurpose — the Arrows flyout picks a type before
+// the arrow exists and re-applies it once it lands, so the automatic half
+// must not count as a second interaction.
+window.applyArrowType = function(type, opts) {
   S.setArrowType(type);
   const el = S.selectedEl;
   if (el && el.dataset.type === 'arrow') {
@@ -1893,7 +1907,7 @@ window.applyArrowType = function(type) {
         line.setAttribute('marker-end', getOrCreateMarker(st.color, headScale));
       }
     }
-    trackElementEdited('arrow', 'type');
+    if (!opts || !opts.silent) trackElementEdited('arrow', 'type');
     // Sync the Style buttons + Color swatches active state based on new values
     const style = type === 'run' ? 'dashed' : 'solid';
     document.querySelectorAll('#arrow-edit-section .style-btn[data-style]').forEach(b =>

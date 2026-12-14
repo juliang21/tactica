@@ -5780,3 +5780,531 @@ html[data-theme="paper"] .squad-row.is-gk .squad-num { color: var(--accent-ink);
   padding: var(--space-2) 0;
 }
 
+/* ─── Two-column tool rail (?cols=2) ─────────────────────────────────────────
+   An experiment, behind its own flag like ?rail and ?icons, so it can be
+   turned on and off against the rail as it ships rather than compared from
+   memory. ?cols=2 on, ?cols=3 off, and the choice sticks in localStorage.
+
+   Two columns were rejected once already, for one reason: the rail has to fit
+   a laptop screen without scrolling, and dropping a column adds a row to every
+   group. What has changed since is the row pitch — the group gap came down
+   from 22px to 8+1+8 and the cells sit on a 3px grid — so the question is
+   worth asking again with real numbers rather than from memory.
+
+   The point of the experiment is NOT two columns at the same width: that just
+   spends the saved column on wider cells and gives the canvas nothing. The
+   rail narrows with the grid, 210 -> 168, handing 42px back to the board. Cell
+   width is held at roughly what it is today (~59px against ~60px), so the
+   labels are under exactly the pressure they are under now — "Headline" and
+   "Free Zone" are the two to watch.
+
+   Paper only, like every other rail experiment here. The account block and the
+   save block keep their single column; they were never part of the grid. */
+html[data-theme="paper"][data-cols="2"] #toolbar {
+  width: 168px; min-width: 168px;
+}
+html[data-theme="paper"][data-cols="2"] .tool-group:not(.tool-group-account):not(.tool-group-save) {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Height is the only thing standing between two columns and shipping, and the
+   row is where the height is. Dropping a column adds a row to every group, so
+   the rows have to give some back.
+
+   20px -> 17px on the icon, 44px -> 38px on the row. 38 is the floor the
+   row-height variable's own comment names ("below about 38px the label starts
+   to crowd the icon"), and it is reachable here precisely because the icon
+   shrank with it — the crowding that sets that floor is between the glyph and
+   the label, not between the label and the edge.
+
+   Scoped to [data-cols="2"], so the three-column rail that is live in
+   production keeps its 20px icons and 44px rows untouched. */
+html[data-theme="paper"][data-cols="2"] .tool-btn {
+  height: var(--tool-row-h-2col, 38px);
+}
+html[data-theme="paper"][data-cols="2"] .tool-btn svg { width: 17px; height: 17px; }
+
+/* ─── Floating tool bar (?bar=float) ────────────────────────────────────────
+   One column of grouped icons, floating over the canvas, with the rail gone.
+   Worth ~210px of pitch — more than the two-column rail could ever hand back,
+   and without the height problem that kept defeating it, because a flyout
+   does not have to fit on screen next to everything else.
+
+   Written against tokens only, in BOTH themes, with no [data-theme] fork:
+   --panel, --border, --text, --text-muted and --accent all exist in paper and
+   dark, so the bar inherits whichever is on. The one thing a token cannot
+   carry is the shadow — ink on cream and ink on near-black need different
+   weights — so that is the single per-theme line at the bottom. */
+html[data-bar="float"] #toolbar { display: none; }
+
+/* The rail's collapse handle goes with the rail. It is fixed at left:210px —
+   the rail's old edge — and calls toggleToolbar(), so in float mode it was a
+   tab hanging over the pitch that collapsed something already gone. */
+html[data-bar="float"] #toolbar-toggle { display: none; }
+
+/* The bar floats, so nothing in the layout knew it was there and the pitch
+   ran underneath it. #canvas-wrap already carries the canvas's own insets
+   (64px 20px 20px), so the bar's lane is simply added to its left one.
+   One variable, because the number is the sum of three others — the bar's
+   offset, its width, and the gap it should keep from the pitch — and three
+   loose numbers in four rules is how they drift apart. */
+html[data-bar="float"] { --float-bar-lane: 94px; }
+html[data-bar="float"] #canvas-wrap { padding-left: var(--float-bar-lane); }
+
+html[data-bar="float"] .float-bar {
+  position: fixed;
+  left: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--float-shadow, 0 8px 28px rgba(0, 0, 0, 0.12));
+}
+
+/* The bar's own buttons, and the real .tool-btn elements moved into it, have
+   to end up the same shape — hence the reset of the rail's grid metrics. */
+html[data-bar="float"] .float-bar-btn {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+html[data-bar="float"] .float-bar-btn .tool-label { display: none; }
+html[data-bar="float"] .float-bar-btn:hover { background: var(--panel2); color: var(--text); }
+/* The active tool, written out once per theme, because neither inheriting
+   nor overriding worked:
+     · One --accent rule at this level lost to paper's grouped-rail rule
+       (two attribute selectors) and won in dark — a green active tool in one
+       theme and an ink one in the other, from a single declaration.
+     · Dropping it fixed paper and left dark with NO active state at all:
+       .float-bar-btn resets background to transparent, and dark has no
+       higher-specificity rail rule to put it back. The selected tool simply
+       stopped looking selected.
+   The fix that stuck was neither: one rule, accent in both themes.
+   Matching paper's rail meant ink for the selected tool and accent for the
+   open group — two states of "this one is on", in two unrelated colours,
+   sitting inches apart in the same bar. In a rail that never happened,
+   because a rail has no open state to collide with. Here the two have to
+   agree, and the open-flyout green is the one carrying more meaning. */
+/* Both selectors carry two attributes + two classes, which is what paper's
+   grouped-rail rule carries. A single html[data-bar="float"] .float-bar-btn
+   .active would be one attribute short and lose to it in cream — the moved
+   tools are still .tool-btn, so that rule still finds them. */
+html[data-theme="paper"][data-bar="float"] .float-bar-btn.active,
+html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+html[data-bar="float"] .float-bar-btn.is-open {
+  background: var(--accent); color: var(--on-accent);
+}
+
+/* Fix 4: these are real <button>s over a canvas, so the UA focus ring was a
+   blue halo in both themes. Keyboard users still get a ring — a themed one,
+   and only on :focus-visible, so a mouse click does not leave one behind. */
+html[data-bar="float"] .float-bar-btn:focus { outline: none; }
+html[data-bar="float"] .float-bar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+html[data-bar="float"] .float-bar-btn.danger { color: var(--danger); }
+html[data-bar="float"] .float-bar-btn.danger:hover { background: rgba(179, 38, 30, 0.1); }
+/* Bands, by spacing rather than by rules.
+   A line between every icon would cost the one line that is already there
+   its meaning: the separator above Undo/Clear says "below here acts on the
+   whole board, not on a tool", and a divider repeated everywhere says
+   nothing at all. Proximity carries grouping at least as well and spends no
+   ink doing it, which matters most on a bar floating over a pitch.
+   Four bands: Select, then what you place (Players, Ball, Elements), then
+   what you draw over it (Zones, Highlight, Markup), then Animate. */
+html[data-bar="float"] .float-bar-btn.starts-cluster { margin-top: var(--space-2); }
+
+html[data-bar="float"] .float-bar-sep {
+  height: 1px; margin: var(--space-1) var(--space-2);
+  background: var(--border);
+}
+
+html[data-bar="float"] .float-panel {
+  position: fixed;
+  z-index: 901;
+  display: none;
+  min-width: 210px;
+  padding: var(--space-4);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--float-shadow, 0 8px 28px rgba(0, 0, 0, 0.12));
+}
+html[data-bar="float"] .float-panel.open { display: block; }
+html[data-bar="float"] .float-panel-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space-3);
+}
+html[data-bar="float"] .float-panel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  column-gap: var(--space-2);
+  row-gap: var(--space-3);
+}
+/* Inside a flyout the label comes back — this is where a coach reads what a
+   tool is, which is the whole reason the bar can be icon-only. */
+html[data-bar="float"] .float-panel-grid .tool-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: var(--space-1);
+  width: auto; height: auto;
+  padding: var(--space-2) var(--space-1);
+  background: transparent;
+  border: none; border-radius: 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+html[data-bar="float"] .float-panel-grid .tool-btn .tool-label {
+  display: block;
+  font-size: 10px; line-height: 1.2; text-align: center;
+  color: var(--text-muted);
+}
+html[data-bar="float"] .float-panel-grid .tool-btn:hover { background: var(--panel2); }
+html[data-bar="float"] .float-panel-grid .tool-btn.active { background: var(--accent); }
+html[data-bar="float"] .float-panel-grid .tool-btn.active,
+html[data-bar="float"] .float-panel-grid .tool-btn.active .tool-label { color: var(--on-accent); }
+
+/* ─── Account chrome in float mode: top-bar trigger + left drawer ──────────
+   The bottom-left dock that used to live here is gone, and the account menu
+   override with it. Both were fighting the same rule — .app-menu-dropdown is
+   `left:0; right:0; width:auto` so it tracks its wrapper's width, which is
+   right in a 210px rail and wrong in anything narrower. A drawer sets its own
+   width, so the rule has nothing to track and nothing to get wrong. */
+/* .tool-logo is `position: fixed; left: 25px`, so inserting siblings before
+   it in the DOM put them underneath it rather than beside it — correct order,
+   wrong geometry. The trigger is pinned to match, and the wordmark moves
+   right to make room for it.
+
+   There used to be two triggers here, a hamburger and the avatar, both
+   opening the same drawer and sitting side by side next to the wordmark.
+   The account button already swaps itself — it IS a hamburger when signed
+   out and the coach's picture when signed in, driven by [data-auth] — so the
+   separate hamburger was a second copy of a control that already changes
+   face. One button: menu when there is no one to show, you when there is. */
+html[data-bar="float"] .float-avatar { position: fixed; left: var(--space-3); top: 8px; z-index: 1100; }
+html[data-bar="float"] .tool-logo { left: 52px; }
+
+/* The Beta mark goes. Worth recording what goes with it: that button is the
+   ONLY way into the light-theme feedback dialog — its own comment calls it
+   "one affordance instead of two" — and theme-feedback.js exposes no other
+   trigger. Removing it here removes that route in float mode. Scoped to
+   float rather than deleted outright, because the mark is part of the
+   shipped paper theme and that is a production decision, not a prototype
+   one. */
+html[data-bar="float"] .theme-beta { display: none; }
+
+/* The dialog it used to open is anchored under that mark — fixed at
+   top:46px; left:25px, z-index 420 — which in float mode would put it behind
+   the drawer (1201) and nowhere near the control it asks about. Re-anchored
+   beside the drawer and raised above it. The drawer closes as it opens, so
+   the dialog is never addressing a covered toggle. */
+html[data-bar="float"] #theme-fb {
+  left: calc(288px + var(--space-4));
+  top: 64px;
+  z-index: 1300;
+}
+/* It asks how the LIGHT theme feels, so it is only offered while that theme
+   is on — the same condition the Beta mark itself carried. */
+html[data-bar="float"]:not([data-theme="paper"]) .float-theme-fb-btn { display: none; }
+
+html[data-bar="float"] .float-avatar {
+  /* min-height, not height, is what made these two disagree. .app-menu-btn
+     carries `min-height: 44px` from its life as a full-width rail row, and a
+     min-height clamps a smaller height no matter which rule is more specific
+     — so the avatar's box stayed 44px tall while the hamburger's was 32. Both
+     are pinned at top:8px, so their centres landed 6px apart: 24 and 30.
+     Releasing the floor is the fix; raising specificity would not have been. */
+  width: 32px; height: 32px; min-height: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto;
+  padding: 0; margin: 0;
+  background: transparent;
+  border: none; border-radius: 9px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+html[data-bar="float"] .float-avatar:hover { background: var(--panel2); color: var(--text); }
+html[data-bar="float"] .float-avatar:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+/* The avatar button was a full-width rail row: a 1fr grid with a label
+   column beside the picture. In a top bar it is the picture only. */
+html[data-bar="float"] .float-avatar .app-menu-labels { display: none; }
+html[data-bar="float"] .float-avatar .app-menu-avatar-slot {
+  width: 24px; height: 24px; margin: 0;
+}
+html[data-bar="float"] .float-avatar .app-menu-avatar-img,
+html[data-bar="float"] .float-avatar .app-menu-avatar-initials {
+  width: 24px; height: 24px; font-size: 10px;
+}
+
+html[data-bar="float"] .float-scrim {
+  position: fixed; inset: 0;
+  z-index: 1200;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+html[data-bar="float"] .float-scrim.open { opacity: 1; pointer-events: auto; }
+
+html[data-bar="float"] .float-drawer {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  z-index: 1201;
+  width: 288px;
+  display: flex; flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--float-shadow, 0 8px 28px rgba(0, 0, 0, 0.12));
+  transform: translateX(-100%);
+  transition: transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+  overflow-y: auto;
+}
+html[data-bar="float"] .float-drawer.open { transform: translateX(0); }
+html[data-bar="float"] .float-drawer-head { display: flex; justify-content: flex-end; }
+html[data-bar="float"] .float-drawer-x {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none; border-radius: 9px;
+  color: var(--text-muted); cursor: pointer;
+}
+html[data-bar="float"] .float-drawer-x:hover { background: var(--panel2); color: var(--text); }
+
+/* Inside the drawer the menu is not a popover any more: no absolute
+   positioning, no upward offset, no shadow of its own, and no backdrop blur
+   over a surface that is already opaque. */
+html[data-bar="float"] .float-drawer .app-menu-dropdown {
+  position: static;
+  width: auto; min-width: 0;
+  background: transparent;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  border: none; border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  animation: none;
+}
+html[data-bar="float"] .float-drawer .sidebar-lang {
+  margin-top: auto;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--border);
+}
+
+/* The only per-theme line in the block, and only because a shadow is light,
+   not colour: cream needs a soft grey, near-black needs real depth. */
+/* Two layers, not one: a tight contact shadow that reads as "this is lifted
+   off the canvas", and a wide soft one that gives it the weight asked for.
+   A single large blur alone goes vague rather than heavy. */
+html[data-theme="paper"][data-bar="float"] {
+  --float-shadow: 0 2px 6px rgba(31, 26, 20, 0.10), 0 14px 40px rgba(31, 26, 20, 0.22);
+}
+html:not([data-theme="paper"])[data-bar="float"] {
+  --float-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 14px 44px rgba(0, 0, 0, 0.70);
+}
+
+
+/* ─── Bar hover labels ──────────────────────────────────────────────────────
+   Deliberately dark in BOTH themes. Everything else here follows the theme,
+   but a tooltip's whole job is to separate from the surface it floats over,
+   and on the cream bar a cream tooltip is a rectangle of nothing. */
+html[data-bar="float"] .float-tip {
+  position: fixed;
+  z-index: 1150;
+  padding: 5px 9px;
+  background: rgba(24, 22, 19, 0.96);
+  color: #FFFDF9;
+  font-size: 11px; font-weight: 600; line-height: 1.3;
+  white-space: nowrap;
+  border-radius: 7px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+html[data-bar="float"] .float-tip.on { opacity: 1; }
+
+/* The zone purposes moved into the bar's Zones flyout, where they are how a
+   zone STARTS rather than something to find after drawing an anonymous box.
+   Leaving the row here too would mean two controls for one decision, so the
+   panel copy goes — but only in float mode. The rail has no flyout to put
+   them in, and hiding it there would simply delete the feature. */
+html[data-bar="float"] #zone-purpose-group { display: none; }
+
+/* ── Zones flyout: a described list, not an icon grid ───────────────────────
+   Four presets that differ by look and by intent cannot be told apart from a
+   22px glyph and a one-word label, so the choice gets room: a distinct
+   silhouette, the name, and a line saying what it is for. */
+html[data-bar="float"] .float-panel-hint {
+  margin: calc(var(--space-1) * -1) 0 var(--space-3);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+html[data-bar="float"] .float-desc-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+  min-width: 268px;
+}
+html[data-bar="float"] .float-desc-list .tool-btn {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: var(--space-2) var(--space-2);
+  border-radius: 10px;
+  text-align: left;
+}
+html[data-bar="float"] .float-desc-list .tool-btn svg { width: 24px; height: 24px; }
+html[data-bar="float"] .float-zone-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+/* One class heavier than the grid's own label rule above, which is itself
+   one heavier than the rail's. A row whose description outweighs its name is
+   worse than no description at all. */
+html[data-bar="float"] .float-desc-list .tool-btn .tool-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  opacity: 1;
+  color: var(--text);
+  text-align: left;
+  max-width: none;
+  white-space: normal;
+}
+html[data-bar="float"] .float-zone-desc {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+html[data-bar="float"] .float-desc-list .tool-btn:hover { background: var(--panel2); }
+html[data-bar="float"] .float-desc-list .tool-btn:hover .tool-label { color: var(--text); }
+
+/* The zone colours, darkened for cream and true in dark. Rondo is white and
+   Press is #D8FF3C on the pitch; neither survives on #FFFDF9, so paper takes
+   the deep member of the same family. Square is near-black ink, which for the
+   same reason has to go light on a #1a1a1a panel. */
+html[data-theme="paper"][data-bar="float"] .float-desc-list .tool-btn[data-tool="shadow-rect"]   { --zi: #4A4238; --zw: rgba(74,66,56,0.13); }
+html[data-theme="paper"][data-bar="float"] .float-desc-list [data-zone-purpose-btn="space"]      { --zi: #2E7D4F; --zw: rgba(46,125,79,0.15); }
+html[data-theme="paper"][data-bar="float"] .float-desc-list [data-zone-purpose-btn="square"]     { --zi: #1F1A14; --zw: none; }
+html[data-theme="paper"][data-bar="float"] .float-desc-list [data-zone-purpose-btn="press"]      { --zi: #6F7F0D; --zw: rgba(111,127,13,0.15); }
+html:not([data-theme="paper"])[data-bar="float"] .float-desc-list .tool-btn[data-tool="shadow-rect"] { --zi: #FFFFFF; --zw: rgba(255,255,255,0.17); }
+html:not([data-theme="paper"])[data-bar="float"] .float-desc-list [data-zone-purpose-btn="space"]    { --zi: #4ADE80; --zw: rgba(74,222,128,0.20); }
+html:not([data-theme="paper"])[data-bar="float"] .float-desc-list [data-zone-purpose-btn="square"]   { --zi: #D4D4D4; --zw: none; }
+html:not([data-theme="paper"])[data-bar="float"] .float-desc-list [data-zone-purpose-btn="press"]    { --zi: #D8FF3C; --zw: rgba(216,255,60,0.20); }
+
+/* The real arrow tool, parked in its own flyout: every type row fires its
+   click to arm the tool, so it has to stay in the DOM. */
+html[data-bar="float"] .float-desc-list .float-row-hidden { display: none; }
+
+/* Arrow types. Run is white on the pitch and Pass is amber — the first
+   disappears on cream, the second is thin there — so paper takes the deep
+   member of each family and dark keeps the true values. */
+html[data-theme="paper"][data-bar="float"] .float-desc-list [data-arrow-type-btn="run"]  { --zi: #4A4238; }
+html[data-theme="paper"][data-bar="float"] .float-desc-list [data-arrow-type-btn="pass"] { --zi: #B86E00; }
+html[data-theme="paper"][data-bar="float"] .float-desc-list [data-arrow-type-btn="line"] { --zi: #B3261E; }
+html:not([data-theme="paper"])[data-bar="float"] .float-desc-list [data-arrow-type-btn="run"]  { --zi: #FFFFFF; }
+html:not([data-theme="paper"])[data-bar="float"] .float-desc-list [data-arrow-type-btn="pass"] { --zi: #F59E0B; }
+html:not([data-theme="paper"])[data-bar="float"] .float-desc-list [data-arrow-type-btn="line"] { --zi: #F94F4F; }
+
+/* Session Builder shows all eight Elements rows; described, that is taller
+   than a short laptop window. */
+html[data-bar="float"] .float-panel {
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+/* Session Builder's landing view has no board, so training.css hides #toolbar
+   there and brings it back in the drill editor. The floating bar is a
+   different element and was following neither rule, so it hung over the drill
+   library with nothing to draw on.
+
+   The drill editor carries BOTH classes — training-mode AND
+   training-drill-mode — so hiding on the first and restoring on the second
+   left .float-panel hidden with !important in the editor: the group buttons
+   lit up and no flyout ever appeared. Excluding the editor from the hide is
+   one rule instead of two, and leaves the panels' own open/closed rule to
+   do its job. */
+html[data-bar="float"] body.training-mode:not(.training-drill-mode) .float-bar,
+html[data-bar="float"] body.training-mode:not(.training-drill-mode) .float-panel { display: none !important; }
+
+/* #mode-bar pads 210px on the left — the rail's width — so the tabs centre
+   over the canvas rather than the window. That is the right intent, but the
+   float bar replaces the 210px rail with a 94px lane, and the padding stayed
+   behind: the tabs sat 58px right of the board they are meant to be centred
+   over. Pad by the lane instead. */
+html[data-bar="float"] #mode-bar { padding-left: var(--float-bar-lane); }
+
+/* ── Paper: selected states in the element properties panel ────────────────
+   The zone panel borrowed the dark theme's lime (#D8FF3C) for every "this one
+   is chosen" state: fill-style chips, shape cards, label-position buttons,
+   purpose chips and the Label toggle. On #1a1a1a that lime is the brightest
+   thing in the panel. On cream it is 1.1:1 — the selected chip reads as the
+   faintest one, which is the exact opposite of what it is for.
+
+   One accent treatment for all of them: accent text and border over an 8%
+   accent wash, which measures ~4.9:1 on cream and matches the selected states
+   everywhere else in the paper UI. Zone colour and text colour swatches are
+   untouched — those lime swatches are the coach's content, not UI state. */
+html[data-theme="paper"] #zone-edit-section .style-btn.active,
+html[data-theme="paper"] .purpose-btn.active {
+  background: rgba(57,124,76,0.08);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+html[data-theme="paper"] .shape-card.active {
+  background: rgba(57,124,76,0.07);
+  border-color: var(--accent);
+  color: var(--text);
+}
+/* The knob goes cream on the green track; black-on-lime was the dark pairing. */
+html[data-theme="paper"] .zone-toggle input:checked + .zone-toggle-track { background: var(--accent); }
+html[data-theme="paper"] .zone-toggle input:checked + .zone-toggle-track::before { background: var(--on-accent); }
+
+/* ── Dark: lift the floating surfaces off the page ────────────────────────
+   --panel (#1a1a1a) on --bg (#111111) is 1.12:1. The bar carries two drop
+   shadows, but a shadow on near-black has nothing to darken, so the bar read
+   as a shape with no edges. A docked rail gets away with this — it runs the
+   full height and the pitch defines its edge — but a floating slab has to
+   state its own boundary.
+
+   A step up in surface (1.22:1) plus a 12% white hairline instead of the
+   #2e2e2e one (1.38:1 against the new surface). Hover has to move up with
+   it: those rows were --panel2, which is now the resting surface, so they
+   would have gone invisible exactly where feedback matters. Paper is
+   untouched — cream on cream was never the problem. */
+html:not([data-theme="paper"])[data-bar="float"] .float-bar,
+html:not([data-theme="paper"])[data-bar="float"] .float-panel {
+  background: #242424;
+  border-color: rgba(255,255,255,0.12);
+}
+html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn:hover,
+html:not([data-theme="paper"])[data-bar="float"] .float-panel-grid .tool-btn:hover,
+html:not([data-theme="paper"])[data-bar="float"] .float-desc-list .tool-btn:hover {
+  background: rgba(255,255,255,0.07);
+}

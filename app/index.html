@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=143">
+<link rel="stylesheet" href="/styles.css?v=169">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -117,6 +117,46 @@ try {
   // instead of by a second key that can drift out of step with it.
   document.documentElement.setAttribute('data-icons', 'mono');
   try { localStorage.removeItem('tactica-icons'); } catch (e) {}
+  // The one flag left, and the only one that should exist: two tool columns
+  // instead of three, still an open question. Three were kept last time only
+  // because two made the rail too tall to fit a laptop without scrolling, and
+  // the rail has since lost height at every group boundary.
+  //
+  // It carries the lesson from the two flags that were just removed: a flag
+  // is a question being asked, and it has to be closed when the question is
+  // answered. Whichever way this one goes, it gets folded into the design and
+  // deleted — it does not stay reachable afterwards.
+  try {
+    var cq = new URLSearchParams(location.search).get('cols');
+    if (cq === '2' || cq === '3') localStorage.setItem('tactica-cols', cq);
+    if (localStorage.getItem('tactica-cols') === '2') {
+      document.documentElement.setAttribute('data-cols', '2');
+    }
+  } catch (e) {}
+  // Second open question, same contract as ?cols: it gets folded in and
+  // deleted once answered. A floating one-column bar of grouped icons, with
+  // the rail gone entirely.
+  try {
+    var bq = new URLSearchParams(location.search).get('bar');
+    if (bq === 'float' || bq === 'rail') localStorage.setItem('tactica-bar', bq);
+    if (localStorage.getItem('tactica-bar') === 'float') {
+      document.documentElement.setAttribute('data-bar', 'float');
+    }
+  } catch (e) {}
+  window.setBar = function (name) {
+    var float = name === 'float';
+    if (float) document.documentElement.setAttribute('data-bar', 'float');
+    else document.documentElement.removeAttribute('data-bar');
+    try { localStorage.setItem('tactica-bar', float ? 'float' : 'rail'); } catch (e) {}
+    location.reload();
+  };
+  window.setCols = function (n) {
+    var two = String(n) === '2';
+    if (two) document.documentElement.setAttribute('data-cols', '2');
+    else document.documentElement.removeAttribute('data-cols');
+    try { localStorage.setItem('tactica-cols', two ? '2' : '3'); } catch (e) {}
+    return two ? '2' : '3';
+  };
   // The auth shell, decided before the first frame. Firebase reports null
   // from onAuthStateChanged until persistence restores, so without this the
   // account block paints "Sign in" on every load for a coach who is signed
@@ -2396,7 +2436,7 @@ try {
             </div>
           </div>
         </div>
-        <div class="field-group">
+        <div class="field-group" id="zone-purpose-group">
           <div class="field-label" data-i18n="field.purpose">Purpose</div>
           <div class="purpose-row">
             <button class="purpose-btn" data-purpose="possession" onclick="applyZonePurpose('possession')" data-i18n="ui.rondo">Rondo</button>
@@ -3357,7 +3397,19 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=10"></script>
-<script type="module" src="/js/app.js?v=172"></script>
+<script type="module" src="/js/app.js?v=175"></script>
+<script type="module">
+  // Deliberately NOT an import inside app.js: this is an experiment, and
+  // keeping it out of the module graph means deleting it is deleting one
+  // file and one script tag. It runs after app.js because it is after it in
+  // source order and both are modules (deferred, ordered).
+  if (document.documentElement.getAttribute('data-bar') === 'float') {
+    const { initFloatBar } = await import('/js/features/float-bar.js?v=26');
+    const go = () => initFloatBar();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+    else go();
+  }
+</script>
 </body>
 </html>
 

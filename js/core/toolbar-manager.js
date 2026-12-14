@@ -18,8 +18,28 @@ export function applyToolbarForMode(modeConfig) {
   const toolbar = document.getElementById('toolbar');
   if (!toolbar) return;
 
+  // The visibility queries below used to be scoped to #toolbar, which held
+  // for as long as the tools lived there. The floating bar (?bar=float)
+  // MOVES the real buttons out into itself and its flyouts, and a
+  // #toolbar-scoped query then matches none of them: every tool keeps
+  // whatever visibility it had when the bar was built. That is why Image
+  // Analysis never revealed Marker or Detect, and never hid the tools it has
+  // no use for.
+  //
+  // Searching the bar and its panels too costs nothing when they do not
+  // exist, and leaves the rail's behaviour exactly as it was. The .tool-group
+  // pass further down stays #toolbar-only on purpose — those groups are a
+  // rail construct, and the float bar has its own grouping to keep in step.
+  const roots = [toolbar];
+  const floatBar = document.querySelector('.float-bar');
+  if (floatBar) {
+    roots.push(floatBar);
+    document.querySelectorAll('.float-panel').forEach(p => roots.push(p));
+  }
+  const qsa = (sel) => roots.flatMap(r => Array.from(r.querySelectorAll(sel)));
+
   // ── Individual tool buttons & bundles ──────────────────────────────────
-  toolbar.querySelectorAll('[data-tool]').forEach(btn => {
+  qsa('[data-tool]').forEach(btn => {
     const toolId = btn.dataset.tool;
     const bundle = btn.closest('.tool-bundle');
 
@@ -33,7 +53,7 @@ export function applyToolbarForMode(modeConfig) {
   });
 
   // ── Bundles: show if ANY child tool is in the allowed set ─────────────
-  toolbar.querySelectorAll('.tool-bundle').forEach(bundle => {
+  qsa('.tool-bundle').forEach(bundle => {
     const childTools = bundle.querySelectorAll('[data-tool]');
     const anyAllowed = [...childTools].some(c => allowed.has(c.dataset.tool));
     bundle.style.display = anyAllowed ? '' : 'none';
