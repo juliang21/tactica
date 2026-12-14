@@ -2007,7 +2007,14 @@ body.tool-net-zone #pitch-svg { cursor: crosshair; }
 .upload-dropzone {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 12px; padding: 48px 40px;
-  border: 2px dashed var(--border); border-radius: 16px;
+  /* --border is a hairline, and measured as one here: 1.23:1 on cream, 1.34:1
+     on the dark canvas. That is fine for a divider between two things that are
+     already laid out, and wrong for the only line on screen saying where to let
+     go of a file — the dashed rectangle IS the drop target. --text-dim is the
+     low-emphasis ink in both palettes and lands at 5.58:1 / 3.35:1, clear of
+     the 3:1 a non-text boundary needs, and still well under the Choose Image
+     button (14.26:1) so the button keeps the eye first. */
+  border: 2px dashed var(--text-dim); border-radius: 16px;
   background: rgba(var(--ink-rgb),0.02);
   max-width: 420px; width: 100%;
   transition: border-color 0.2s, background 0.2s;
