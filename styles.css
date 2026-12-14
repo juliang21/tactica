@@ -4296,11 +4296,21 @@ html[data-theme="paper"] .topbar-share-btn {
   border: 2px solid var(--border-strong);
   border-radius: 999px;
 }
+/* Export is the main action, so on cream it takes the ink — the same move the
+   file picker and the other key CTAs already made. Orange was the last place
+   where primary was carried by a hue instead of by weight, and next to a white
+   Save pill the ink reads as primary without needing a colour to say so.
+   #FFFDF9 on #1F1A14 is 17:1, and the icon has to come with it: the base rule
+   strokes it #0a0b0c, which on a black fill is nothing at all. */
 html[data-theme="paper"] #topbar-export-btn {
   border-width: 2.5px;
-  background: #E07B39;
-  color: var(--border-strong);
+  background: var(--border-strong);
+  color: var(--on-accent);
 }
+html[data-theme="paper"] #topbar-export-btn:hover {
+  background: var(--text-muted);
+}
+html[data-theme="paper"] #topbar-export-btn svg { stroke: var(--on-accent); }
 
 /* Chips and panel tabs. */
 html[data-theme="paper"] .formation-btn,
@@ -4573,34 +4583,38 @@ html[data-theme="paper"] .topbar-share-btn:hover {
   color: var(--text);
 }
 
-/* The hard offset shadow: solid ink, ZERO blur. A blurred shadow imitates
-   light falling on a raised surface; this one imitates ink printed slightly
-   off-register, which is why it belongs with the borders and the paper
-   ground rather than looking like a leftover from a different design.
+/* The hard 3px offset shadow is gone by request. It was meant to read as ink
+   printed slightly off-register, but with three buttons carrying it in one row
+   the effect was louder than anything it pointed at. The press goes with it:
+   a transform that travels into an offset which is no longer there is not a
+   press, it is a jiggle.
 
-   The press matters as much as the shadow. The button travels INTO its own
-   offset on hover and sits flush on click, so the depth is something you can
-   push rather than a decoration. Without that it reads as a sticker.
+   Sign in is swept with Save and Export rather than left behind. The three sit
+   side by side in the same row when signed out, and one lone hard shadow
+   between two flat pills would read as a mistake, not as emphasis.
 
-   Key buttons only — Save, Export, Sign in. Putting this on every chip would
-   turn a focal effect into noise. */
+   `box-shadow: none` is deliberate and not an omission: .topbar-export-btn
+   carries a lime glow in its base rule (0 4px 16px rgba(184,224,34,.2)) which
+   would otherwise come back the moment this override stopped covering it. */
 html[data-theme="paper"] #topbar-save-btn,
 html[data-theme="paper"] #topbar-export-btn,
 html[data-theme="paper"] .topbar-signin-link {
-  box-shadow: 3px 3px 0 var(--border-strong);
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s;
+  box-shadow: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 html[data-theme="paper"] #topbar-save-btn:hover,
 html[data-theme="paper"] #topbar-export-btn:hover,
-html[data-theme="paper"] .topbar-signin-link:hover {
-  transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--border-strong);
-}
+html[data-theme="paper"] .topbar-signin-link:hover,
 html[data-theme="paper"] #topbar-save-btn:active,
 html[data-theme="paper"] #topbar-export-btn:active,
 html[data-theme="paper"] .topbar-signin-link:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--border-strong);
+  transform: none;
+  box-shadow: none;
+}
+/* Sign in had no fill change of its own — the travel was its whole hover. */
+html[data-theme="paper"] .topbar-signin-link:hover {
+  background: var(--panel2);
+  border-color: var(--border-strong);
 }
 /* Sign in is a bare link in dark; on paper it is a button like its neighbours. */
 html[data-theme="paper"] .topbar-signin-link {
