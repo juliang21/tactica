@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=141">
+<link rel="stylesheet" href="/styles.css?v=143">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -86,40 +86,37 @@ try {
       document.documentElement.setAttribute('data-theme', 'paper');
     }
   } catch (e) { /* private mode: just stay on the default theme */ }
-  // Second, independent flag: the tool rail's treatment, so A and D can be
-  // compared without rebuilding. ?rail=grouped gives one frame per group;
-  // anything else (or nothing) leaves the per-cell frames alone.
-  try {
-    var rq = new URLSearchParams(location.search).get('rail');
-    if (rq === 'grouped' || rq === 'cells') localStorage.setItem('tactica-rail', rq);
-    if (localStorage.getItem('tactica-rail') === 'grouped') {
-      document.documentElement.setAttribute('data-rail', 'grouped');
-    }
-  } catch (e) {}
-  // Third flag, independent of the other two: monochrome tool icons.
-  // Separate on purpose — tying it to ?rail would make it impossible to tell
-  // which of the two changes you were reacting to.
-  try {
-    var iq = new URLSearchParams(location.search).get('icons');
-    if (iq === 'mono' || iq === 'colour') localStorage.setItem('tactica-icons', iq);
-    if (localStorage.getItem('tactica-icons') === 'mono') {
-      document.documentElement.setAttribute('data-icons', 'mono');
-    }
-  } catch (e) {}
-  window.setIcons = function (name) {
-    var mono = name === 'mono';
-    if (mono) document.documentElement.setAttribute('data-icons', 'mono');
-    else document.documentElement.removeAttribute('data-icons');
-    try { localStorage.setItem('tactica-icons', mono ? 'mono' : 'colour'); } catch (e) {}
-    return mono ? 'mono' : 'colour';
-  };
-  window.setRail = function (name) {
-    var grouped = name === 'grouped';
-    if (grouped) document.documentElement.setAttribute('data-rail', 'grouped');
-    else document.documentElement.removeAttribute('data-rail');
-    try { localStorage.setItem('tactica-rail', grouped ? 'grouped' : 'cells'); } catch (e) {}
-    return grouped ? 'grouped' : 'cells';
-  };
+  // The grouped rail IS the rail now. ?rail=cells was the other half of an
+  // A/B that finished long ago, and leaving it reachable had a cost that only
+  // showed up later: toggleAppTheme below used to write 'cells' on every
+  // switch to dark, so anyone who went to dark once and came back via a
+  // ?theme=paper URL kept the rejected per-cell design indefinitely, out of
+  // their own localStorage, with nothing on screen to explain it.
+  //
+  // The stale key is cleared rather than merely ignored, so the value cannot
+  // sit there waiting for some future flag to read it by accident.
+  //
+  // The attribute stays and is set unconditionally rather than being removed
+  // along with the flag: ~14 rules are written html[data-theme="paper"]
+  // [data-rail="grouped"] X, and at least one other rule (the account block's
+  // margin-top:auto) exists specifically to outrank that two-attribute
+  // specificity. Stripping it would quietly change those cascade outcomes for
+  // no visible gain.
+  document.documentElement.setAttribute('data-rail', 'grouped');
+  try { localStorage.removeItem('tactica-rail'); } catch (e) {}
+  // Same story as the rail above, same cause, same fix. toggleAppTheme wrote
+  // 'colour' on every switch to dark, so one trip to dark and a return by
+  // ?theme=paper URL left the coloured icons on the paper rail for good —
+  // which is exactly what it looked like, a design decision reversed for no
+  // reason, rather than a stale key.
+  //
+  // Unconditional is safe here for the same reason it is for the rail: all 49
+  // mono rules are written html[data-theme="paper"][data-icons="mono"], so
+  // dark cannot match them whatever this attribute says. The paper/dark
+  // difference in icon treatment is carried by the theme, where it belongs,
+  // instead of by a second key that can drift out of step with it.
+  document.documentElement.setAttribute('data-icons', 'mono');
+  try { localStorage.removeItem('tactica-icons'); } catch (e) {}
   // The auth shell, decided before the first frame. Firebase reports null
   // from onAuthStateChanged until persistence restores, so without this the
   // account block paints "Sign in" on every load for a coach who is signed
@@ -145,18 +142,20 @@ try {
   window.getTheme = function () {
     return document.documentElement.getAttribute('data-theme') || 'dark';
   };
-  // One switch, the whole package. The three flags above stay separate so a
-  // single variant can still be isolated from the console, but "Light mode" in
-  // the UI has to mean the design as it currently stands: paper + the grouped
-  // rail + monochrome icons. Going back to dark clears all three, or the next
-  // visit to paper would inherit half of an old experiment.
+  // One switch, one thing: the theme. The rail and icon flags it used to drive
+  // are gone — both are now decided by the theme itself, which is what they
+  // were always tracking.
+  //
+  // Those two calls WERE the bug. Each wrote the dark-side value on the way
+  // out, and nothing wrote it back unless the coach returned through this
+  // same switch; arriving by a ?theme=paper URL left them where dark had put
+  // them. Two rejected variants, served indefinitely, with nothing on screen
+  // to say why.
   window.toggleAppTheme = function () {
     var from = window.getTheme();
     var toPaper = from !== 'paper';
     var to = toPaper ? 'paper' : 'dark';
     window.setTheme(to);
-    window.setRail(toPaper ? 'grouped' : 'cells');
-    window.setIcons(toPaper ? 'mono' : 'colour');
     window.__syncThemeSwitch();
 
     // How long they held the theme they are now leaving. Without this,

@@ -4894,10 +4894,16 @@ html[data-theme="paper"] .app-menu-avatar-slot {
   color: var(--text-muted);
 }
 
-/* The rail's section dividers go, for the reason the right panel's did: each
-   group is already named by its label, and in grouped mode it is boxed too.
-   Scoped away from grouped mode so it cannot eat that frame's bottom edge. */
-html[data-theme="paper"]:not([data-rail="grouped"]) .tool-group { border-bottom: none; }
+/* The :not([data-rail="grouped"]) rule that stripped the rail's section
+   dividers lived here. It was the cells variant's only CSS of its own, and
+   with that variant gone there is no state left in which it can match — the
+   attribute is now set unconditionally. Removed rather than left to look
+   like a live branch.
+
+   (The per-cell frames themselves were never cells-only CSS: they come from
+   the general html[data-theme="paper"] .tool-btn rule above, which the
+   grouped rail overrides. Left alone — it still carries the active and
+   danger colours.) */
 
 /* ─── Paper theme · monochrome icons (?icons=mono) ──────────────────────────
    ?icons=colour goes back.
@@ -5773,3 +5779,4 @@ html[data-theme="paper"] .squad-row.is-gk .squad-num { color: var(--accent-ink);
   font-size: 11px; line-height: 1.5; color: var(--text-muted);
   padding: var(--space-2) 0;
 }
+
