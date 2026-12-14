@@ -38,7 +38,7 @@ import './features/notes.js';
 import './features/theme-feedback.js';
 import { maybeInviteNewUX } from './features/newux-invite.js?v=6';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=5';
-import { initSquadList, renderSquadList } from './features/squad-list.js?v=2';
+import { initSquadList, renderSquadList } from './features/squad-list.js?v=3';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=1';
 import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
@@ -7513,7 +7513,11 @@ onAuthChange(async (user) => {
   // properties at a glance (they were previously collapsed, which hid them from
   // anyone who hadn't already explored the app). Users can still collapse them,
   // and any saved preference is respected. Add a key here to default-collapse it.
-  const DEFAULT_COLLAPSED = new Set();
+  // Squad is the one section here with nothing to show until the board has
+  // players on it: folded, it costs one heading; open, it costs the hint plus
+  // an empty-state line for a list that is empty. The first player placed is
+  // what makes it worth the space, and squad-list.js opens it then.
+  const DEFAULT_COLLAPSED = new Set(['squad']);
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch {}
 
@@ -7542,6 +7546,22 @@ onAuthChange(async (user) => {
       } catch {}
     });
   });
+
+  // Open a section the user has never ruled on. Only the Squad list uses this
+  // so far: it is default-collapsed above because an empty list is worth no
+  // space, and the first player on the board is the event that changes that.
+  // A stored preference is an answer either way, so it is never overridden —
+  // a coach who folded Squad away keeps it folded when players arrive.
+  window.__autoOpenPanelSection = function (key) {
+    let pref;
+    try { pref = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')[key]; } catch {}
+    if (pref !== undefined) return;
+    const h3 = document.querySelector(`h3.collapsible[data-collapse="${key}"]`);
+    const body = document.querySelector(`[data-collapse-body="${key}"]`);
+    if (!h3 || !body) return;
+    h3.classList.remove('collapsed');
+    body.classList.remove('collapsed');
+  };
 })();
 
 // ─── Live landing trust stats ───────────────────────────────────────────────

@@ -131,6 +131,12 @@ export function renderSquadList() {
   _host.style.display = '';
   if (empty) empty.style.display = 'none';
 
+  // The section is default-collapsed (app.js DEFAULT_COLLAPSED) because an
+  // empty list is worth no panel space. Players on the board is what changes
+  // that, and this is the one place that knows it happened. Idempotent, and a
+  // no-op once the coach has set the section themselves either way.
+  window.__autoOpenPanelSection?.('squad');
+
   _host.innerHTML = players.map(g => {
     const num = g.dataset.label || '';
     const name = g.dataset.playerName || '';

@@ -195,6 +195,10 @@
     white-space: nowrap; margin-bottom: 4px; z-index: 5;
   }
   .chart-bar:hover .tooltip, .ke-slot:hover .tooltip { display: block; }
+  /* A day with no sign-ups is a real answer, and .chart-bar floors every bar
+     at 2% of the plot so it stays hoverable — in green that reads as a small
+     count. Zero days take the track grey instead, so zero looks like zero. */
+  .chart-bar.is-zero { background: rgba(255,255,255,0.08); }
 
   /* Key Event Trend line chart */
   .ke-plot { position: relative; height: 120px; margin-top: 12px; }
@@ -526,6 +530,19 @@
        rendered by applyDateFilter() into its id, so living in another tab
        changes nothing but the markup. -->
   <div class="tab-content" id="tab-acquisition">
+    <!-- Sign-ups per day. Deliberately a FIXED trailing 14 days rather than the
+         From/To window, for the same reason Weekly Active Coaches is: the
+         question is whether the funnel moved this fortnight, and clipping the
+         series to the picker would make its shape unreadable the moment the
+         range is widened. The caveat is stated in the foot line, not implied. -->
+    <div class="section" data-sec="signups-daily">
+      <div class="section-header"><span class="icon">&#128197;</span> Sign-ups per Day: New coaches, last 14 days</div>
+      <div class="chart-container">
+        <div class="chart-bars" id="signup-day-bars"></div>
+        <div class="chart-labels" id="signup-day-labels"></div>
+        <div id="signup-day-foot" style="color:#888;font-size:11px;margin-top:10px"></div>
+      </div>
+    </div>
     <div class="section" data-sec="signup-sources">
       <div class="section-header"><span class="icon">&#128228;</span> Sign-up Sources: Where new coaches came from</div>
       <div id="signup-sources"></div>
@@ -1048,6 +1065,7 @@ window.applyDateFilter = function() {
   renderSignupDevices(allUsersFiltered, startMs, endMs);
   renderTrafficSources(startStr, endStr);
   renderWau();
+  renderSignupsPerDay();
   renderUserStats(filteredUsers, filteredSessions, allUsersFiltered, filteredActions, activeUids, signUps);
   renderSessionStats(filteredSessions, filteredActions);
   renderFeatureStats(filteredActions, activeUids.size);
@@ -2917,6 +2935,70 @@ function renderChart(sessions, startStr, endStr) {
     barsEl.innerHTML += `<div class="chart-bar" style="height:${Math.max(pct, 2)}%"><div class="tooltip">${weekday} ${dayLabel}: ${b.count} sessions, ${b.uniqueUsers.size} coaches</div></div>`;
     labelsEl.innerHTML += `<span>${i % showEvery === 0 ? dayLabel.slice(3) : ''}</span>`;
   });
+}
+
+// ─── Sign-ups per Day (Acquisition) ─────────────────────────────────────────
+// New accounts per calendar day, keyed on u.firstSeen, over a FIXED trailing
+// 14 days — independent of the From/To filter (see the markup comment). Local
+// dates via localDateStr, the same helper the Sessions chart uses, so a
+// sign-up just before midnight lands on the day the coach experienced.
+// Respects "Exclude me" like every other number on the page.
+const SIGNUP_DAYS = 14;
+
+function renderSignupsPerDay() {
+  const barsEl = document.getElementById('signup-day-bars');
+  const labelsEl = document.getElementById('signup-day-labels');
+  const footEl = document.getElementById('signup-day-foot');
+  if (!barsEl || !labelsEl || !footEl) return;
+
+  const excludeMe = document.getElementById('exclude-me')?.checked;
+  const adminUids = excludeMe
+    ? new Set((_allUsers || []).filter(u => ADMIN_EMAILS.includes(u.email)).map(u => u.uid))
+    : new Set();
+
+  // Lay the 14 buckets down first, so a day nobody signed up on is a zero in
+  // the series rather than a column that silently isn't there.
+  const buckets = [];
+  const byKey = {};
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  for (let i = SIGNUP_DAYS - 1; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const b = { key: localDateStr(d), count: 0 };
+    byKey[b.key] = b;
+    buckets.push(b);
+  }
+
+  (_allUsers || []).forEach(u => {
+    if (!u.firstSeen || adminUids.has(u.uid)) return;
+    const b = byKey[localDateStr(new Date(u.firstSeen))];
+    if (b) b.count++;
+  });
+
+  const maxCount = Math.max(1, ...buckets.map(b => b.count));
+  barsEl.innerHTML = buckets.map(b => {
+    const pct = (b.count / maxCount) * 100;
+    const weekday = new Date(b.key + 'T12:00:00').toLocaleDateString('en', { weekday: 'short' });
+    return `<div class="chart-bar${b.count ? '' : ' is-zero'}" style="height:${Math.max(pct, 2)}%">` +
+           `<div class="tooltip">${weekday} ${b.key.slice(5)}: ${b.count} sign-up${b.count === 1 ? '' : 's'}</div>` +
+           `</div>`;
+  }).join('');
+  labelsEl.innerHTML = buckets.map(b => `<span>${b.key.slice(8)}</span>`).join('');
+
+  const total = buckets.reduce((acc, b) => acc + b.count, 0);
+  const last7 = buckets.slice(-7).reduce((acc, b) => acc + b.count, 0);
+  const prev7 = buckets.slice(0, 7).reduce((acc, b) => acc + b.count, 0);
+  const best = buckets.reduce((a, b) => (b.count > a.count ? b : a), buckets[0]);
+  // Week-on-week only when there is a base to compare against: 0 -> 3 is not
+  // "+300%", and printing one would be the chart's first lie.
+  const delta = prev7
+    ? ` (${last7 >= prev7 ? '+' : ''}${Math.round(((last7 - prev7) / prev7) * 100)}% vs the 7 before)`
+    : '';
+  footEl.textContent = `${total} sign-up${total === 1 ? '' : 's'} in ${SIGNUP_DAYS} days`
+    + ` \u00b7 ${(total / SIGNUP_DAYS).toFixed(1)}/day`
+    + ` \u00b7 last 7 days ${last7}${delta}`
+    + (best.count ? ` \u00b7 best day ${best.key.slice(5)} with ${best.count}` : '')
+    + ' \u00b7 by account creation date \u00b7 independent of the date filter above'
+    + (excludeMe ? ' \u00b7 admin accounts excluded' : '');
 }
 
 // ─── Weekly Active Coaches (WAU) ────────────────────────────────────────────
