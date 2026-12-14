@@ -38,7 +38,7 @@ import './features/notes.js';
 import './features/theme-feedback.js';
 import { maybeInviteNewUX } from './features/newux-invite.js?v=6';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=5';
-import { initSquadList, renderSquadList } from './features/squad-list.js?v=3';
+import { initSquadList, renderSquadList } from './features/squad-list.js?v=4';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=1';
 import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
@@ -7547,15 +7547,18 @@ onAuthChange(async (user) => {
     });
   });
 
-  // Open a section the user has never ruled on. Only the Squad list uses this
-  // so far: it is default-collapsed above because an empty list is worth no
-  // space, and the first player on the board is the event that changes that.
-  // A stored preference is an answer either way, so it is never overridden —
-  // a coach who folded Squad away keeps it folded when players arrive.
-  window.__autoOpenPanelSection = function (key) {
-    let pref;
-    try { pref = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')[key]; } catch {}
-    if (pref !== undefined) return;
+  // Open a section from code. Only the Squad list uses this so far: it is
+  // default-collapsed above because an empty list is worth no panel space,
+  // and a team arriving on the board is what changes that.
+  //
+  // It deliberately does NOT check the stored preference. A coach cannot ask
+  // for a section they have never seen open, so honouring an old collapse
+  // here would hide the feature from exactly the people who have not found
+  // it yet. What keeps this from nagging is the CALLER, not this function:
+  // squad-list.js fires it only on the empty -> team transition, so a coach
+  // who folds Squad away keeps it folded while they work, and a preference
+  // still decides what they get on the next page load.
+  window.__openPanelSection = function (key) {
     const h3 = document.querySelector(`h3.collapsible[data-collapse="${key}"]`);
     const body = document.querySelector(`[data-collapse-body="${key}"]`);
     if (!h3 || !body) return;

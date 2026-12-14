@@ -26,6 +26,12 @@ let _undoPushed = false;
 let _host = null;
 let _trackedOpen = false;
 
+// Was this team's list empty the last time we drew it? Keyed by team context,
+// so flipping the Home/Away pill between two teams that both already have
+// players is not mistaken for a team arriving. Starts empty, which means
+// "empty" — so a board that loads with a team on it counts as the transition.
+const _wasEmpty = new Map();
+
 function teamPlayers() {
   if (!S.playersLayer) return [];
   return Array.from(
@@ -125,17 +131,27 @@ export function renderSquadList() {
     _host.innerHTML = '';
     _host.style.display = 'none';
     if (empty) empty.style.display = '';
+    _wasEmpty.set(S.teamContext, true);
     return;
   }
 
   _host.style.display = '';
   if (empty) empty.style.display = 'none';
 
-  // The section is default-collapsed (app.js DEFAULT_COLLAPSED) because an
-  // empty list is worth no panel space. Players on the board is what changes
-  // that, and this is the one place that knows it happened. Idempotent, and a
-  // no-op once the coach has set the section themselves either way.
-  window.__autoOpenPanelSection?.('squad');
+  // A team has just arrived on an empty board — a formation placed, an
+  // analysis loaded, the first player dragged on. The section is collapsed by
+  // default (app.js DEFAULT_COLLAPSED) because an empty list is worth no panel
+  // space, so without this the list a coach has never seen stays a closed
+  // heading and the feature goes undiscovered.
+  //
+  // Only on the transition, and only for THIS team. That is what keeps it from
+  // nagging: fold Squad away and it stays folded while you work — adding a
+  // twelfth player, renaming, undoing, flipping Home/Away between two teams
+  // that both have players. Insert a team into an empty side and it opens
+  // again, which is the one moment worth spending the interruption on.
+  const first = _wasEmpty.get(S.teamContext) !== false;
+  _wasEmpty.set(S.teamContext, false);
+  if (first) window.__openPanelSection?.('squad');
 
   _host.innerHTML = players.map(g => {
     const num = g.dataset.label || '';
