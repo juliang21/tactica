@@ -23,6 +23,15 @@ const RING_CLASS = 'squad-focus-ring';
 // full team sheet wants a single Cmd+Z to undo "I named the team", not
 // eighty-odd of them to walk back through the letters.
 let _undoPushed = false;
+
+// How many names this burst actually changed, and whether a paste did it.
+// The burst, not the keystroke, is the unit: one edit event per visit to the
+// list. Zero means the coach tabbed through and typed nothing — and a burst
+// that changed nothing must report nothing, because trackElementEdited bumps
+// the interaction counter behind analysis_started, and three empty visits
+// would otherwise manufacture an engaged session out of no engagement.
+let _namedThisBurst = 0;
+let _pastedThisBurst = false;
 let _host = null;
 let _trackedOpen = false;
 
@@ -213,7 +222,11 @@ function onPaste(e) {
     filled++;
   });
 
-  trackElementEdited('player', 'squad_paste');
+  // No edit event here: the burst fires exactly one on focusout, and it will
+  // carry the squad_paste property because of the flag. Firing one here too
+  // would bump the interaction counter twice for a single paste.
+  _namedThisBurst += filled;
+  _pastedThisBurst = true;
   window._trackFeatureEvent?.('squad_list_paste', { rows: filled, lines: lines.length });
 
   // Land the caret past what was pasted, so a shorter sheet can be finished
@@ -239,6 +252,7 @@ export function initSquadList() {
     if (!g) return;
     pushUndoOnce();
     setName(g, input.value);
+    _namedThisBurst++;
   });
 
   _host.addEventListener('keydown', e => {
@@ -276,7 +290,19 @@ export function initSquadList() {
       if (_host.contains(document.activeElement)) return;
       clearRings();
       _undoPushed = false;      // next burst gets its own undo entry
-      trackElementEdited('player', 'squad_names');
+      if (_namedThisBurst) {
+        // GA keeps the two paths apart under the property it already used.
+        trackElementEdited('player', _pastedThisBurst ? 'squad_paste' : 'squad_names');
+        // Firestore, so the admin can tell a coach who NAMED a team from one
+        // who only tabbed through the list. squad_list_used answers "was it
+        // opened"; this answers "did it do its job".
+        window._trackFeatureEvent?.('squad_list_named', {
+          names: _namedThisBurst,
+          method: _pastedThisBurst ? 'paste' : 'typed',
+        });
+      }
+      _namedThisBurst = 0;
+      _pastedThisBurst = false;
     }, 0);
   });
 

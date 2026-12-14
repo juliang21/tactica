@@ -1521,6 +1521,20 @@ const FEATURE_CONFIGS_TACTICAL = [
     { label: 'Notes Opened', action: 'feature_notes_open', metaKey: null, filterFn: inMode('pitch') },
     { label: 'Notes Saved', action: 'feature_notes_save', metaKey: null, filterFn: inMode('pitch') },
   ]},
+  // Squad list (Edit Team ▸ Squad), shipped 13 Dec 2026. Read the three rows
+  // as a funnel, not as three features: Opened is anyone who put a caret in
+  // the list, Named is the bursts that actually changed a name, Pasted is the
+  // team sheets dropped in whole. Opened well above Named means coaches find
+  // it and it does not pay off; Named without Pasted means Tab is the path
+  // the coach who asked for this actually takes.
+  //
+  // Counts start at zero on 14 Dec 2026 — there is no backfill, and the two
+  // older events (squad_list_used, squad_list_paste) start at 13 Dec.
+  { label: 'Squad List', isGroup: true, children: [
+    { label: 'List opened', action: 'squad_list_used', metaKey: null, filterFn: inMode('pitch') },
+    { label: 'Names entered', action: 'squad_list_named', metaKey: null, filterFn: inMode('pitch') },
+    { label: 'Team sheet pasted', action: 'squad_list_paste', metaKey: null, filterFn: inMode('pitch') },
+  ]},
   { label: 'Toolbar Toggle', action: 'feature_toolbar_toggle', metaKey: 'type', filterFn: inMode('pitch') },
 ];
 
