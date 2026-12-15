@@ -1284,12 +1284,20 @@ function createHandle(ns, hx, hy, which, cursor) {
     hit.setAttribute('stroke', 'none');
     g.appendChild(hit);
   }
-  // Visible handle
-  const c = document.createElementNS(ns, 'circle');
-  c.setAttribute('cx', hx); c.setAttribute('cy', hy);
-  c.setAttribute('r', isMobile ? '10' : '6');
-  c.setAttribute('fill', 'rgba(201,169,98,0.4)');
-  c.setAttribute('stroke', '#C9A962'); c.setAttribute('stroke-width', '1.5');
+  // Visible handle. A white square with a thin blue edge — the grab mark every
+  // other editor draws, so a coach who has used one already knows it resizes.
+  // The tan circles it replaces read as part of the drawing: round like the
+  // players and cones around them, and in a pitch-ish colour, so on a busy
+  // board they were another thing ON the pitch rather than chrome above it.
+  // White belongs to no element type here, which is what makes it chrome.
+  const c = document.createElementNS(ns, 'rect');
+  c.setAttribute('class', 'handle-mark');
+  const side = isMobile ? 18 : 10;
+  c.setAttribute('x', hx - side / 2); c.setAttribute('y', hy - side / 2);
+  c.setAttribute('width', side); c.setAttribute('height', side);
+  c.setAttribute('rx', '1.5');
+  c.setAttribute('fill', '#FFFFFF');
+  c.setAttribute('stroke', '#4F9CF9'); c.setAttribute('stroke-width', '1.5');
   g.appendChild(c);
   g.addEventListener('mousedown', handleDown);
   g.addEventListener('touchstart', handleDown, { passive: false });
@@ -1323,7 +1331,9 @@ export function showArrowHandles(el) {
 
   // Curve handle (different color to distinguish)
   const curveH = createHandle(ns, cp.x, cp.y, 'curve');
-  curveH.querySelector('circle:not([fill="transparent"])').setAttribute('fill', '#C9A962');
+  // Filled rather than hollow: same square as the endpoints, so it reads as the
+  // same kind of control, but not mistakable for one of them.
+  curveH.querySelector('.handle-mark')?.setAttribute('fill', '#4F9CF9');
   handleGroup.appendChild(curveH);
 
   S.svg.appendChild(handleGroup);
@@ -1788,14 +1798,26 @@ export function removeHandles() {
 }
 
 
-// Move a handle (group or circle) to a new position
+// Centre a handle mark on a point. Squares anchor by their top-left corner and
+// circles by their middle, and every mover below would otherwise need to know
+// which it is holding — including the rotate handle, whose own circles are not
+// made by createHandle and still have to move.
+export function placeHandleMark(n, x, y) {
+  if (!n) return;
+  if (n.tagName === 'rect') {
+    const w = parseFloat(n.getAttribute('width')) || 0;
+    const h = parseFloat(n.getAttribute('height')) || 0;
+    n.setAttribute('x', x - w / 2); n.setAttribute('y', y - h / 2);
+  } else {
+    n.setAttribute('cx', x); n.setAttribute('cy', y);
+  }
+}
+
+// Move a handle (group, circle or square) to a new position
 function moveHandleTo(h, x, y) {
   if (!h) return;
-  if (h.tagName === 'circle') {
-    h.setAttribute('cx', x); h.setAttribute('cy', y);
-  } else {
-    h.querySelectorAll('circle').forEach(c => { c.setAttribute('cx', x); c.setAttribute('cy', y); });
-  }
+  if (h.tagName === 'circle' || h.tagName === 'rect') { placeHandleMark(h, x, y); return; }
+  h.querySelectorAll('circle, rect.handle-mark').forEach(n => placeHandleMark(n, x, y));
 }
 
 function onTagHandleDrag(el, pt) {
@@ -1851,9 +1873,9 @@ export function updateHandlePositions(el) {
     const hStart = handleGroup.children[0];
     const hEnd = handleGroup.children[1];
     const hCurve = handleGroup.children[2];
-    if (hStart) hStart.querySelectorAll('circle').forEach(c => { c.setAttribute('cx', p1.x); c.setAttribute('cy', p1.y); });
-    if (hEnd) hEnd.querySelectorAll('circle').forEach(c => { c.setAttribute('cx', p2.x); c.setAttribute('cy', p2.y); });
-    if (hCurve) hCurve.querySelectorAll('circle').forEach(c => { c.setAttribute('cx', cp.x); c.setAttribute('cy', cp.y); });
+    if (hStart) hStart.querySelectorAll('circle, rect.handle-mark').forEach(n => placeHandleMark(n, p1.x, p1.y));
+    if (hEnd) hEnd.querySelectorAll('circle, rect.handle-mark').forEach(n => placeHandleMark(n, p2.x, p2.y));
+    if (hCurve) hCurve.querySelectorAll('circle, rect.handle-mark').forEach(n => placeHandleMark(n, cp.x, cp.y));
   } else if (type === 'zone') {
     const cx = parseFloat(el.dataset.cx), cy = parseFloat(el.dataset.cy);
     const hw = parseFloat(el.dataset.hw || '30');

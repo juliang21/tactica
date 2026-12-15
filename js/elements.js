@@ -1423,14 +1423,21 @@ export function rewrapHeadline(g) {
 }
 
 // ─── Add Shadow/Zone ──────────────────────────────────────────────────────────
-export function addShadow(x, y, type) {
+// opts.fromClick: the coach just clicked an empty bit of pitch to place this.
+// A zone is the one element whose size is part of what it means — you point at
+// the corner of the space you have in mind, not at its middle — and centring it
+// on the click put half the box somewhere nobody asked for, over the touchline
+// as often as not. Every other caller (loading a save, pasting, swapping a
+// zone's shape) passes a centre it already knows and must keep it.
+export function addShadow(x, y, type, opts) {
   const id = 'shadow-' + S.nextObjectId();
   const ns = 'http://www.w3.org/2000/svg';
   const g = document.createElementNS(ns, 'g');
   g.setAttribute('id', id); g.dataset.type = type;
-  g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = '1'; g.dataset.rotation = '0';
   const defHw = type === 'shadow-rect' ? 80 : 55;
   const defHh = type === 'shadow-rect' ? 45 : 30;
+  if (opts && opts.fromClick) { x += defHw; y += defHh; }
+  g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = '1'; g.dataset.rotation = '0';
   g.dataset.hw = String(defHw); g.dataset.hh = String(defHh);
   g.dataset.zoneLabel = '';
 

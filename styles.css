@@ -5859,7 +5859,12 @@ html[data-bar="float"] .float-bar {
   z-index: 900;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  /* One gap for the whole column. It used to be 4px with an extra 8 bolted on
+     at three "cluster" starts, so the eye met 12, 4, 4, 12, 4, 4, 4, 12 going
+     down — grouping by spacing, in a column where the flyouts already do the
+     grouping. Eight everywhere, and the separator above Undo earns its break
+     by being a drawn line rather than by stealing room from its neighbours. */
+  gap: var(--space-2);
   padding: var(--space-2);
   background: var(--panel);
   border: 1px solid var(--border);
@@ -5948,10 +5953,15 @@ html[data-bar="float"] .float-bar-btn.danger:hover { background: rgba(179, 38, 3
    ink doing it, which matters most on a bar floating over a pitch.
    Four bands: Select, then what you place (Players, Ball, Elements), then
    what you draw over it (Zones, Highlight, Markup), then Animate. */
-html[data-bar="float"] .float-bar-btn.starts-cluster { margin-top: var(--space-2); }
+/* .starts-cluster keeps its name and its job elsewhere; here it no longer
+   adds space, because the column's own gap is now the only thing setting
+   distance between buttons. */
+html[data-bar="float"] .float-bar-btn.starts-cluster { margin-top: 0; }
 
 html[data-bar="float"] .float-bar-sep {
-  height: 1px; margin: var(--space-1) var(--space-2);
+  /* No vertical margin: the column gap puts the same 8px above and below it
+     as between any two buttons. */
+  height: 1px; margin: 0 var(--space-2);
   background: var(--border);
 }
 /* --border is #2e2e2e, which was a readable hairline on the old #1a1a1a bar

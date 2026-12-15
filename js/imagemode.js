@@ -537,8 +537,8 @@ function _bindMiniPitchInteraction(svgEl) {
     else if (S.tool === 'ball') placed = addBall(pt.x, pt.y);
     else if (S.tool === 'cone') placed = addCone(pt.x, pt.y);
     else if (S.tool === 'referee') placed = addReferee(pt.x, pt.y);
-    else if (S.tool === 'shadow-circle') placed = addShadow(pt.x, pt.y, 'shadow-circle');
-    else if (S.tool === 'shadow-rect') placed = addShadow(pt.x, pt.y, 'shadow-rect');
+    else if (S.tool === 'shadow-circle') placed = addShadow(pt.x, pt.y, 'shadow-circle', { fromClick: true });
+    else if (S.tool === 'shadow-rect') placed = addShadow(pt.x, pt.y, 'shadow-rect', { fromClick: true });
     else if (S.tool === 'spotlight') placed = addSpotlight(pt.x, pt.y);
     else if (S.tool === 'textbox') placed = addTextBox(pt.x, pt.y);
     else if (S.tool === 'headline') placed = addHeadline(pt.x, pt.y);
