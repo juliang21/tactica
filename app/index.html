@@ -824,38 +824,6 @@ try {
             <span class="coach-tools-desc" data-i18n="ui.ct-analyses-desc">Every board and photo you have saved</span>
           </span>
         </button>
-        <!-- Drills and sessions share one page — two sections of the Session
-             Builder landing, one above the other. They get a row each anyway,
-             because "where are my drills" and "where are my sessions" are
-             different questions, and the row scrolls to the half that answers
-             the one asked. -->
-        <button class="coach-tools-row" onclick="coachToolsLibrary('drills')">
-          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 6h5M5.5 9h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span>
-          <span class="coach-tools-body">
-            <span class="coach-tools-name"><span data-i18n="ui.ct-drills">My Drills</span></span>
-            <span class="coach-tools-desc" data-i18n="ui.ct-drills-desc">Every drill you have built</span>
-          </span>
-        </button>
-        <button class="coach-tools-row" onclick="coachToolsLibrary('sessions')">
-          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg></span>
-          <span class="coach-tools-body">
-            <span class="coach-tools-name"><span data-i18n="ui.ct-sessions">My Sessions</span></span>
-            <span class="coach-tools-desc" data-i18n="ui.ct-sessions-desc">Full sessions you have planned</span>
-          </span>
-        </button>
-        <!-- Other coaches' work, so it is its own heading rather than part of
-             "Your work". Shown only where the landing's own library card is:
-             that card is the gate, and this reads it rather than keeping a
-             second copy of who may see the library. -->
-        <div class="coach-tools-divider" id="coach-tools-browse-divider"></div>
-        <p class="coach-tools-sec" id="coach-tools-browse-sec" data-i18n="ui.ct-browse">Browse</p>
-        <a class="coach-tools-row" id="coach-tools-library" href="/drills-review.html" onclick="coachToolsLibraryLink()">
-          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg></span>
-          <span class="coach-tools-body">
-            <span class="coach-tools-name"><span data-i18n="ui.drill-library">Drill Library</span></span>
-            <span class="coach-tools-desc" data-i18n="ui.ct-library-desc">Drills other coaches have published, ready to copy</span>
-          </span>
-        </a>
       </div>
     </div>
   </div>
@@ -1216,14 +1184,14 @@ try {
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M11 11l3 3"/></svg>
           <input type="text" id="training-search" placeholder="Search drills and sessions by name, category or objective…" data-i18n-attr="placeholder:sb.searchPlaceholder" oninput="filterTrainingLibrary(this.value)">
         </div>
-        <div class="training-library-section" id="training-section-drills">
+        <div class="training-library-section">
           <div class="training-library-header">
             <h2 class="training-library-title" data-i18n="sb.myDrills">My Drills</h2>
           </div>
           <div class="training-empty" data-i18n-html="sb.noDrills">No drills yet. Click <strong data-i18n="ui.new-drill">New Drill</strong> above to create your first one.</div>
         </div>
 
-        <div class="training-library-section" id="training-section-sessions">
+        <div class="training-library-section">
           <div class="training-library-header">
             <h2 class="training-library-title" data-i18n="sb.mySessions">My Sessions</h2>
           </div>
@@ -3507,15 +3475,15 @@ try {
   </div>
 </div>
 
-<script type="module" src="/js/i18n.js?v=14"></script>
-<script type="module" src="/js/app.js?v=189"></script>
+<script type="module" src="/js/i18n.js?v=13"></script>
+<script type="module" src="/js/app.js?v=188"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one
   // file and one script tag. It runs after app.js because it is after it in
   // source order and both are modules (deferred, ordered).
   if (document.documentElement.getAttribute('data-bar') === 'float') {
-    const { initFloatBar } = await import('/js/features/float-bar.js?v=40');
+    const { initFloatBar } = await import('/js/features/float-bar.js?v=39');
     const go = () => initFloatBar();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
     else go();

@@ -274,13 +274,6 @@ const STRINGS = {
     'ui.ct-image-desc': "Draw lines, zones and highlights over a match photo",
     'ui.ct-session-desc': "Build a session from your drills, and the shared library",
     'ui.ct-analyses-desc': "Every board and photo you have saved",
-    'ui.ct-drills': 'My Drills',
-    'ui.ct-sessions': 'My Sessions',
-    'ui.ct-drills-desc': 'Every drill you have built',
-    'ui.ct-sessions-desc': 'Full sessions you have planned',
-    'ui.ct-browse': 'Browse',
-    'ui.drill-library': 'Drill Library',
-    'ui.ct-library-desc': 'Drills other coaches have published, ready to copy',
     "ui.ball-plain": "Plain",
     "ui.ball-classic": "Classic",
     "ui.ball-ghost": "Ghost",
@@ -602,7 +595,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=5`)
+  const p = import(`./i18n/${lang}.js?v=4`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);
