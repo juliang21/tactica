@@ -5906,8 +5906,28 @@ html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn.active {
   background: var(--accent);
   color: var(--on-accent);
 }
+/* ...and then the two collided again, from the other direction. Accent was
+   saying two different things at once: "this tool is armed" on Ball, and
+   "this menu is open" on Highlight. Arm the ball, open a flyout to browse,
+   and two buttons are lit in the same green with no way to tell which one
+   the next click acts on.
+
+   Open is not a kind of selected — it is a menu being shown. It gets a
+   surface lift instead, and accent now means exactly one thing in this bar:
+   where the armed tool is. A group whose flyout holds that tool wears it
+   too (.has-active), so arming Spotlight keeps Highlight lit after the
+   flyout closes, which is the one thing the old paint could never say. */
 html[data-bar="float"] .float-bar-btn.is-open {
-  background: var(--accent); color: var(--on-accent);
+  background: var(--panel2);
+  color: var(--text);
+}
+html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn.is-open {
+  background: rgba(255,255,255,0.10);
+}
+html[data-theme="paper"][data-bar="float"] .float-bar-group.has-active,
+html:not([data-theme="paper"])[data-bar="float"] .float-bar-group.has-active {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 /* Fix 4: these are real <button>s over a canvas, so the UA focus ring was a
@@ -5933,6 +5953,13 @@ html[data-bar="float"] .float-bar-btn.starts-cluster { margin-top: var(--space-2
 html[data-bar="float"] .float-bar-sep {
   height: 1px; margin: var(--space-1) var(--space-2);
   background: var(--border);
+}
+/* --border is #2e2e2e, which was a readable hairline on the old #1a1a1a bar
+   and all but vanished when the bar lifted to #242424 — 1.09:1. The divider
+   is the only thing separating Undo and Clear All from the tools, so it has
+   to survive the new surface. */
+html:not([data-theme="paper"])[data-bar="float"] .float-bar-sep {
+  background: rgba(255,255,255,0.16);
 }
 
 html[data-bar="float"] .float-panel {

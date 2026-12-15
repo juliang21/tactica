@@ -445,23 +445,41 @@ function syncGroupVisibility() {
   });
 }
 
+// A group button wears the armed tool's colour when that tool is one of its
+// own. ui.js arms and disarms by toggling .active on the real buttons, which
+// now live inside the flyouts, so the bar has no way to know unless it reads
+// them — hence the class half of the observer below.
+function syncActiveGroups() {
+  GROUPS.forEach(g => {
+    if (!g.panel || !g.btn || g.direct) return;
+    const armed = !!g.panel.querySelector('.tool-btn.active');
+    g.btn.classList.toggle('has-active', armed);
+  });
+}
+
 function watchModeChanges() {
   const obs = new MutationObserver(() => {
     if (_syncQueued) return;
     _syncQueued = true;
-    requestAnimationFrame(() => { _syncQueued = false; syncGroupVisibility(); });
+    requestAnimationFrame(() => {
+      _syncQueued = false;
+      syncGroupVisibility();
+      syncActiveGroups();
+    });
   });
   // Only the REAL buttons are observed. syncGroupVisibility writes to the
   // synthetic rows and to the bar buttons, and observing those would have it
-  // retrigger itself forever.
+  // retrigger itself forever. syncActiveGroups writes only to group buttons,
+  // which are likewise not observed, so 'class' is safe to watch here.
   GROUPS.forEach(g => {
     if (!g.panel) return;
     g.panel.querySelectorAll('.tool-btn').forEach(b => {
       if (b.dataset.zonePurposeBtn || b.dataset.arrowTypeBtn) return;
-      obs.observe(b, { attributes: true, attributeFilter: ['style'] });
+      obs.observe(b, { attributes: true, attributeFilter: ['style', 'class'] });
     });
   });
   syncGroupVisibility();
+  syncActiveGroups();
 }
 
 export function initFloatBar() {
