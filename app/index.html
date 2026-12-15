@@ -133,16 +133,31 @@ try {
       document.documentElement.setAttribute('data-cols', '2');
     }
   } catch (e) {}
-  // Second open question, same contract as ?cols: it gets folded in and
-  // deleted once answered. A floating one-column bar of grouped icons, with
-  // the rail gone entirely.
+  // Answered: the floating one-column bar of grouped icons is the default.
+  // What is left of the flag is the way back — ?bar=rail, or setBar('rail')
+  // — and that goes when the rail itself does.
+  //
+  // A flag in localStorage is per browser profile, so opting in on one
+  // machine said nothing about any other; that is why this had to become a
+  // default rather than stay a flag.
+  //
+  // Desktop only. On a phone the rail is not a column at all — it is the
+  // horizontal strip along the bottom — and the float bar replaces it with a
+  // 62px column down the side: 43% of the pitch gone (367x520 -> 277x392 at
+  // 375px wide) along with the undo/delete/colour row. The phone keeps what
+  // it has until a float bar is drawn for it.
+  var _bq = null, _barPref = null;
+  try { _bq = new URLSearchParams(location.search).get('bar'); } catch (e) {}
   try {
-    var bq = new URLSearchParams(location.search).get('bar');
-    if (bq === 'float' || bq === 'rail') localStorage.setItem('tactica-bar', bq);
-    if (localStorage.getItem('tactica-bar') === 'float') {
-      document.documentElement.setAttribute('data-bar', 'float');
-    }
+    if (_bq === 'float' || _bq === 'rail') localStorage.setItem('tactica-bar', _bq);
+    _barPref = localStorage.getItem('tactica-bar');
   } catch (e) {}
+  // The URL wins over the stored preference; a storage that throws (private
+  // windows) falls through to the default rather than to the old rail.
+  var _wantsRail = _bq === 'rail' || (_bq !== 'float' && _barPref === 'rail');
+  if (!_wantsRail && window.innerWidth > 768) {
+    document.documentElement.setAttribute('data-bar', 'float');
+  }
   window.setBar = function (name) {
     var float = name === 'float';
     if (float) document.documentElement.setAttribute('data-bar', 'float');
