@@ -2488,7 +2488,14 @@ body.image-mode #pitch-wrap::-webkit-scrollbar-thumb:hover { background: rgba(va
   padding: 6px 2px; transition: color 0.15s;
 }
 .topbar-signin-link:hover { color: var(--text); }
-.topbar-export-btn {
+/* Save Drill and Save Session are the drill editor's primary action, so they
+   are this button, not a near-copy of it. They used to be an 8px rectangle in
+   mint at 12px type, defined over in training.css — which meant the pill pass
+   both themes got never reached them, and the drill editor's corner read as a
+   different product from the board's. Sharing the selector is what keeps them
+   from drifting apart again. */
+.topbar-export-btn,
+.topbar-drill-save-btn {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 0 16px; height: 36px;
   background: #B8E022; color: #0a0b0c;
@@ -2498,8 +2505,10 @@ body.image-mode #pitch-wrap::-webkit-scrollbar-thumb:hover { background: rgba(va
   transition: background 0.15s, box-shadow 0.15s;
   box-shadow: 0 4px 16px rgba(184, 224, 34, 0.2);
 }
-.topbar-export-btn:hover { background: #a7cc1e; box-shadow: 0 4px 22px rgba(184, 224, 34, 0.3); }
-.topbar-export-btn svg { stroke: #0a0b0c; }
+.topbar-export-btn:hover,
+.topbar-drill-save-btn:hover { background: #a7cc1e; box-shadow: 0 4px 22px rgba(184, 224, 34, 0.3); }
+.topbar-export-btn svg,
+.topbar-drill-save-btn svg { stroke: #0a0b0c; }
 
 /* Unsaved-work indicator: quiet amber dot on the topbar Save button */
 #topbar-save-btn { position: relative; }
@@ -2635,7 +2644,8 @@ body.tool-select:not(.shared-view) #mp-players-layer [data-type]:active {
 }
 .modal-btn.export-cancel { width: 100%; margin-top: var(--space-2); flex: none; }
 
-.topbar-share-btn {
+.topbar-share-btn,
+.topbar-drill-back-btn {
   display: inline-flex; align-items: center; gap: var(--space-2);
   padding: 0 var(--space-3); height: 36px;
   background: rgba(30, 30, 40, 0.6); color: var(--text);
@@ -2645,8 +2655,10 @@ body.tool-select:not(.shared-view) #mp-players-layer [data-type]:active {
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
-.topbar-share-btn:hover { background: rgba(45, 45, 58, 0.75); border-color: rgba(var(--ink-rgb), 0.2); color: var(--text); }
-.topbar-share-btn svg { stroke: currentColor; opacity: 0.9; }
+.topbar-share-btn:hover,
+.topbar-drill-back-btn:hover { background: rgba(45, 45, 58, 0.75); border-color: rgba(var(--ink-rgb), 0.2); color: var(--text); }
+.topbar-share-btn svg,
+.topbar-drill-back-btn svg { stroke: currentColor; opacity: 0.9; }
 @keyframes menuFadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 .app-menu-user-info { padding: 10px 14px; }
 .app-menu-user-name { display: block; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 600; color: var(--text); }
@@ -3875,9 +3887,13 @@ body.shared-drill-view #feedback-bubble { display: none !important; }
   .topbar-right { top: 10px; right: 10px; gap: 6px; }
   .topbar-signin-link { display: none; }
   .topbar-share-btn span,
-  .topbar-export-btn span { display: none; }
+  .topbar-export-btn span,
+  .topbar-drill-save-btn span,
+  .topbar-drill-back-btn span { display: none; }
   .topbar-share-btn,
-  .topbar-export-btn {
+  .topbar-export-btn,
+  .topbar-drill-save-btn,
+  .topbar-drill-back-btn {
     width: 36px; height: 36px;
     padding: 0;
     border-radius: 50%;
@@ -4167,11 +4183,15 @@ body.cropping-pitch #pitch-svg [data-type] { pointer-events: none !important; }
 }
 .setting-row input:focus-visible ~ .setting-switch { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* Shares the row with Back and Save Drill, so it stands the same height and
+   speaks the same type. It is a checkbox rather than a button, so it keeps its
+   own fill and its tick; the pill shape comes from the theme rules above. */
 .drill-share-pill {
   display: inline-flex; align-items: center; gap: 7px;
-  margin-right: 8px; padding: 6px 11px; border-radius: 8px;
+  margin-right: 8px; padding: 0 var(--space-3); height: 36px; border-radius: 999px;
   border: 1px solid var(--border); background: var(--panel2);
-  color: var(--text-dim); font-size: 12px; font-weight: 600;
+  color: var(--text-dim);
+  font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 600;
   cursor: pointer; user-select: none; transition: all .15s;
 }
 .drill-share-pill:hover { border-color: #444; color: var(--text); }
@@ -4283,7 +4303,10 @@ html[data-theme="paper"] .mode-tab.active svg { color: var(--on-accent); }
 /* Top-bar actions. */
 html[data-theme="paper"] #topbar-save-btn,
 html[data-theme="paper"] #topbar-export-btn,
-html[data-theme="paper"] .topbar-share-btn {
+html[data-theme="paper"] .topbar-share-btn,
+html[data-theme="paper"] .topbar-drill-save-btn,
+html[data-theme="paper"] .topbar-drill-back-btn,
+html[data-theme="paper"] .drill-share-pill {
   border: 2px solid var(--border-strong);
   border-radius: 999px;
 }
@@ -4293,15 +4316,18 @@ html[data-theme="paper"] .topbar-share-btn {
    Save pill the ink reads as primary without needing a colour to say so.
    #FFFDF9 on #1F1A14 is 17:1, and the icon has to come with it: the base rule
    strokes it #0a0b0c, which on a black fill is nothing at all. */
-html[data-theme="paper"] #topbar-export-btn {
+html[data-theme="paper"] #topbar-export-btn,
+html[data-theme="paper"] .topbar-drill-save-btn {
   border-width: 2.5px;
   background: var(--border-strong);
   color: var(--on-accent);
 }
-html[data-theme="paper"] #topbar-export-btn:hover {
+html[data-theme="paper"] #topbar-export-btn:hover,
+html[data-theme="paper"] .topbar-drill-save-btn:hover {
   background: var(--text-muted);
 }
-html[data-theme="paper"] #topbar-export-btn svg { stroke: var(--on-accent); }
+html[data-theme="paper"] #topbar-export-btn svg,
+html[data-theme="paper"] .topbar-drill-save-btn svg { stroke: var(--on-accent); }
 
 /* Chips and panel tabs. */
 html[data-theme="paper"] .formation-btn,
@@ -4562,13 +4588,15 @@ html[data-theme="paper"] .style-btn.active {
    the exact inversion. Save is a live secondary action, so it takes the
    panel colour with an ink edge, leaving Export's orange to own primary.
    The glass blur goes too; it exists to sample a dark backdrop. */
-html[data-theme="paper"] .topbar-share-btn {
+html[data-theme="paper"] .topbar-share-btn,
+html[data-theme="paper"] .topbar-drill-back-btn {
   background: var(--panel);
   color: var(--text);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-html[data-theme="paper"] .topbar-share-btn:hover {
+html[data-theme="paper"] .topbar-share-btn:hover,
+html[data-theme="paper"] .topbar-drill-back-btn:hover {
   background: var(--panel2);
   border-color: var(--border-strong);
   color: var(--text);
@@ -4589,15 +4617,18 @@ html[data-theme="paper"] .topbar-share-btn:hover {
    would otherwise come back the moment this override stopped covering it. */
 html[data-theme="paper"] #topbar-save-btn,
 html[data-theme="paper"] #topbar-export-btn,
+html[data-theme="paper"] .topbar-drill-save-btn,
 html[data-theme="paper"] .topbar-signin-link {
   box-shadow: none;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 html[data-theme="paper"] #topbar-save-btn:hover,
 html[data-theme="paper"] #topbar-export-btn:hover,
+html[data-theme="paper"] .topbar-drill-save-btn:hover,
 html[data-theme="paper"] .topbar-signin-link:hover,
 html[data-theme="paper"] #topbar-save-btn:active,
 html[data-theme="paper"] #topbar-export-btn:active,
+html[data-theme="paper"] .topbar-drill-save-btn:active,
 html[data-theme="paper"] .topbar-signin-link:active {
   transform: none;
   box-shadow: none;
@@ -6367,11 +6398,15 @@ html:not([data-theme="paper"])[data-bar="float"] .float-desc-list .tool-btn:hove
 html:not([data-theme="paper"]) #topbar-save-btn,
 html:not([data-theme="paper"]) #topbar-export-btn,
 html:not([data-theme="paper"]) .topbar-share-btn,
+html:not([data-theme="paper"]) .topbar-drill-save-btn,
+html:not([data-theme="paper"]) .topbar-drill-back-btn,
+html:not([data-theme="paper"]) .drill-share-pill,
 html:not([data-theme="paper"]) .topbar-signin-link {
   border: 2px solid var(--text-muted);
   border-radius: 999px;
 }
 html:not([data-theme="paper"]) .topbar-share-btn,
+html:not([data-theme="paper"]) .topbar-drill-back-btn,
 html:not([data-theme="paper"]) .topbar-signin-link {
   background: var(--panel);
   color: var(--text);
@@ -6380,12 +6415,14 @@ html:not([data-theme="paper"]) .topbar-signin-link {
   -webkit-backdrop-filter: none;
 }
 html:not([data-theme="paper"]) .topbar-share-btn:hover,
+html:not([data-theme="paper"]) .topbar-drill-back-btn:hover,
 html:not([data-theme="paper"]) .topbar-signin-link:hover {
   background: var(--panel2);
   border-color: var(--text);
   color: var(--text);
 }
-html:not([data-theme="paper"]) #topbar-export-btn {
+html:not([data-theme="paper"]) #topbar-export-btn,
+html:not([data-theme="paper"]) .topbar-drill-save-btn {
   border-width: 2.5px;
   border-color: var(--text);
   background: var(--text);

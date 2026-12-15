@@ -475,29 +475,13 @@ body.training-drill-mode #pitch-container {
 }
 
 /* ── Topbar Save button (drill mode) ───────────────────────────────────── */
-.topbar-drill-save-btn {
-  display: inline-flex; align-items: center; gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
-  background: var(--accent);
-  color: #0a0a0a;
-  border: none; border-radius: 8px;
-  font-family: inherit; font-size: 12px; font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-.topbar-drill-save-btn:hover { background: var(--accent-hover); }
-
-.topbar-drill-back-btn {
-  display: inline-flex; align-items: center; gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
-  background: transparent;
-  color: var(--text-muted);
-  border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
-  font-family: inherit; font-size: 12px; font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.topbar-drill-back-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+/* Save Drill, Save Session and Back are styled in styles.css, on the same
+   rules as the board's Export and Save — see the note there. They had their
+   own look here (8px rectangles, mint, 12px type, border: none), and because
+   this sheet loads after styles.css those values quietly won every time the
+   topbar was restyled, which is how the drill editor ended up the one corner
+   of the app the pill pass never reached. Nothing of theirs is left here on
+   purpose: a single property would start the drift again. */
 
 /* ── Library cards ─────────────────────────────────────────────────────── */
 .drill-card-list {
@@ -1211,9 +1195,7 @@ html[data-theme="paper"] .drill-card-copy:hover { color: var(--on-accent); }
 html[data-theme="paper"] .drill-meta-input,
 html[data-theme="paper"] .drill-meta-textarea,
 html[data-theme="paper"] .drill-tag-input,
-html[data-theme="paper"] .drill-insert-action-btn,
-html[data-theme="paper"] .topbar-drill-back-btn { border-color: var(--border); }
-html[data-theme="paper"] .topbar-drill-back-btn:hover { border-color: var(--border-strong); }
+html[data-theme="paper"] .drill-insert-action-btn { border-color: var(--border); }
 html[data-theme="paper"] .drill-tag-group { border-top-color: var(--border); }
 html[data-theme="paper"] .drill-insert-group { border-bottom-color: var(--border); }
 html[data-theme="paper"] .drill-tag-chip { border-color: rgba(57, 124, 76, 0.30); }
