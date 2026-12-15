@@ -2,7 +2,7 @@ import * as S from './state.js';
 import { deselectVisual, select } from './interaction.js';
 import { trackExportClicked, trackExportCompleted } from './analytics.js';
 import { canAccess } from './subscription.js';
-import { t } from './i18n.js?v=11';   // same ?v everywhere — i18n is stateful
+import { t } from './i18n.js?v=12';   // same ?v everywhere — i18n is stateful
 
 // Helper: word-wrap text for canvas rendering
 function wrapCanvasText(ctx, content, maxW) {
@@ -1445,19 +1445,36 @@ function renderOverlays(ctx, W, H, SCALE, canvas, prevSelected, onDone) {
     const cx = parseFloat(g.dataset.cx), cy = parseFloat(g.dataset.cy);
     const sc = parseFloat(g.dataset.scale || '1');
     if (isNaN(cx) || isNaN(cy)) return;
+    // Mirrors ballArt() in elements.js. The two have to be read side by side:
+    // this canvas path is what the coach gets in the PNG, and it was already
+    // drifting before the styles existed — it drew panels and five dots while
+    // the board drew a plain white circle, so an exported ball never quite
+    // matched the one on screen.
+    const style = g.dataset.ballStyle || 'plain';
     ctx.save(); ctx.translate(cx,cy); ctx.scale(sc,sc);
+
+    if (style === 'ghost') {
+      ctx.beginPath(); ctx.arc(0,0,10,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fill();
+      ctx.strokeStyle='white'; ctx.lineWidth=1.5; ctx.setLineDash([3,2.5]);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore(); return;
+    }
+
     ctx.beginPath(); ctx.arc(0,0,10,0,Math.PI*2); ctx.fillStyle='white'; ctx.fill();
     ctx.strokeStyle='#333'; ctx.lineWidth=1.5; ctx.stroke();
-    ctx.beginPath();
-    for (let i=0; i<5; i++) {
-      const a = i*72*Math.PI/180;
-      i === 0 ? ctx.moveTo(4*Math.sin(a),-4*Math.cos(a)) : ctx.lineTo(4*Math.sin(a),-4*Math.cos(a));
-    }
-    ctx.closePath(); ctx.fillStyle='rgba(26,26,26,0.8)'; ctx.fill();
-    for (let i=0; i<5; i++) {
-      const a = (36+i*72)*Math.PI/180;
-      ctx.beginPath(); ctx.arc(7.2*Math.sin(a),-7.2*Math.cos(a),1.8,0,Math.PI*2);
-      ctx.fillStyle='rgba(26,26,26,0.55)'; ctx.fill();
+
+    if (style === 'classic') {
+      // Same five vertices as the SVG, at r=4.3 and r=9.2.
+      const pent = [[0,-4.3],[4.09,-1.33],[2.53,3.48],[-2.53,3.48],[-4.09,-1.33]];
+      const seam = [[0,-9.2],[8.75,-2.84],[5.41,7.44],[-5.41,7.44],[-8.75,-2.84]];
+      ctx.beginPath();
+      pent.forEach(([x,y],i) => i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y));
+      ctx.closePath(); ctx.fillStyle='#222'; ctx.fill();
+      ctx.strokeStyle='#222'; ctx.lineWidth=1.4; ctx.lineCap='round';
+      pent.forEach(([px,py],i) => {
+        ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(seam[i][0],seam[i][1]); ctx.stroke();
+      });
     }
     ctx.restore();
   }

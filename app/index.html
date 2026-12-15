@@ -2215,6 +2215,26 @@ try {
     </div>
 
     <!-- Arrow / Line properties -->
+    <div class="panel-section" id="ball-edit-section" style="display:none">
+      <h3 data-i18n="panel.ball">Ball</h3>
+      <div class="field-group">
+        <div class="field-label" data-i18n="field.style">Style</div>
+        <div class="shape-card-row">
+          <button class="shape-card active" data-btype="plain" onclick="applyBallStyle('plain')">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="7.5" fill="#fff" stroke="#333" stroke-width="1.2"/></svg>
+            <span data-i18n="ui.ball-plain">Plain</span>
+          </button>
+          <button class="shape-card" data-btype="classic" onclick="applyBallStyle('classic')">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="7.5" fill="#fff" stroke="#333" stroke-width="1.2"/><path d="M11 7.8 L14.07 10.03 L12.9 13.64 L9.1 13.64 L7.93 10.03 Z" fill="#222"/><g stroke="#222" stroke-width="1" stroke-linecap="round"><path d="M11 7.8 L11 4.1"/><path d="M14.07 10.03 L17.56 8.9"/><path d="M12.9 13.64 L15.06 16.58"/><path d="M9.1 13.64 L6.94 16.58"/><path d="M7.93 10.03 L4.44 8.9"/></g></svg>
+            <span data-i18n="ui.ball-classic">Classic</span>
+          </button>
+          <button class="shape-card" data-btype="ghost" onclick="applyBallStyle('ghost')">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="7.5" fill="rgba(255,255,255,0.18)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.4 2"/></svg>
+            <span data-i18n="ui.ball-ghost">Ghost</span>
+          </button>
+        </div>
+      </div>
+    </div>
     <div class="panel-section" id="arrow-edit-section" style="display:none">
       <h3 data-i18n="panel.arrow-line">Arrow / Line</h3>
       <div class="field-group">
@@ -3391,15 +3411,15 @@ try {
   </div>
 </div>
 
-<script type="module" src="/js/i18n.js?v=11"></script>
-<script type="module" src="/js/app.js?v=181"></script>
+<script type="module" src="/js/i18n.js?v=12"></script>
+<script type="module" src="/js/app.js?v=182"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one
   // file and one script tag. It runs after app.js because it is after it in
   // source order and both are modules (deferred, ordered).
   if (document.documentElement.getAttribute('data-bar') === 'float') {
-    const { initFloatBar } = await import('/js/features/float-bar.js?v=34');
+    const { initFloatBar } = await import('/js/features/float-bar.js?v=35');
     const go = () => initFloatBar();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
     else go();

@@ -3,6 +3,16 @@ export let tool = 'select';
 export let arrowType = (() => {
   try { return localStorage.getItem('tactica_pref_arrow_type') || 'run'; } catch (e) { return 'run'; }
 })();
+// Which ball the next one placed will be. Same contract as arrowType: the
+// choice is remembered across sessions, because a coach who draws balls one
+// way draws them that way every time.
+export let ballStyle = (() => {
+  try { return localStorage.getItem('tactica_pref_ball_style') || 'plain'; } catch (e) { return 'plain'; }
+})();
+export function setBallStyle(v) {
+  ballStyle = v;
+  try { localStorage.setItem('tactica_pref_ball_style', v); } catch (e) {}
+}
 export let visionType = 'rounded';
 export function setVisionType(v) { visionType = v; }
 export let selectedEl = null;

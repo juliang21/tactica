@@ -204,7 +204,47 @@ function openPlayerEdit(g) {
 }
 
 // ─── Add Ball ─────────────────────────────────────────────────────────────────
-export function addBall(x, y) {
+// The three balls, as SVG inside the element's own group (origin 0,0, r=10).
+//
+// They are drawn rather than configured because only one of the three is a
+// plain circle: Classic needs its panels and Ghost needs a dash pattern, and
+// a shared circle with three sets of attribute overrides was harder to read
+// than three pieces of art. Every ball carries its style in dataset.ballStyle
+// so a save round-trips, and ballArt is the one place that knows the shapes —
+// addBall draws with it and setBallStyle redraws with it.
+export const BALL_STYLE_KEYS = ['plain', 'classic', 'ghost'];
+export function ballArt(style) {
+  if (style === 'classic') {
+    // White ball, black centre pentagon, five seams running to the edge —
+    // the shape everyone reads as a football even at this size.
+    return '<circle cx="0" cy="0" r="10" fill="white" stroke="#333" stroke-width="1.5"/>' +
+      '<path d="M0 -4.3 L4.09 -1.33 L2.53 3.48 L-2.53 3.48 L-4.09 -1.33 Z" fill="#222"/>' +
+      '<g stroke="#222" stroke-width="1.4" stroke-linecap="round">' +
+      '<path d="M0 -4.3 L0 -9.2"/><path d="M4.09 -1.33 L8.75 -2.84"/>' +
+      '<path d="M2.53 3.48 L5.41 7.44"/><path d="M-2.53 3.48 L-5.41 7.44"/>' +
+      '<path d="M-4.09 -1.33 L-8.75 -2.84"/></g>';
+  }
+  if (style === 'ghost') {
+    // Hollow and dashed. White rather than dark, because this one has to read
+    // against grass and against a photo, and a thin dark dash on green does
+    // not. The faint fill keeps it a ball rather than a ring.
+    return '<circle cx="0" cy="0" r="10" fill="rgba(255,255,255,0.18)" ' +
+      'stroke="white" stroke-width="1.5" stroke-dasharray="3 2.5"/>';
+  }
+  return '<circle cx="0" cy="0" r="10" fill="white" stroke="#333" stroke-width="1.5"/>';
+}
+
+// Repaint a ball that already exists, keeping its hit area, position and
+// everything else about it.
+export function setBallStyle(g, style) {
+  if (!g || g.dataset.type !== 'ball') return;
+  if (!BALL_STYLE_KEYS.includes(style)) style = 'plain';
+  g.dataset.ballStyle = style;
+  g.querySelectorAll(':scope > *:not(.hit-area)').forEach(n => n.remove());
+  g.insertAdjacentHTML('beforeend', ballArt(style));
+}
+
+export function addBall(x, y, style) {
   const id = 'ball-' + S.nextObjectId();
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.setAttribute('id', id); g.dataset.type = 'ball';
@@ -212,17 +252,19 @@ export function addBall(x, y) {
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = String(_ballScale);
   const ns = 'http://www.w3.org/2000/svg';
 
+  // Falls back to the armed style, which is what makes this work the same in
+  // all three modes: each one calls addBall(x, y) and gets the coach's choice.
+  if (!BALL_STYLE_KEYS.includes(style)) style = BALL_STYLE_KEYS.includes(S.ballStyle) ? S.ballStyle : 'plain';
+  g.dataset.ballStyle = style;
+
   // Invisible hit area for easier touch tapping
   const hitArea = document.createElementNS(ns, 'circle');
   hitArea.classList.add('hit-area');
   hitArea.setAttribute('cx','0'); hitArea.setAttribute('cy','0'); hitArea.setAttribute('r','24');
   hitArea.setAttribute('fill','transparent'); hitArea.setAttribute('stroke','none');
 
-  const c = document.createElementNS(ns, 'circle');
-  c.setAttribute('cx','0'); c.setAttribute('cy','0'); c.setAttribute('r','10');
-  c.setAttribute('fill','white'); c.setAttribute('stroke','#333'); c.setAttribute('stroke-width','1.5');
-
-  g.appendChild(hitArea); g.appendChild(c);
+  g.appendChild(hitArea);
+  g.insertAdjacentHTML('beforeend', ballArt(style));
   g.setAttribute('transform', `translate(${x},${y}) scale(${_ballScale})`);
   makeDraggable(g);
   g.addEventListener('click', e => { if (S.tool === 'select') { e.stopPropagation(); select(g, { additive: e.ctrlKey || e.metaKey }); } });

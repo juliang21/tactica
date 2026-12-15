@@ -7,7 +7,7 @@ import * as S from '../state.js';
 // link-time error, and a returning coach can briefly hold a cached analytics.js
 // that predates suppressEditTracking. This way the bar still loads.
 import * as A from '../analytics.js';
-import { t } from '../i18n.js?v=11';   // same ?v everywhere — i18n is stateful
+import { t } from '../i18n.js?v=12';   // same ?v everywhere — i18n is stateful
 // An experiment, and deliberately a reversible one: the rail's 210px is the
 // single biggest thing standing between the coach and the pitch, and a
 // one-column floating bar of grouped icons hands almost all of it back.
@@ -43,7 +43,9 @@ const GROUPS = [
   // `cluster` starts a new band of related tools. Spacing, not a rule —
   // see the note on .starts-cluster in the stylesheet for why.
   { key: 'players',   label: 'Players',   i18n: 'ui.players',   icon: 'player-a',    cluster: true, items: ['player-a', 'player-b', 'player-joker', 'referee', '#mark-player-btn', '#detect-player-btn'] },
-  { key: 'ball',      label: 'Ball',      i18n: 'tool.ball',      icon: 'ball',        items: ['ball'], direct: true },
+  // Ball carries three styles, the same shape of choice Arrows has, so it
+  // stops being a direct button and becomes a described list.
+  { key: 'ball',      label: 'Ball',      i18n: 'tool.ball',      icon: 'ball',        items: ['ball'] },
   { key: 'elements',  label: 'Elements',  i18n: 'fb.group.elements',  icon: 'cone',        items: ['cone', 'disc-cone', 'small-goal', 'ladder', 'pole', 'hoop', 'mannequin', '#logo-btn'] },
   { key: 'zones',     label: 'Zones',     i18n: 'fb.group.zones',     icon: 'shadow-rect', cluster: true, items: ['shadow-rect', 'net-zone', 'freeform'] },
   { key: 'highlight', label: 'Highlight', i18n: 'ui.highlight', icon: 'spotlight',   items: ['spotlight', '#connect-btn', '#pair-btn', 'vision', '#zoom-btn'] },
@@ -87,6 +89,14 @@ const ICONS = {
   arrows: '<path d="M2.8 9h11.6"/><path d="M10.8 5.4 14.4 9l-3.6 3.6"/>',
   // A T. Markup described how the tools work; Text describes what they make.
   text: '<path d="M3.6 4.2h10.8"/><path d="M9 4.2v9.6"/><path d="M6.6 13.8h4.8"/>',
+  // A ball — circle plus one panel, which is what separates it from a dot.
+  //
+  // Drawn rather than cloned, and that is load-bearing, not taste: the clone
+  // path copies the source button's data-tool onto the group button, and
+  // find('ball') is a querySelector for the FIRST .tool-btn[data-tool="ball"]
+  // in the document. With a clone in the bar, the three style rows would have
+  // fired the group button — reopening the flyout instead of arming the tool.
+  ball: '<circle cx="9" cy="9" r="6.4"/><path d="M9 4.6 11.9 6.8 10.8 10.2H7.2L6.1 6.8Z"/>',
 };
 
 function groupIcon(key) {
@@ -225,6 +235,32 @@ const ARROW_DESC = {
   line: 'A plain line, no arrowhead',
 };
 
+// The three balls, as ways to place one. S.ballStyle is what addBall falls
+// back to and applyBallStyle sets it, so this needs no watcher either: set
+// the default, arm the tool, done — exactly the arrow contract above.
+const BALL_STYLES = [
+  { key: 'plain',   i18n: 'ui.ball-plain',   label: 'Plain',
+    art: '<circle cx="12" cy="12" r="8" fill="#fff" stroke="#333" stroke-width="1.3"/>' },
+  { key: 'classic', i18n: 'ui.ball-classic', label: 'Classic',
+    art: '<circle cx="12" cy="12" r="8" fill="#fff" stroke="#333" stroke-width="1.3"/>' +
+         '<path d="M12 8.6 L15.27 10.98 L14.02 14.83 L9.98 14.83 L8.73 10.98 Z" fill="#222"/>' +
+         '<g stroke="#222" stroke-width="1.1" stroke-linecap="round">' +
+         '<path d="M12 8.6 L12 4.6"/><path d="M15.27 10.98 L19 9.76"/>' +
+         '<path d="M14.02 14.83 L16.33 17.98"/><path d="M9.98 14.83 L7.67 17.98"/>' +
+         '<path d="M8.73 10.98 L5 9.76"/></g>' },
+  { key: 'ghost',   i18n: 'ui.ball-ghost',   label: 'Ghost',
+    art: '<circle cx="12" cy="12" r="8" fill="rgba(255,255,255,0.18)" stroke="var(--zi)" stroke-width="1.5" stroke-dasharray="2.6 2.2"/>' },
+];
+function ballIcon(t) {
+  return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none">${t.art}</svg>`;
+}
+
+const BALL_DESC = {
+  plain:   'A clean ball, no markings',
+  classic: 'Black and white panels',
+  ghost:   'Where the ball ends up, not where it is',
+};
+
 // Which flyouts are described lists, and the line that opens each one.
 //
 // The bar is built once and then serves all three modes, so none of these
@@ -235,6 +271,7 @@ const ARROW_DESC = {
 const LIST_GROUPS = {
   zones:    'Pick a zone, then click where you want it.',
   arrows:   'Pick an arrow, then drag where you want it.',
+  ball:     'Pick a ball, then click where you want it.',
   players:  'Pick who, then click to place them.',
   elements: 'Pick a piece of kit, then click to place it.',
   highlight: 'Pick a way to draw the eye.',
@@ -331,6 +368,27 @@ function arrowTypeButton(t) {
     _floatArrowType = t.key;
     window.applyArrowType?.(t.key);
     const real = find('arrow');
+    if (real) real.click();
+  });
+  return b;
+}
+
+function ballStyleButton(t) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tool-btn';
+  b.dataset.ballStyleBtn = t.key;
+  b.innerHTML = ballIcon(t);
+  const lab = document.createElement('span');
+  lab.className = 'tool-label';
+  lab.setAttribute('data-i18n', t.i18n);
+  const panelBtn = document.querySelector(`.shape-card[data-btype="${t.key}"] span`);
+  lab.textContent = (panelBtn && panelBtn.textContent.trim()) || t.label;
+  b.appendChild(lab);
+  b.addEventListener('click', () => {
+    // Sets S.ballStyle for the next ball, and repaints a selected one.
+    window.applyBallStyle?.(t.key);
+    const real = find('ball');
     if (real) real.click();
   });
   return b;
@@ -594,6 +652,18 @@ export function initFloatBar() {
           anchorEl = ab;
         });
       }
+      const bl = g.key === 'ball' && members.find(m => m.dataset.tool === 'ball');
+      if (bl) {
+        // Same as arrows: the real button stays, hidden, because the three
+        // rows fire its click to arm the tool.
+        bl.classList.add('float-row-hidden');
+        let anchorEl = bl;
+        BALL_STYLES.forEach(t => {
+          const bb = ballStyleButton(t);
+          anchorEl.insertAdjacentElement('afterend', bb);
+          anchorEl = bb;
+        });
+      }
       const z = g.key === 'zones' && members.find(m => m.dataset.tool === 'shadow-rect');
       if (z) {
         // The real tool button keeps its handler; only its picture changes,
@@ -619,13 +689,15 @@ export function initFloatBar() {
         // Buttons addressed by id (Logo, Marker, Detect) have no data-tool,
         // so the id is the fallback key.
         const key = row.dataset.zonePurposeBtn || row.dataset.arrowTypeBtn
+          || row.dataset.ballStyleBtn
           || (row.dataset.tool === 'shadow-rect' ? 'possession' : (row.dataset.tool || row.id));
-        const desc = ZONE_DESC[key] || ARROW_DESC[key] || ITEM_DESC[key];
+        const desc = ZONE_DESC[key] || ARROW_DESC[key] || BALL_DESC[key] || ITEM_DESC[key];
         if (!desc || row.querySelector('.float-zone-text')) return;
         // The lookup key IS the suffix of the i18n key, so the three tables
         // above stay the English source and need no parallel key map.
         const descKey = ZONE_DESC[key] ? 'fb.zone.' + key
-          : ARROW_DESC[key] ? 'fb.arrow.' + key : 'fb.item.' + key;
+          : ARROW_DESC[key] ? 'fb.arrow.' + key
+          : BALL_DESC[key] ? 'fb.ball.' + key : 'fb.item.' + key;
         const lab = row.querySelector('.tool-label');
         if (!lab) return;
         const col = document.createElement('span');

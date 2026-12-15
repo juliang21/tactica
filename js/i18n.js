@@ -266,6 +266,14 @@ const STRINGS = {
     'ui.powered-by': "Powered by",
     'ui.press': "Press",
     'ui.free-plan': "Free Plan",
+    "ui.ball-plain": "Plain",
+    "ui.ball-classic": "Classic",
+    "ui.ball-ghost": "Ghost",
+    "panel.ball": "Ball",
+    "fb.hint.ball": "Pick a ball, then click where you want it.",
+    "fb.ball.plain": "A clean ball, no markings",
+    "fb.ball.classic": "Black and white panels",
+    "fb.ball.ghost": "Where the ball ends up, not where it is",
     "fb.group.zones": "Zones",
     "fb.group.arrows": "Arrows",
     "fb.group.elements": "Elements",
@@ -579,7 +587,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=2`)
+  const p = import(`./i18n/${lang}.js?v=3`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

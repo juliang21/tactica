@@ -1,6 +1,6 @@
 import * as S from './state.js';
 import { deselect, deleteSelected, switchTab, select, applyTransform, updateArrowVisual, arrowControlPoint, registerDeselect, showFreeformHandles, registerRewrap, registerHeadlineRewrap, registerVisionUpdate, registerMarkerRimUpdate, registerFreeformUpdate, registerMotionUpdate, registerTagReposition, registerLinkUpdate, registerShadowLabelUpdate, registerZonePanelSync, registerDragEnd, makeDraggable, registerSelectTracker, registerSelectTeamContext, startMarquee, updateMarquee, endMarquee, cleanupMarquee, forEachSelected, isPointInSelectionBounds, beginGroupDrag } from './interaction.js';
-import { addPlayer, addReferee, addBall, addCone, addSmallGoal, addDiscCone, addArrow, addShadow, addMarker, updateMarkerRim, addSpotlight, addTextBox, updateTextBoxBg, rewrapTextBox, addHeadline, rewrapHeadline, openHeadlineEdit, addVision, updateVisionPolygon, addFreeformZone, updateFreeformPath, addMotion, updateMotionVisual, updatePlayerArms, addTag, openTagEdit, repositionTag, addLink, updateLink, updateAllLinks, addPair, addFreePair, updatePair, updateAllPairs, addNetZone, addFreeNetZone, updateNetZone, updateAllNetZones, updateShadowLabel, addImage, addZoom, addLadder, updateLadder, addPole, addHoop, addMannequin, updatePoleColor, updateHoopColor, updateMannequinColor } from './elements.js';
+import { addPlayer, addReferee, addBall, setBallStyle as paintBall, addCone, addSmallGoal, addDiscCone, addArrow, addShadow, addMarker, updateMarkerRim, addSpotlight, addTextBox, updateTextBoxBg, rewrapTextBox, addHeadline, rewrapHeadline, openHeadlineEdit, addVision, updateVisionPolygon, addFreeformZone, updateFreeformPath, addMotion, updateMotionVisual, updatePlayerArms, addTag, openTagEdit, repositionTag, addLink, updateLink, updateAllLinks, addPair, addFreePair, updatePair, updateAllPairs, addNetZone, addFreeNetZone, updateNetZone, updateAllNetZones, updateShadowLabel, addImage, addZoom, addLadder, updateLadder, addPole, addHoop, addMannequin, updatePoleColor, updateHoopColor, updateMannequinColor } from './elements.js';
 import { setTool, setArrowType, selectTeamContext, applyKit, applyColor, placeFormation,
          liveUpdateNumber, confirmNumber, adjustPlayerNumber, liveUpdateName, confirmName,
          applyNameSize, applyNameColor, applyNameBg, updatePlayerNameBg,
@@ -21,7 +21,7 @@ import { setTool, setArrowType, selectTeamContext, applyKit, applyColor, placeFo
          applyLadderRungs, applyLadderColor, applyPoleColor, applyHoopColor, applyMannequinColor,
          applySize, applyRotation, clearAll, getOrCreateMarker } from './ui.js';
 import { setPitch, setPitchColor, setPitchOpt, setPitchVisual, togglePitchFlip, updatePitchFromToggles, setPitchLineColor, toggleStripes, rebuildPitch, fitPitchToViewport } from './pitch.js';
-import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=28';
+import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=29';
 import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=16';
 import { findPlayerAt, detectAt, flashDetection, isDetectionReady, getDetections } from './detect.js?v=15';
 import { trackElementInserted, trackModeSwitch, trackElementEdited, trackElementDragged, trackToolActivated, trackSignIn, registerAnalysisTracker } from './analytics.js';
@@ -44,7 +44,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=11';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=12';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -812,7 +812,7 @@ window.setTool = function(t) {
     // Hint-only entries: switch to Selection tab + show hint, but no dedicated panel
     // (these elements have no settable defaults pre-placement)
     'player-joker': { panel: null, label: 'Joker', hint: 'Click on the pitch to place' },
-    'ball':         { panel: null, label: 'Ball',  hint: 'Click on the pitch to place' },
+    'ball':         { panel: 'ball-edit-section',       label: 'Ball',          hint: 'Click on the pitch to place' },
     'cone':         { panel: null, label: 'Cone',  hint: 'Click on the pitch to place' },
     'image':        { panel: null, label: 'Image', hint: 'Click on the pitch — a file picker will open' },
     'mark-player':  { panel: 'marker-edit-section', label: 'Marker', hint: 'Click a player to drop a circle' },
@@ -1908,6 +1908,26 @@ window.applyArrowType = function(type, opts) {
   }
   document.querySelectorAll('#arrow-edit-section .shape-card[data-atype]').forEach(c =>
     c.classList.toggle('active', c.dataset.atype === type));
+};
+
+// Pick the ball. Two jobs, same as applyArrowType: set what the NEXT ball
+// will be, and repaint the one that is selected if there is one — which is
+// what makes the same three cards work both as a chooser in the flyout and
+// as properties for a ball already on the board.
+//
+// S.ballStyle is what addBall falls back to, so the Tactical Board, Image
+// Analysis and the drill editor all pick it up without knowing it exists:
+// each of them calls addBall(x, y) and gets whatever is armed.
+window.applyBallStyle = function(style, opts) {
+  S.setBallStyle(style);
+  const el = S.selectedEl;
+  if (el && el.dataset.type === 'ball') {
+    S.pushUndo();
+    paintBall(el, style);
+    if (!opts || !opts.silent) trackElementEdited('ball', 'style');
+  }
+  document.querySelectorAll('#ball-edit-section .shape-card[data-btype]').forEach(c =>
+    c.classList.toggle('active', c.dataset.btype === style));
 };
 
 window.applyZoneShape = function(shapeType) {
@@ -5178,6 +5198,7 @@ function _copyElementData(el) {
     data.scale = el.dataset.scale || '0.9';
   } else if (t === 'ball') {
     data.scale = el.dataset.scale || '0.7';
+    data.ballStyle = el.dataset.ballStyle || 'plain';
   } else if (t === 'cone') {
     data.scale = el.dataset.scale || '1';
   } else if (t === 'disc-cone') {
@@ -5413,7 +5434,10 @@ function _pasteOne(d, x, y) {
     placed = addReferee(x, y, d.label, d.fillColor, d.borderColor);
     if (placed) placed.dataset.scale = d.scale;
   } else if (d.type === 'ball') {
-    placed = addBall(x, y);
+    // Saves written before the three styles existed carry no ballStyle; they
+    // are all plain balls, so that is what they load as — not the style the
+    // coach happens to have armed right now.
+    placed = addBall(x, y, d.ballStyle || 'plain');
     if (placed) placed.dataset.scale = d.scale;
   } else if (d.type === 'cone') {
     placed = addCone(x, y);

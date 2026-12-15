@@ -1,7 +1,7 @@
 import * as S from './state.js';
 import { trackElementSelected } from './analytics.js';
 import { switchTabForMode, getActiveMode } from './core/mode-registry.js?v=1';
-import { t } from './i18n.js?v=11';   // same ?v everywhere — i18n is stateful
+import { t } from './i18n.js?v=12';   // same ?v everywhere — i18n is stateful
 
 // ─── Element icon for selection panel ─────────────────────────────────────────
 function _getElementIcon(type, el) {
@@ -756,6 +756,14 @@ export function select(el, opts = {}) {
     hoopSec.style.display = type === 'hoop' ? '' : 'none';
     if (type === 'hoop') document.querySelectorAll('#hoop-edit-section .color-swatch').forEach(sw =>
       sw.classList.toggle('active', sw.dataset.color === (el.dataset.hoopColor || 'yellow')));
+  }
+  const ballSec = document.getElementById('ball-edit-section');
+  if (ballSec) {
+    ballSec.style.display = type === 'ball' ? '' : 'none';
+    // The same three cards the flyout shows, so the one lit here is the one
+    // this ball actually is — not whatever is armed for the next one.
+    if (type === 'ball') document.querySelectorAll('#ball-edit-section .shape-card[data-btype]').forEach(c =>
+      c.classList.toggle('active', c.dataset.btype === (el.dataset.ballStyle || 'plain')));
   }
   const ladderSec = document.getElementById('ladder-edit-section');
   if (ladderSec) {
