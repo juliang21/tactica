@@ -849,8 +849,8 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
 
 /* Preset team colors */
 .kit-tabs { display: flex; gap: 0; margin-bottom: 8px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
-.kit-tab { flex: 1; padding: 5px 0; font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; border: none; cursor: pointer; background: var(--panel2); color: var(--text-muted); transition: all 0.15s; font-family: 'Manrope', sans-serif; }
-.kit-tab.active { background: var(--text); color: var(--bg); font-weight: 700; }
+.kit-tab { flex: 1; padding: 5px 0; font-size: 12px; font-weight: 500; border: none; cursor: pointer; background: var(--panel2); color: var(--text-muted); transition: all 0.15s; font-family: 'Manrope', sans-serif; }
+.kit-tab.active { background: var(--text); color: var(--bg); font-weight: 600; }
 .kit-tab:hover:not(.active) { color: var(--text); }
 #kit-search, #kit-search-national { width: 100%; padding: 7px 10px; font-size: 12px; background: var(--bg); border: 1.5px solid rgba(var(--ink-rgb),0.15); color: var(--text); border-radius: 8px; outline: none; font-family: 'Manrope', sans-serif; }
 #kit-search:focus, #kit-search-national:focus { border-color: var(--accent); background: var(--panel2); }
@@ -6420,7 +6420,11 @@ html:not([data-theme="paper"]) .kit-tabs {
 html:not([data-theme="paper"]) .kit-tab {
   background: transparent;
   border-radius: 14px;
-  padding: 4px 0;
+  /* 28px to the pixel, like the pills above: the two tracks sit a few rows
+     apart in the same panel, where a 3px difference in pill height is the
+     sort of thing you see without being able to name it. */
+  height: 28px;
+  padding: 0;
 }
 /* Restated, because the rule above outranks the plain .kit-tab.active it
    inherits from (two classes beats one class plus an attribute) and the
