@@ -5650,7 +5650,17 @@ function _pasteOne(d, x, y) {
 // ─── Keyboard Shortcuts ───────────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
   const typing = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA');
-  if (e.key === 'Escape') { if (typing) document.activeElement.blur(); else { setTool('select'); deselect(); } }
+  // Escape in two stages: clear the selection first, and only drop the armed
+  // tool once there is no selection left to clear. It used to do both at
+  // once, so letting go of an element you had just placed also cost you the
+  // tool you placed it with — you went to deselect a cone and came back to
+  // the arrow, with the tool bar's highlight jumping to Select to say so.
+  // Pressing Escape twice still gets you all the way out.
+  if (e.key === 'Escape') {
+    if (typing) document.activeElement.blur();
+    else if (S.selectedEl || S.selectedEls.size) deselect();
+    else setTool('select');
+  }
   if ((e.key === 'Delete' || e.key === 'Backspace') && (S.selectedEl || S.selectedEls.size > 0) && !typing) deleteSelected();
 
   // Undo (Cmd+Z)

@@ -216,6 +216,7 @@ export default {
     'ui.pointed': '尖らせる',
     'ui.powered-by': '提供',
     'ui.press': 'プレス',
+    'ui.free-plan': 'フリープラン',
     "fb.group.zones": "ゾーン",
     "fb.group.arrows": "矢印",
     "fb.group.elements": "用具",

@@ -265,6 +265,7 @@ const STRINGS = {
     'ui.pointed': "Pointed",
     'ui.powered-by': "Powered by",
     'ui.press': "Press",
+    'ui.free-plan': "Free Plan",
     "fb.group.zones": "Zones",
     "fb.group.arrows": "Arrows",
     "fb.group.elements": "Elements",

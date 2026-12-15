@@ -205,6 +205,7 @@ export default {
   "ui.pointed": "Pointu",
   "ui.powered-by": "Propulsé par",
   "ui.press": "Pressing",
+  "ui.free-plan": "Formule gratuite",
   "fb.group.zones": "Zones",
   "fb.group.arrows": "Flèches",
   "fb.group.elements": "Éléments",

@@ -6517,3 +6517,74 @@ html:not([data-theme="paper"]) .analyses-new-btn {
   background: var(--text);
   color: var(--bg);
 }
+
+/* ── The account drawer, in the float shell ──────────────────────────────
+   Beta went under "Light mode" because the rail's dropdown is 185px wide
+   and icon + label + chip + switch overflowed it (see the note on
+   .app-menu-theme). The float drawer is 288px, so the chip fits on the line
+   it qualifies — which is where it belonged; it only ever moved for want of
+   room. With one line again the row goes back to its neighbours' padding. */
+html[data-bar="float"] .app-menu-theme { padding-top: 12px; padding-bottom: 12px; }
+html[data-bar="float"] .app-menu-theme-label {
+  flex-direction: row; align-items: center; gap: var(--space-2);
+}
+html[data-bar="float"] .app-menu-theme-label .beta-tag {
+  font-size: 9px;
+  padding: 1px 5px;
+  line-height: 1.5;
+}
+
+/* The plan, under the email. It used to live on the trigger as a second
+   label line, which the hamburger no longer has anywhere to put. */
+.app-menu-user-plan {
+  display: inline-block;
+  margin-top: var(--space-1);
+  font-family: 'Manrope', sans-serif;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.3px;
+  color: var(--text-muted);
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+html[data-bar="float"][data-auth="in"] .app-menu-user-info {
+  grid-template-areas: "face name" "face mail" "face plan";
+}
+html[data-bar="float"] .app-menu-user-info > .app-menu-user-plan {
+  grid-area: plan;
+  justify-self: start;
+}
+
+/* ── Drill editor: the float bar replaces the rail here too ───────────────
+   training.css re-shows #toolbar with !important in the drill editor,
+   because in the legacy shell that rail IS the drill editor's tool source.
+   The float bar already moved those buttons out of it, so what was left
+   reserving 210px on the left was an empty column — and #training-shell's
+   own left inset is --toolbar-w, so the pitch started 304px in (210 of
+   nothing, plus the float lane). Both now answer to the lane. */
+html[data-bar="float"] body.training-drill-mode #toolbar,
+html[data-bar="float"] body.training-drill-mode #toolbar-toggle {
+  display: none !important;
+}
+html[data-bar="float"] body.training-drill-mode #training-shell {
+  inset: 56px var(--panel-w, 320px) 0 var(--float-bar-lane);
+}
+
+/* ── The saved analysis's name, in the float shell ────────────────────────
+   It sat at left:220 — a spot that was only ever safe because #mode-bar
+   padded 210px for the rail, so the centred tabs began well to its right.
+   The float shell pads by the 94px lane instead, which walks the tabs
+   straight onto it: at 1024 the name occupied 220-476 and "Tactical Board"
+   started at 213.
+
+   Rather than fight for a slot in a row that already holds a wordmark, three
+   tabs and three pills — and loses the argument again at every window width
+   — the name drops just below the bar, over the empty band above the pitch,
+   lined up with the lane. It is the board's title; sitting on top of the
+   board is where a title goes. */
+html[data-bar="float"] .current-analysis-bar {
+  left: var(--float-bar-lane);
+  top: 100%;
+  height: auto;
+  padding: var(--space-2) 0 0 0;
+}

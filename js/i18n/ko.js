@@ -216,6 +216,7 @@ export default {
     'ui.pointed': '뾰족하게',
     'ui.powered-by': '제공',
     'ui.press': '압박',
+    'ui.free-plan': '무료 플랜',
     "fb.group.zones": "구역",
     "fb.group.arrows": "화살표",
     "fb.group.elements": "용품",

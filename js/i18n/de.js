@@ -205,6 +205,7 @@ export default {
   "ui.pointed": "Spitz",
   "ui.powered-by": "Unterstützt von",
   "ui.press": "Pressing",
+  "ui.free-plan": "Gratis-Tarif",
   "fb.group.zones": "Zonen",
   "fb.group.arrows": "Pfeile",
   "fb.group.elements": "Elemente",

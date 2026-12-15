@@ -205,6 +205,7 @@ export default {
   "ui.pointed": "Keskin uçlu",
   "ui.powered-by": "Altyapı",
   "ui.press": "Pres",
+  "ui.free-plan": "Ücretsiz Plan",
   "fb.group.zones": "Bölgeler",
   "fb.group.arrows": "Oklar",
   "fb.group.elements": "Öğeler",

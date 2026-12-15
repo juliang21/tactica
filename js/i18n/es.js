@@ -213,6 +213,7 @@ export default {
     'ui.pointed': "Puntiaguda",
     'ui.powered-by': "Con la tecnología de",
     'ui.press': "Presión",
+    'ui.free-plan': "Plan Gratis",
     "fb.group.zones": "Zonas",
     "fb.group.arrows": "Flechas",
     "fb.group.elements": "Elementos",

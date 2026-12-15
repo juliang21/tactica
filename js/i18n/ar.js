@@ -220,6 +220,7 @@ export default {
     'ui.pointed': 'مدبّب',
     'ui.powered-by': 'مدعوم من',
     'ui.press': 'ضغط',
+    'ui.free-plan': 'الخطة المجانية',
     "fb.group.zones": "المناطق",
     "fb.group.arrows": "الأسهم",
     "fb.group.elements": "العناصر",

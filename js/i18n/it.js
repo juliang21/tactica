@@ -205,6 +205,7 @@ export default {
   "ui.pointed": "Appuntito",
   "ui.powered-by": "Con tecnologia",
   "ui.press": "Pressing",
+  "ui.free-plan": "Piano Gratuito",
   "fb.group.zones": "Zone",
   "fb.group.arrows": "Frecce",
   "fb.group.elements": "Elementi",
