@@ -216,7 +216,7 @@ export default {
   "ui.ct-analyses-desc": "Tous les tableaux et photos que vous avez enregistrés",
   "ui.ct-hint": "Choisissez où vous voulez travailler.",
   "ui.share-in-library": "Partager dans la bibliothèque",
-  "ui.share-in-library-sub": "D'autres coachs peuvent le trouver et le copier",
+  "ui.share-in-library-sub": "Les coachs peuvent l'ajouter à leurs séances",
   "ui.ct-drills": "Mes exercices",
   "ui.ct-sessions": "Mes séances",
   "ui.ct-drills-desc": "Tous les exercices que vous avez créés",

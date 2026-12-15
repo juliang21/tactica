@@ -216,7 +216,7 @@ export default {
   "ui.ct-analyses-desc": "Kaydettiğiniz tüm tahtalar ve fotoğraflar",
   "ui.ct-hint": "Nerede çalışmak istediğinizi seçin.",
   "ui.share-in-library": "Kütüphanede paylaş",
-  "ui.share-in-library-sub": "Diğer antrenörler bulup kopyalayabilir",
+  "ui.share-in-library-sub": "Antrenörler kendi seanslarına ekleyebilir",
   "ui.ct-drills": "Çalışmalarım",
   "ui.ct-sessions": "Antrenmanlarım",
   "ui.ct-drills-desc": "Oluşturduğunuz tüm çalışmalar",

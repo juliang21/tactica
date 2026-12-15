@@ -224,7 +224,7 @@ export default {
     'ui.ct-analyses-desc': "Todos los tableros y fotos que has guardado",
     'ui.ct-hint': 'Elige dónde quieres trabajar.',
     'ui.share-in-library': 'Compartir en la biblioteca',
-    'ui.share-in-library-sub': 'Otros entrenadores pueden encontrarlo y copiarlo',
+    'ui.share-in-library-sub': 'Otros entrenadores pueden añadirlo a sus sesiones',
     'ui.ct-drills': 'Mis ejercicios',
     'ui.ct-sessions': 'Mis sesiones',
     'ui.ct-drills-desc': 'Todos los ejercicios que has creado',

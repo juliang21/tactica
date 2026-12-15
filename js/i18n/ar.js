@@ -231,7 +231,7 @@ export default {
     'ui.ct-analyses-desc': 'كل اللوحات والصور التي حفظتها',
     'ui.ct-hint': 'اختر أين تريد العمل.',
     'ui.share-in-library': 'مشاركة في المكتبة',
-    'ui.share-in-library-sub': 'يمكن للمدربين الآخرين العثور عليه ونسخه',
+    'ui.share-in-library-sub': 'يمكن للمدربين إضافته إلى حصصهم',
     'ui.ct-drills': 'تماريني',
     'ui.ct-sessions': 'حصصي',
     'ui.ct-drills-desc': 'كل التدريبات التي أنشأتها',
