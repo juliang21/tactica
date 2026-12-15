@@ -5872,12 +5872,9 @@ html[data-bar="float"] .float-bar-btn:hover { background: var(--panel2); color: 
 /* Both selectors carry two attributes + two classes, which is what paper's
    grouped-rail rule carries. A single html[data-bar="float"] .float-bar-btn
    .active would be one attribute short and lose to it in cream — the moved
-   tools are still .tool-btn, so that rule still finds them. */
-html[data-theme="paper"][data-bar="float"] .float-bar-btn.active,
-html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn.active {
-  background: var(--accent);
-  color: var(--on-accent);
-}
+   tools are still .tool-btn, so that rule still finds them.
+   (This block used to be stated twice, identically; the pair below is the
+   one that does the work.) */
 /* One accent in this column, always on the thing the coach is looking at.
    Open a flyout and it is that group — not the tool that happens to be armed
    several inches away, and not Select. With a flyout up, the armed tool stops
@@ -5886,11 +5883,21 @@ html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn.active {
 
    With no flyout open, accent falls back to where the armed tool is: the
    button itself for a direct tool, or the group whose panel holds it. */
+/* The armed chip is the lightest thing in the column on dark, and the
+   darkest on cream. It cannot be one colour: the bar's own background is
+   #242424 in dark and #FFFDF9 in paper, so white reads as a lifted chip in
+   one theme and disappears entirely in the other. Accent still does the job
+   on cream, where it is the deep #397C4C rather than dark's mint. */
 html[data-theme="paper"][data-bar="float"] .float-bar-btn.active,
-html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn.active,
-html[data-theme="paper"][data-bar="float"] .float-bar-group.has-active,
-html:not([data-theme="paper"])[data-bar="float"] .float-bar-group.has-active {
+html[data-theme="paper"][data-bar="float"] .float-bar-group.has-active {
   background: var(--accent);
+  color: var(--on-accent);
+}
+html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn.active,
+html:not([data-theme="paper"])[data-bar="float"] .float-bar-group.has-active {
+  background: #FFFFFF;
+  /* --on-accent is this theme's ink-on-a-light-chip, a near-black with a
+     green cast; the icon keeps the bar's family rather than going flat. */
   color: var(--on-accent);
 }
 html[data-bar="float"] .float-bar.has-flyout .float-bar-btn.active,
