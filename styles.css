@@ -6397,3 +6397,43 @@ html:not([data-theme="paper"]) #topbar-export-btn:hover {
   border-color: #FFFFFF;
   box-shadow: none;
 }
+
+/* ── Dark: Home/Away and Clubs/National are the same control ──────────────
+   Two segmented pickers in the same panel, built as if by different people.
+   Home/Away was a padded track (radius 16, 3px inset) whose active pill was a
+   10% white lift; Clubs/National was a hard-edged box (radius 8, no inset)
+   whose active tab was a solid near-white block with square corners. The
+   quieter treatment was on the more important control, and the loud one on a
+   sub-filter inside Kit Colour.
+
+   Paper settled this long ago — both are ink-filled pills in a rounded track
+   — and only dark was left with the two idioms. So dark takes the same shape
+   and the mirror of the same fill: near-white on #111, which the top bar's
+   Export already uses for exactly this "primary by weight" job. Clubs/National
+   had the fill right by token and the shape wrong; Home/Away the reverse. */
+html:not([data-theme="paper"]) .kit-tabs {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 3px;
+}
+html:not([data-theme="paper"]) .kit-tab {
+  background: transparent;
+  border-radius: 14px;
+  padding: 4px 0;
+}
+/* Restated, because the rule above outranks the plain .kit-tab.active it
+   inherits from (two classes beats one class plus an attribute) and the
+   active tab came out transparent with #111 text on a #242424 track. */
+html:not([data-theme="paper"]) .kit-tab.active {
+  background: var(--text);
+  color: var(--bg);
+}
+html:not([data-theme="paper"]) .team-pill.active {
+  background: var(--text);
+  color: var(--bg);
+}
+/* The last thing telling them apart: the resting label. Away sat on
+   --text-dim (#6a6a6a, 2.3:1 on the track) while National had --text-muted
+   (4.4:1). The dimmer of the two was on the control that matters more. */
+html:not([data-theme="paper"]) .team-pill:not(.active) { color: var(--text-muted); }
