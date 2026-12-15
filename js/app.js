@@ -1773,7 +1773,7 @@ window.coachToolsGo = function(mode) {
 // that was asked for at the top, so the row answers its own question rather
 // than dropping the coach at a page and leaving them to scroll.
 window.coachToolsLibrary = function(section) {
-  _closeCoachTools();   // harmless when it runs from the account drawer
+  _closeCoachTools();
   const go = () => {
     const el = document.getElementById('training-section-' + section);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1790,6 +1790,13 @@ window.coachToolsLibraryLink = function() {
   _closeCoachTools();
   const u = getCurrentUser();
   if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: 'library' }).catch(() => {});
+};
+
+window.coachToolsAnalyses = function() {
+  _closeCoachTools();
+  try { window.openMyAnalyses(); } catch (err) {}
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: 'analyses' }).catch(() => {});
 };
 
 window.stampZonePurpose = function(zone) {
