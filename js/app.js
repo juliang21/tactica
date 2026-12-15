@@ -5682,6 +5682,19 @@ document.addEventListener('keydown', e => {
   }
 
   if (typing) return;
+
+  // Single-key shortcuts, and only single-key. A browser shortcut is a
+  // keydown in the page too: Cmd+1 switches to the first browser tab AND
+  // arrives here reporting key '1', so arming Select and hopping to another
+  // tab came back with the Arrow tool armed — four times reported, and every
+  // time it looked like the mode tabs because that is what you had just
+  // touched. Cmd+T (new tab) armed the textbox, Cmd+L (address bar) the
+  // ball, Cmd+A and Cmd+B the two player tools.
+  //
+  // Every real combination this file handles has already returned above, so
+  // anything still carrying a modifier is the browser's, not ours.
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+
   if (e.key === 'v') setTool('select');
   if (e.key === 'a') setTool('player-a');
   if (e.key === 'b') setTool('player-b');
