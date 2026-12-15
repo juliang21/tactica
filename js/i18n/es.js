@@ -263,7 +263,7 @@ export default {
     'ui.right': "→ Derecha",
     'ui.rondo': "Rondo",
     'ui.rounded': "Redondeada",
-    'ui.run': "Conducción",
+    'ui.run': "Desmarque",
     'ui.save': "Guardar",
     'ui.save-17': "Ahorra 17%",
     'ui.save-analysis': "Guardar análisis",
