@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=192">
+<link rel="stylesheet" href="/styles.css?v=191">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -145,19 +145,6 @@ try {
   if (window.innerWidth > 768) {
     document.documentElement.setAttribute('data-bar', 'float');
   }
-
-  // Coach Tools: one button in place of the three mode tabs. An experiment
-  // for now, so it travels the way ?bar=float did — ?tools=1 turns it on and
-  // sticks, ?tools=0 turns it off and forgets. Set before paint so the tabs
-  // never flash on their way out.
-  try {
-    var _ctQ = new URLSearchParams(location.search).get('tools');
-    if (_ctQ === '1' || _ctQ === 'menu') localStorage.setItem('tactica-tools', 'menu');
-    if (_ctQ === '0' || _ctQ === 'tabs') localStorage.removeItem('tactica-tools');
-    if (localStorage.getItem('tactica-tools') === 'menu' && window.innerWidth > 768) {
-      document.documentElement.setAttribute('data-tools', 'menu');
-    }
-  } catch (e) {}
   window.setCols = function (n) {
     var two = String(n) === '2';
     if (two) document.documentElement.setAttribute('data-cols', '2');
@@ -658,7 +645,7 @@ try {
           <span data-i18n="ui.sign-in">Sign In</span>
         </button>
         <!-- Always visible -->
-        <button class="app-menu-item" id="app-menu-analyses" onclick="toggleAppMenu(); openMyAnalyses()">
+        <button class="app-menu-item" onclick="toggleAppMenu(); openMyAnalyses()">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 3h5l1 1.5H14v9H2V3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
           <span data-i18n="ui.my-analyses">My Analyses</span>
         </button>
@@ -774,57 +761,6 @@ try {
         </svg>
         <span data-i18n="nav.session">Session Builder</span>
       </button>
-    </div>
-
-    <!-- ── Coach Tools (experiment: ?tools=1) ──────────────────────────────
-         One button in place of the three mode tabs, opening a described list
-         of every place you can work. Same row idiom as the Zones and Ball
-         flyouts, so it reads as the bar's bigger brother rather than a new
-         component. Off unless the flag says otherwise. -->
-    <div class="coach-tools" id="coach-tools">
-      <button class="coach-tools-btn" id="coach-tools-btn" aria-expanded="false" onclick="toggleCoachTools(event)">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
-          <rect x="1.6" y="1.6" width="5" height="5" rx="1.4" fill="currentColor"/>
-          <rect x="9.4" y="1.6" width="5" height="5" rx="1.4" fill="currentColor"/>
-          <rect x="1.6" y="9.4" width="5" height="5" rx="1.4" fill="currentColor"/>
-          <rect x="9.4" y="9.4" width="5" height="5" rx="1.4" fill="currentColor"/>
-        </svg>
-        <span data-i18n="ui.coach-tools">Coach Tools</span>
-        <svg class="coach-tools-chev" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 6.5L8 10.5l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <div class="coach-tools-panel" id="coach-tools-panel" role="dialog" aria-label="Coach Tools">
-        <p class="coach-tools-sec" data-i18n="ui.ct-work">Work on</p>
-        <button class="coach-tools-row" data-ct-mode="pitch" onclick="coachToolsGo('pitch')">
-          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/><line x1="8" y1="2" x2="8" y2="14" stroke="currentColor" stroke-width=".9"/><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width=".9"/></svg></span>
-          <span class="coach-tools-body">
-            <span class="coach-tools-name"><span data-i18n="nav.board">Tactical Board</span><span class="coach-tools-here" data-i18n="ui.ct-here">You're here</span></span>
-            <span class="coach-tools-desc" data-i18n="ui.ct-board-desc">Formations, movements and coaching points</span>
-          </span>
-        </button>
-        <button class="coach-tools-row" data-ct-mode="image" onclick="coachToolsGo('image')">
-          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M2 4.5V3a1.5 1.5 0 011.5-1.5h9A1.5 1.5 0 0114 3v7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M4 14l3-3 2 2L12 10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6V2M6 4l2-2 2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="coach-tools-body">
-            <span class="coach-tools-name"><span data-i18n="nav.image">Image Analysis</span><span class="coach-tools-here" data-i18n="ui.ct-here">You're here</span></span>
-            <span class="coach-tools-desc" data-i18n="ui.ct-image-desc">Draw lines, zones and highlights over a match photo</span>
-          </span>
-        </button>
-        <button class="coach-tools-row" data-ct-mode="training" onclick="coachToolsGo('training')">
-          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg></span>
-          <span class="coach-tools-body">
-            <span class="coach-tools-name"><span data-i18n="nav.session">Session Builder</span><span class="coach-tools-here" data-i18n="ui.ct-here">You're here</span></span>
-            <span class="coach-tools-desc" data-i18n="ui.ct-session-desc">Build a session from your drills, and the shared library</span>
-          </span>
-        </button>
-        <div class="coach-tools-divider"></div>
-        <p class="coach-tools-sec" data-i18n="ui.ct-yours">Your work</p>
-        <button class="coach-tools-row" onclick="coachToolsAnalyses()">
-          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M3 12V7M8 12V4M13 12V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-          <span class="coach-tools-body">
-            <span class="coach-tools-name"><span data-i18n="ui.my-analyses">My Analyses</span></span>
-            <span class="coach-tools-desc" data-i18n="ui.ct-analyses-desc">Every board and photo you have saved</span>
-          </span>
-        </button>
-      </div>
     </div>
   </div>
   <!-- Mode Selector Dropdown (mobile) -->
@@ -3475,8 +3411,8 @@ try {
   </div>
 </div>
 
-<script type="module" src="/js/i18n.js?v=13"></script>
-<script type="module" src="/js/app.js?v=188"></script>
+<script type="module" src="/js/i18n.js?v=12"></script>
+<script type="module" src="/js/app.js?v=187"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one
