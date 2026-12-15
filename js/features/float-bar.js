@@ -484,10 +484,20 @@ function watchForZone() {
           // safe to clear and let the purpose supply its own.
           if (n.dataset.zoneLabel) n.dataset.zoneLabel = '';
           const before = S.undoStack.length;
+          // applyZonePurpose reads S.selectedEl and returns at its first line
+          // if there isn't one. Placing an element used to select it, and the
+          // comment above still assumed that; it stopped being true when
+          // placing stopped disarming the tool, so every zone came out with
+          // the hardcoded Rondo defaults elements.js stamps on a new rect —
+          // whichever row was picked. Borrow the selection for the call and
+          // put back whatever was there, the way the arrow default does.
+          const prevSel = S.selectedEl;
+          S.setSelectedEl(n);
           try {
           const go = () => window.applyZonePurpose(key, { silent: true });
           A.suppressEditTracking ? A.suppressEditTracking(go) : go();
         } catch (e) {}
+          S.setSelectedEl(prevSel);
           // Drawing the zone and giving it its purpose is ONE thing the coach
           // did. applyZonePurpose pushes an undo entry of its own, so without
           // this a single Cmd+Z would turn a Press zone into a Rondo one and
