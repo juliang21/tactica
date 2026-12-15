@@ -7,6 +7,7 @@ import * as S from '../state.js';
 // link-time error, and a returning coach can briefly hold a cached analytics.js
 // that predates suppressEditTracking. This way the bar still loads.
 import * as A from '../analytics.js';
+import { t } from '../i18n.js?v=10';   // same ?v everywhere — i18n is stateful
 // An experiment, and deliberately a reversible one: the rail's 210px is the
 // single biggest thing standing between the coach and the pitch, and a
 // one-column floating bar of grouped icons hands almost all of it back.
@@ -38,22 +39,22 @@ function find(spec) {
 //   · the Select / Undo / Clear tail — not tools you insert, so they sit in
 //     the bar itself rather than behind a flyout, the way the mockup has them.
 const GROUPS = [
-  { key: 'select',    label: 'Select',    icon: 'select',      items: ['select'], direct: true },
+  { key: 'select',    label: 'Select',    i18n: 'tool.select',    icon: 'select',      items: ['select'], direct: true },
   // `cluster` starts a new band of related tools. Spacing, not a rule —
   // see the note on .starts-cluster in the stylesheet for why.
-  { key: 'players',   label: 'Players',   icon: 'player-a',    cluster: true, items: ['player-a', 'player-b', 'player-joker', 'referee', '#mark-player-btn', '#detect-player-btn'] },
-  { key: 'ball',      label: 'Ball',      icon: 'ball',        items: ['ball'], direct: true },
-  { key: 'elements',  label: 'Elements',  icon: 'cone',        items: ['cone', 'disc-cone', 'small-goal', 'ladder', 'pole', 'hoop', 'mannequin', '#logo-btn'] },
-  { key: 'zones',     label: 'Zones',     icon: 'shadow-rect', cluster: true, items: ['shadow-rect', 'net-zone', 'freeform'] },
-  { key: 'highlight', label: 'Highlight', icon: 'spotlight',   items: ['spotlight', '#connect-btn', '#pair-btn', 'vision', '#zoom-btn'] },
+  { key: 'players',   label: 'Players',   i18n: 'ui.players',   icon: 'player-a',    cluster: true, items: ['player-a', 'player-b', 'player-joker', 'referee', '#mark-player-btn', '#detect-player-btn'] },
+  { key: 'ball',      label: 'Ball',      i18n: 'tool.ball',      icon: 'ball',        items: ['ball'], direct: true },
+  { key: 'elements',  label: 'Elements',  i18n: 'fb.group.elements',  icon: 'cone',        items: ['cone', 'disc-cone', 'small-goal', 'ladder', 'pole', 'hoop', 'mannequin', '#logo-btn'] },
+  { key: 'zones',     label: 'Zones',     i18n: 'fb.group.zones',     icon: 'shadow-rect', cluster: true, items: ['shadow-rect', 'net-zone', 'freeform'] },
+  { key: 'highlight', label: 'Highlight', i18n: 'ui.highlight', icon: 'spotlight',   items: ['spotlight', '#connect-btn', '#pair-btn', 'vision', '#zoom-btn'] },
   // Arrows are their own group now. The arrow tool had three types hidden in
   // the right panel, reachable only after drawing one and then restyling it;
   // here the choice comes first, the same way it now does for zones.
-  { key: 'arrows',    label: 'Arrows',    icon: 'arrow',       items: ['arrow'] },
+  { key: 'arrows',    label: 'Arrows',    i18n: 'fb.group.arrows',    icon: 'arrow',       items: ['arrow'] },
   // Logo sits with Elements, not here: it is a thing you place on the board
   // like a cone or a goal, not something you write over it with.
-  { key: 'text',      label: 'Text',      icon: 'textbox',     items: ['textbox', 'headline', 'tag', 'marker'] },
-  { key: 'animate',   label: 'Animate',   icon: '#step-btn',   cluster: true, items: ['#step-btn'], direct: true },
+  { key: 'text',      label: 'Text',      i18n: 'tool.text',      icon: 'textbox',     items: ['textbox', 'headline', 'tag', 'marker'] },
+  { key: 'animate',   label: 'Animate',   i18n: 'fb.group.animate',   icon: '#step-btn',   cluster: true, items: ['#step-btn'], direct: true },
 ];
 const TAIL = ['#undo-btn', '.tool-btn.danger'];
 
@@ -268,21 +269,11 @@ const ZONE_DESC = {
 
 const ZONE_PURPOSES = [
   { key: 'space',  i18n: 'ui.space',  label: 'Space'  },
-  // No i18n key: "Handmade square" is this flyout's own wording, not the
-  // panel's "Square", so there is nothing to look up yet. It stays English in
-  // every language until a ui.handmade-square key is added across the locale
-  // files — worth doing before this ships, not before it is agreed.
-  { key: 'square', label: 'Handmade square', noI18n: true },
+  // Its own wording, not the panel's "Square", so it has its own key rather
+  // than borrowing ui.square.
+  { key: 'square', i18n: 'ui.handmade-square', label: 'Handmade square' },
   { key: 'press',  i18n: 'ui.press',  label: 'Press'  },
 ];
-
-// Reuse the right panel's own translated strings rather than shipping a second
-// copy of four words in nine languages.
-function purposeLabel(key, fallback) {
-  const el = document.querySelector(`.purpose-btn[data-purpose="${key}"]`);
-  const txt = el && el.textContent.trim();
-  return txt || fallback;
-}
 
 // Paper's monochrome pass repaints 20 tools by data-tool, which is right in
 // the bar — a single column of icons wants to read as one strip — and wrong
@@ -337,12 +328,16 @@ function purposeButton(p) {
   b.innerHTML = zoneIcon(p.key);
   const lab = document.createElement('span');
   lab.className = 'tool-label';
-  if (p.noI18n) {
-    lab.textContent = p.label;
-  } else {
-    lab.setAttribute('data-i18n', p.i18n);
-    lab.textContent = purposeLabel(p.key, p.label);
-  }
+  lab.setAttribute('data-i18n', p.i18n);
+  // t(), not purposeLabel(): the right panel calls this one "Square", and
+  // borrowing its text here overwrote "Handmade square" with it. The borrow
+  // only ever existed to avoid shipping a second copy of these words, and
+  // now that the words differ there is nothing to borrow.
+  //
+  // Resolved at build time rather than left to data-i18n alone, because in
+  // English i18n boots synchronously and has already walked the document by
+  // the time this bar exists — nothing comes back to paint it.
+  lab.textContent = t(p.i18n, p.label);
   b.appendChild(lab);
   b.addEventListener('click', () => {
     const rect = find('shadow-rect');
@@ -492,6 +487,7 @@ export function initFloatBar() {
       // which names the thing it inserts rather than the thing it does, and
       // in the bar this tooltip is the only name a coach ever sees.
       b.dataset.tip = g.label;
+      if (g.i18n) b.dataset.tipKey = g.i18n;
       b.removeAttribute('title');
       if (g.cluster) b.classList.add('starts-cluster');
       _bar.appendChild(b);
@@ -512,6 +508,7 @@ export function initFloatBar() {
     // state here is .is-open, so nothing fights over it.
     btn.type = 'button';
     btn.dataset.tip = g.label;
+    if (g.i18n) btn.dataset.tipKey = g.i18n;
     btn.setAttribute('aria-label', g.label);
 
     const drawn = groupIcon(g.key);
@@ -535,6 +532,7 @@ export function initFloatBar() {
     const h = document.createElement('div');
     h.className = 'float-panel-title';
     h.textContent = g.label;
+    if (g.i18n) h.setAttribute('data-i18n', g.i18n);
     panel.appendChild(h);
     const grid = document.createElement('div');
     grid.className = 'float-panel-grid';
@@ -547,6 +545,7 @@ export function initFloatBar() {
       const hint = document.createElement('div');
       hint.className = 'float-panel-hint';
       hint.textContent = LIST_GROUPS[g.key];
+      hint.setAttribute('data-i18n', 'fb.hint.' + g.key);
       h.insertAdjacentElement('afterend', hint);
       const a = g.key === 'arrows' && members.find(m => m.dataset.tool === 'arrow');
       if (a) {
@@ -570,7 +569,7 @@ export function initFloatBar() {
         const lab = z.querySelector('.tool-label');
         if (lab) {
           lab.setAttribute('data-i18n', 'ui.rondo');
-          lab.textContent = purposeLabel('possession', 'Rondo');
+          lab.textContent = t('ui.rondo', 'Rondo');
         }
         let anchorEl = z;
         ZONE_PURPOSES.forEach(p => {
@@ -589,6 +588,10 @@ export function initFloatBar() {
           || (row.dataset.tool === 'shadow-rect' ? 'possession' : (row.dataset.tool || row.id));
         const desc = ZONE_DESC[key] || ARROW_DESC[key] || ITEM_DESC[key];
         if (!desc || row.querySelector('.float-zone-text')) return;
+        // The lookup key IS the suffix of the i18n key, so the three tables
+        // above stay the English source and need no parallel key map.
+        const descKey = ZONE_DESC[key] ? 'fb.zone.' + key
+          : ARROW_DESC[key] ? 'fb.arrow.' + key : 'fb.item.' + key;
         const lab = row.querySelector('.tool-label');
         if (!lab) return;
         const col = document.createElement('span');
@@ -597,7 +600,11 @@ export function initFloatBar() {
         col.appendChild(lab);
         const d = document.createElement('span');
         d.className = 'float-zone-desc';
+        // English goes in now and data-i18n carries the rest: i18n's own boot
+        // runs applyI18n over the whole document once the language pack
+        // lands, which is after this builds, so the walk picks these up.
         d.textContent = desc;
+        d.setAttribute('data-i18n', descKey);
         col.appendChild(d);
       });
     }
@@ -730,6 +737,7 @@ function buildChrome() {
     fbBtn.type = 'button';
     fbBtn.className = 'app-menu-item float-theme-fb-btn';
     fbBtn.textContent = 'How does light mode feel?';
+    fbBtn.setAttribute('data-i18n', 'fb.theme-feedback');
     fbBtn.addEventListener('click', () => {
       toggleDrawer(false);
       window.toggleThemeFeedback();
@@ -780,7 +788,11 @@ function buildTips() {
   const show = e => {
     const b = e.target.closest('.float-bar-btn');
     if (!b || !b.dataset.tip) return;
-    tip.textContent = b.dataset.tip;
+    // Resolved here rather than at build time: applyI18n only walks
+    // [data-i18n] in the DOM, and this string lives in a dataset attribute
+    // until the moment it is shown. Looking it up on hover means a language
+    // switch needs no rebuild and no listener.
+    tip.textContent = (b.dataset.tipKey && t(b.dataset.tipKey, b.dataset.tip)) || b.dataset.tip;
     tip.classList.add('on');
     const r = b.getBoundingClientRect();
     tip.style.left = (r.right + 10) + 'px';

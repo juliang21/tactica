@@ -5998,8 +5998,14 @@ html[data-bar="float"] .float-panel-grid .tool-btn.active .tool-label { color: v
    out and the coach's picture when signed in, driven by [data-auth] — so the
    separate hamburger was a second copy of a control that already changes
    face. One button: menu when there is no one to show, you when there is. */
-html[data-bar="float"] .float-avatar { position: fixed; left: var(--space-3); top: 8px; z-index: 1100; }
-html[data-bar="float"] .tool-logo { left: 52px; }
+/* Everything on this row centres on y=28, which is where Save, Export and
+   Sign in already sit (36px tall, 10px from the top). The avatar and the
+   wordmark were centring on 24 — the left half of the bar sat 4px higher
+   than the right half, the kind of thing you see before you can name it.
+   The avatar also grows 32 -> 36 so it holds the corner against a 36px pill
+   at the other end. */
+html[data-bar="float"] .float-avatar { position: fixed; left: var(--space-3); top: 10px; z-index: 1100; }
+html[data-bar="float"] .tool-logo { left: 56px; top: 18px; }
 
 /* The Beta mark goes. Worth recording what goes with it: that button is the
    ONLY way into the light-theme feedback dialog — its own comment calls it
@@ -6031,7 +6037,7 @@ html[data-bar="float"] .float-avatar {
      — so the avatar's box stayed 44px tall while the hamburger's was 32. Both
      are pinned at top:8px, so their centres landed 6px apart: 24 and 30.
      Releasing the floor is the fix; raising specificity would not have been. */
-  width: 32px; height: 32px; min-height: 0;
+  width: 36px; height: 36px; min-height: 0;
   display: inline-flex; align-items: center; justify-content: center;
   flex: 0 0 auto;
   padding: 0; margin: 0;
@@ -6307,4 +6313,60 @@ html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn:hover,
 html:not([data-theme="paper"])[data-bar="float"] .float-panel-grid .tool-btn:hover,
 html:not([data-theme="paper"])[data-bar="float"] .float-desc-list .tool-btn:hover {
   background: rgba(255,255,255,0.07);
+}
+
+/* ── Dark: the CTAs wear the light theme's shape ──────────────────────────
+   Light mode settled these three as pills with a 2px edge, and carries
+   primary by WEIGHT rather than by hue: Export takes the ink (#1F1A14) with
+   cream text, Save takes the surface with an ink edge. Dark had kept the
+   older vocabulary — 10px corners, a glassy slate Save, and lime on Export,
+   the last place a colour was doing the job that contrast does everywhere
+   else.
+
+   Mirrored rather than copied. "Ink fill, surface text" inverts on dark to
+   "text fill, surface text": Export becomes near-white (--text, #E2E2E2) on
+   #111. Pure #FFFFFF was the literal reading of white, and it glares against
+   a near-black bar; #E2E2E2 reads as white without the flare, and is the
+   same token the wordmark already uses.
+
+   The secondary edge is --text-muted, not --text. Light mode's border is
+   full ink because ink on cream at 2px is a line; the same move on dark puts
+   a bright 2px outline around every button in the corner and the row starts
+   shouting. Muted keeps the shape and lets Export stay the loud one. */
+html:not([data-theme="paper"]) #topbar-save-btn,
+html:not([data-theme="paper"]) #topbar-export-btn,
+html:not([data-theme="paper"]) .topbar-share-btn,
+html:not([data-theme="paper"]) .topbar-signin-link {
+  border: 2px solid var(--text-muted);
+  border-radius: 999px;
+}
+html:not([data-theme="paper"]) .topbar-share-btn,
+html:not([data-theme="paper"]) .topbar-signin-link {
+  background: var(--panel);
+  color: var(--text);
+  /* The blur exists to sample a dark backdrop; the fill is opaque now. */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html:not([data-theme="paper"]) .topbar-share-btn:hover,
+html:not([data-theme="paper"]) .topbar-signin-link:hover {
+  background: var(--panel2);
+  border-color: var(--text);
+  color: var(--text);
+}
+html:not([data-theme="paper"]) #topbar-export-btn {
+  border-width: 2.5px;
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+}
+/* The base rule strokes this icon #0a0b0c, which was right on lime and is
+   still right on near-white — but it is set there as a literal, so it is
+   restated here against the token the fill now uses. */
+html:not([data-theme="paper"]) #topbar-export-btn svg { stroke: var(--bg); }
+html:not([data-theme="paper"]) #topbar-export-btn:hover {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  box-shadow: none;
 }
