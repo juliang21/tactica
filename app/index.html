@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=193">
+<link rel="stylesheet" href="/styles.css?v=194">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -843,10 +843,10 @@ try {
             <span class="coach-tools-desc" data-i18n="ui.ct-sessions-desc">Full sessions you have planned</span>
           </span>
         </button>
-        <!-- Other coaches' work, so it is its own heading rather than part of
-             "Your work". Shown only where the landing's own library card is:
-             that card is the gate, and this reads it rather than keeping a
-             second copy of who may see the library. -->
+        <!-- Other coaches' work, so it is its own heading rather than part
+             of "Your work". Shown wherever the landing's own library card is
+             — signed in, today — by reading that card rather than keeping a
+             second copy of the rule for who may see the library. -->
         <div class="coach-tools-divider" id="coach-tools-browse-divider"></div>
         <p class="coach-tools-sec" id="coach-tools-browse-sec" data-i18n="ui.ct-browse">Browse</p>
         <a class="coach-tools-row" id="coach-tools-library" href="/drills-review.html" onclick="coachToolsLibraryLink()">
@@ -1166,9 +1166,10 @@ try {
             <span class="training-action-go"><span data-i18n="sb.planSession">Plan a session</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h9M8 4l4 4-4 4"/></svg></span>
           </span>
         </button>
-        <!-- Drill Library (beta). Hidden until app.js confirms an admin
-             account — the library reads other coaches' drills, so it stays
-             behind the same gate as the page it opens. -->
+        <!-- Drill Library (beta). The display:none is the pre-auth state
+             only: updateLibraryEntry() in js/app.js shows this to every
+             signed-in coach. It was admin-only once; this comment outlived
+             that and said so for longer than the code did. -->
         <a class="training-action-card training-action-card-lib" id="training-library-card"
            href="/drills-review.html" target="_blank" rel="noopener" style="display:none">
           <span class="training-action-art">
