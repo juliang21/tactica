@@ -1921,10 +1921,24 @@ window.applyArrowType = function(type, opts) {
 window.applyBallStyle = function(style, opts) {
   S.setBallStyle(style);
   const el = S.selectedEl;
-  if (el && el.dataset.type === 'ball') {
+  const restyled = !!(el && el.dataset.type === 'ball');
+  if (restyled) {
     S.pushUndo();
     paintBall(el, style);
     if (!opts || !opts.silent) trackElementEdited('ball', 'style');
+  }
+  // Its own event, separate from element_inserted. That one says which ball
+  // reached the pitch; this says the chooser was opened and used at all —
+  // and splits arming a style before placing from restyling a ball already
+  // down, which are different habits and should not be one number.
+  //
+  // No double count: the flyout arms the tool and the placement logs
+  // element_inserted under its own name, as Export and Export-copy do.
+  if (!opts || !opts.silent) {
+    const u = getCurrentUser();
+    const meta = { style, source: (opts && opts.source) || 'panel', restyled };
+    if (u) logAction(u.uid, u.email, 'feature_ball_style', meta).catch(() => {});
+    if (typeof window.gtag === 'function') window.gtag('event', 'ball_style', meta);
   }
   document.querySelectorAll('#ball-edit-section .shape-card[data-btype]').forEach(c =>
     c.classList.toggle('active', c.dataset.btype === style));
@@ -3359,7 +3373,12 @@ S.svg.addEventListener('click', e => {
     maybeSendPitchSnapshot();
     // Log element insertion to Firestore
     const u = getCurrentUser();
-    if (u) logAction(u.uid, u.email, 'element_inserted', { element: elType }).catch(() => {});
+    const _meta = { element: elType };
+    // Which ball, not merely that it was a ball. The three styles are a new
+    // choice, and the only way to find out whether Ghost earns its place in
+    // the flyout is to see how often it is the one that gets placed.
+    if (elType === 'ball') _meta.ballStyle = placed.dataset.ballStyle || 'plain';
+    if (u) logAction(u.uid, u.email, 'element_inserted', _meta).catch(() => {});
     // Everything placed by a click stays in placement mode, the way team
     // players and markers always have. Nothing is auto-selected any more:
     // arming a tool clears the selection anyway, so the properties panel the

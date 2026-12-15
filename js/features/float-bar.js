@@ -387,7 +387,9 @@ function ballStyleButton(t) {
   b.appendChild(lab);
   b.addEventListener('click', () => {
     // Sets S.ballStyle for the next ball, and repaints a selected one.
-    window.applyBallStyle?.(t.key);
+    // The source rides along so the admin can tell picking-before-placing
+    // from restyling in the properties panel.
+    window.applyBallStyle?.(t.key, { source: 'flyout' });
     const real = find('ball');
     if (real) real.click();
   });

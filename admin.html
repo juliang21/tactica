@@ -505,6 +505,7 @@
           <option value="feature_animation">Animation</option>
           <option value="review_submitted">Review Submitted</option>
           <option value="element_inserted">Element Inserted</option>
+          <option value="feature_ball_style">Ball Style Picked</option>
         </select>
         <select id="ke-range" class="ke-select" onchange="loadKeyEventChart()">
           <option value="7">Last 7 days</option>
@@ -1508,6 +1509,20 @@ const FEATURE_CONFIGS_TACTICAL = [
   { label: 'National Team', action: 'feature_national_team', metaKey: 'team', filterFn: inMode('pitch') },
   { label: 'Custom Color', action: 'feature_custom_color', metaKey: 'color', filterFn: inMode('pitch') },
   { label: 'Element Inserted (Tactical Board)', action: 'element_inserted', metaKey: 'element', filterFn: inMode('pitch') },
+  // Which ball coaches actually place, and whether the chooser gets opened
+  // at all. Ghost is the new idea of the three — if it never shows up under
+  // Placed, it did not earn its row in the flyout and should come back out.
+  //
+  // Placed counts the ball that reached the pitch; Picked counts the choice
+  // being made. They are deliberately separate: arming a style and then not
+  // placing anything is a different signal from placing one.
+  { label: 'Ball Style', isGroup: true, children: [
+    { label: 'Placed — Plain', action: 'element_inserted', metaKey: null, filterFn: a => inMode('pitch')(a) && a.meta && a.meta.element === 'ball' && (a.meta.ballStyle || 'plain') === 'plain' },
+    { label: 'Placed — Classic', action: 'element_inserted', metaKey: null, filterFn: a => inMode('pitch')(a) && a.meta && a.meta.element === 'ball' && a.meta.ballStyle === 'classic' },
+    { label: 'Placed — Ghost', action: 'element_inserted', metaKey: null, filterFn: a => inMode('pitch')(a) && a.meta && a.meta.element === 'ball' && a.meta.ballStyle === 'ghost' },
+    { label: 'Picked in flyout', action: 'feature_ball_style', metaKey: 'style', filterFn: a => inMode('pitch')(a) && a.meta && a.meta.source === 'flyout' },
+    { label: 'Restyled in panel', action: 'feature_ball_style', metaKey: 'style', filterFn: a => inMode('pitch')(a) && a.meta && a.meta.restyled === true },
+  ]},
   { label: 'Element Selected (Tactical Board)', action: 'element_selected', metaKey: 'element', filterFn: inMode('pitch') },
   { label: 'Animation (Tactical Board)', isGroup: true, children: [
     { label: 'Add Step', action: 'feature_animation', metaKey: null, filterFn: a => inMode('pitch')(a) && a.meta && a.meta.trigger === 'add_step' },
@@ -1555,6 +1570,20 @@ const FEATURE_CONFIGS_IMAGE = [
     { label: 'Share', action: 'share_created', metaKey: null, filterFn: inMode('image') },
   ]},
   { label: 'Element Inserted', action: 'element_inserted', metaKey: 'element', filterFn: inMode('image') },
+  // Which ball coaches actually place, and whether the chooser gets opened
+  // at all. Ghost is the new idea of the three — if it never shows up under
+  // Placed, it did not earn its row in the flyout and should come back out.
+  //
+  // Placed counts the ball that reached the pitch; Picked counts the choice
+  // being made. They are deliberately separate: arming a style and then not
+  // placing anything is a different signal from placing one.
+  { label: 'Ball Style', isGroup: true, children: [
+    { label: 'Placed — Plain', action: 'element_inserted', metaKey: null, filterFn: a => inMode('image')(a) && a.meta && a.meta.element === 'ball' && (a.meta.ballStyle || 'plain') === 'plain' },
+    { label: 'Placed — Classic', action: 'element_inserted', metaKey: null, filterFn: a => inMode('image')(a) && a.meta && a.meta.element === 'ball' && a.meta.ballStyle === 'classic' },
+    { label: 'Placed — Ghost', action: 'element_inserted', metaKey: null, filterFn: a => inMode('image')(a) && a.meta && a.meta.element === 'ball' && a.meta.ballStyle === 'ghost' },
+    { label: 'Picked in flyout', action: 'feature_ball_style', metaKey: 'style', filterFn: a => inMode('image')(a) && a.meta && a.meta.source === 'flyout' },
+    { label: 'Restyled in panel', action: 'feature_ball_style', metaKey: 'style', filterFn: a => inMode('image')(a) && a.meta && a.meta.restyled === true },
+  ]},
   { label: 'Element Selected', action: 'element_selected', metaKey: 'element', filterFn: inMode('image') },
 ];
 
@@ -1575,6 +1604,20 @@ const FEATURE_CONFIGS_TRAINING = [
     { label: 'Drill Reordered', action: 'training_session_drill_reordered', metaKey: null },
   ]},
   { label: 'Element Inserted', action: 'element_inserted', metaKey: 'element', filterFn: inMode('training') },
+  // Which ball coaches actually place, and whether the chooser gets opened
+  // at all. Ghost is the new idea of the three — if it never shows up under
+  // Placed, it did not earn its row in the flyout and should come back out.
+  //
+  // Placed counts the ball that reached the pitch; Picked counts the choice
+  // being made. They are deliberately separate: arming a style and then not
+  // placing anything is a different signal from placing one.
+  { label: 'Ball Style', isGroup: true, children: [
+    { label: 'Placed — Plain', action: 'element_inserted', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.element === 'ball' && (a.meta.ballStyle || 'plain') === 'plain' },
+    { label: 'Placed — Classic', action: 'element_inserted', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.element === 'ball' && a.meta.ballStyle === 'classic' },
+    { label: 'Placed — Ghost', action: 'element_inserted', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.element === 'ball' && a.meta.ballStyle === 'ghost' },
+    { label: 'Picked in flyout', action: 'feature_ball_style', metaKey: 'style', filterFn: a => inMode('training')(a) && a.meta && a.meta.source === 'flyout' },
+    { label: 'Restyled in panel', action: 'feature_ball_style', metaKey: 'style', filterFn: a => inMode('training')(a) && a.meta && a.meta.restyled === true },
+  ]},
   { label: 'Animation', isGroup: true, children: [
     { label: 'Add Step', action: 'feature_animation', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.trigger === 'add_step' },
     { label: 'Play', action: 'feature_animation', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.trigger === 'play' },
