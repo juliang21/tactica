@@ -3102,6 +3102,11 @@ function highlightLinkStart(playerEl) {
 S.svg.addEventListener('click', e => {
   if (S.dragMoved) return;
   if (S.tool === 'freeform') return; // handled by freeform click handler
+  // A dragged zone was already created on mouseup. The click that follows the
+  // same gesture would otherwise drop a second, default-sized one at the
+  // release point — which is the bug this whole gesture replaces. Checked
+  // before pushUndo, so the dead click does not cost an undo entry either.
+  if (_zoneDragJustEnded) { _zoneDragJustEnded = false; return; }
 
   // ── Detect Player tool: register a player at the click, no marker placed ────
   if (S.tool === 'detect-player' && S.appMode === 'image') {
@@ -3555,6 +3560,120 @@ function arrowEnd(e) {
 }
 S.svg.addEventListener('mouseup', arrowEnd);
 S.svg.addEventListener('touchend', arrowEnd);
+
+// ─── Zone Drawing (drag to size) ─────────────────────────────────────────────
+// A zone used to arrive as a fixed 160x90 box dropped at the click, so the
+// first thing anyone did with one was resize it. Press, drag, release now
+// draws it at the size the coach actually wants — the same gesture arrows
+// have always used.
+//
+// A press that barely moves still falls through to the old behaviour and
+// drops the default box. That is deliberate: clicking to place is muscle
+// memory for anyone who has used the tool until today, and a gesture that
+// silently did nothing for a slightly-too-still hand would read as broken.
+const ZONE_DRAG_MIN = 10;   // SVG units of travel before it counts as a drag
+const ZONE_MIN_HALF = 6;    // keeps a long thin drag from being a hairline
+let _zoneDraw = null;
+let _zoneDragJustEnded = false;
+
+function _isZoneTool(t) { return t === 'shadow-rect' || t === 'shadow-circle'; }
+
+// The preview wears the shape's own resting look rather than a generic
+// marquee, so what you drag out is what you get. The purpose picked in the
+// flyout repaints the real zone a tick after it exists; there is nothing to
+// borrow here yet, and a preview that changed colour on commit would be a
+// worse lie than one that simply looks like an unstyled zone.
+function _zoneBounds(start, pt) {
+  const x0 = Math.min(start.x, pt.x), x1 = Math.max(start.x, pt.x);
+  const y0 = Math.min(start.y, pt.y), y1 = Math.max(start.y, pt.y);
+  return { x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2,
+           hw: (x1 - x0) / 2, hh: (y1 - y0) / 2 };
+}
+
+function _paintZonePreview(d, pt) {
+  const b = _zoneBounds(d.start, pt);
+  if (d.type === 'shadow-rect') {
+    d.preview.setAttribute('x', b.x0); d.preview.setAttribute('y', b.y0);
+    d.preview.setAttribute('width', b.x1 - b.x0);
+    d.preview.setAttribute('height', b.y1 - b.y0);
+  } else {
+    d.preview.setAttribute('cx', b.cx); d.preview.setAttribute('cy', b.cy);
+    d.preview.setAttribute('rx', b.hw); d.preview.setAttribute('ry', b.hh);
+  }
+  return b;
+}
+
+function _killZonePreview() {
+  if (_zoneDraw) { _zoneDraw.preview.remove(); _zoneDraw = null; }
+}
+
+function zoneStart(e) {
+  if (!_isZoneTool(S.tool)) return;
+  // A grab that lands on an existing element is that element's drag, not a
+  // new zone — otherwise the tool would make it impossible to move what you
+  // just drew without disarming first.
+  if (e.target.closest && e.target.closest('[data-type]')) return;
+  e.preventDefault();
+  _killZonePreview();
+  const pt = getEventPoint(e);
+  const isRect = S.tool === 'shadow-rect';
+  const preview = document.createElementNS('http://www.w3.org/2000/svg',
+    isRect ? 'rect' : 'ellipse');
+  preview.setAttribute('fill', isRect ? 'rgba(255,255,255,0.08)' : 'rgba(79,156,249,0.18)');
+  preview.setAttribute('stroke', isRect ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.5)');
+  preview.setAttribute('stroke-width', '1.5');
+  preview.setAttribute('stroke-dasharray', '4,3');
+  if (isRect) preview.setAttribute('rx', '4');
+  // No data-type: the zone flyout watches this layer for an added
+  // shadow-rect so it can stamp the chosen purpose on it, and a preview that
+  // announced itself as one would eat the purpose meant for the real zone.
+  preview.setAttribute('pointer-events', 'none');
+  S.objectsLayer.appendChild(preview);
+  _zoneDraw = { type: S.tool, start: pt, preview };
+  _paintZonePreview(_zoneDraw, pt);
+}
+S.svg.addEventListener('mousedown', zoneStart);
+S.svg.addEventListener('touchstart', zoneStart, { passive: false });
+
+function zoneMove(e) {
+  if (!_zoneDraw) return;
+  e.preventDefault();
+  _paintZonePreview(_zoneDraw, getEventPoint(e));
+}
+S.svg.addEventListener('mousemove', zoneMove);
+S.svg.addEventListener('touchmove', zoneMove, { passive: false });
+
+function zoneEnd(e) {
+  const d = _zoneDraw;
+  if (!d) return;
+  _zoneDraw = null;
+  const pt = getEventPoint(e);
+  d.preview.remove();
+  const b = _zoneBounds(d.start, pt);
+  // Too still to be a drag: leave it to the click handler, which places the
+  // default-sized zone exactly as it did before.
+  if (Math.hypot(pt.x - d.start.x, pt.y - d.start.y) < ZONE_DRAG_MIN) return;
+  S.pushUndo();
+  const zone = addShadow(b.cx, b.cy, d.type, {
+    hw: Math.max(b.hw, ZONE_MIN_HALF),
+    hh: Math.max(b.hh, ZONE_MIN_HALF),
+  });
+  if (zone) {
+    _logElementInserted(d.type);
+    maybeSendPitchSnapshot();
+  }
+  // The tool stays armed and nothing is selected, the same as every other
+  // placement since 6e45f89 — draw three zones in a row without going back
+  // to the bar.
+  _zoneDragJustEnded = true;
+  setTimeout(() => { _zoneDragJustEnded = false; }, 60);
+}
+S.svg.addEventListener('mouseup', zoneEnd);
+S.svg.addEventListener('touchend', zoneEnd);
+
+// Released off the board: drop the preview rather than leaving a dashed box
+// stranded on the pitch until the next gesture.
+document.addEventListener('mouseup', () => { if (_zoneDraw) _killZonePreview(); });
 
 // ─── Freeform Zone Drawing ───────────────────────────────────────────────────
 let freeformPts = [];          // accumulating click points

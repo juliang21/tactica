@@ -1488,20 +1488,25 @@ export function addShadow(x, y, type, opts) {
   g.setAttribute('id', id); g.dataset.type = type;
   const defHw = type === 'shadow-rect' ? 80 : 55;
   const defHh = type === 'shadow-rect' ? 45 : 30;
-  if (opts && opts.fromClick) { x += defHw; y += defHh; }
+  // A dragged zone brings its own half-size; a clicked one takes the default
+  // and is nudged so the click lands on its top-left corner rather than its
+  // middle. x,y is the CENTRE either way by the time it is stored.
+  const hw = (opts && opts.hw > 0) ? opts.hw : defHw;
+  const hh = (opts && opts.hh > 0) ? opts.hh : defHh;
+  if (opts && opts.fromClick) { x += hw; y += hh; }
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = '1'; g.dataset.rotation = '0';
-  g.dataset.hw = String(defHw); g.dataset.hh = String(defHh);
+  g.dataset.hw = String(hw); g.dataset.hh = String(hh);
   g.dataset.zoneLabel = '';
 
   let shape;
   if (type === 'shadow-circle') {
     shape = document.createElementNS(ns, 'ellipse');
     shape.setAttribute('cx', x); shape.setAttribute('cy', y);
-    shape.setAttribute('rx', defHw); shape.setAttribute('ry', defHh);
+    shape.setAttribute('rx', hw); shape.setAttribute('ry', hh);
   } else {
     shape = document.createElementNS(ns, 'rect');
-    shape.setAttribute('x', x - defHw); shape.setAttribute('y', y - defHh);
-    shape.setAttribute('width', defHw * 2); shape.setAttribute('height', defHh * 2); shape.setAttribute('rx','4');
+    shape.setAttribute('x', x - hw); shape.setAttribute('y', y - hh);
+    shape.setAttribute('width', hw * 2); shape.setAttribute('height', hh * 2); shape.setAttribute('rx','4');
     // Default rect to "Rondo" (possession) look — white/faded.
     // Session Builder used to be left blank, on the reasoning that a drill's
     // zone is often just the pitch area and a stray "4v3" would follow the
