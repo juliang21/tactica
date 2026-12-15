@@ -6148,12 +6148,12 @@ html[data-bar="float"] .float-drawer {
   overflow-y: auto;
 }
 html[data-bar="float"] .float-drawer.open { transform: translateX(0); }
-html[data-bar="float"] .float-drawer-head { display: flex; justify-content: flex-end; }
+html[data-bar="float"] .float-drawer-head { display: flex; justify-content: flex-start; }
 html[data-bar="float"] .float-drawer-x {
-  width: 32px; height: 32px;
+  width: 40px; height: 40px;
   display: flex; align-items: center; justify-content: center;
-  background: transparent; border: none; border-radius: 9px;
-  color: var(--text-muted); cursor: pointer;
+  background: transparent; border: none; border-radius: 10px;
+  color: var(--text); cursor: pointer;
 }
 html[data-bar="float"] .float-drawer-x:hover { background: var(--panel2); color: var(--text); }
 
@@ -6695,6 +6695,9 @@ html[data-theme="paper"] .coach-tools-panel { border: 2px solid var(--border-str
 html[data-theme="paper"] .coach-tools-here { color: var(--accent-ink); }
 .coach-tools-row.is-here .coach-tools-here { display: inline; }
 
-/* My Analyses moves here with the rest of the coach's work, so it is not in
-   two menus at once. The account menu keeps identity, plan and settings. */
-html[data-tools="menu"] #app-menu-analyses { display: none; }
+/* The coach's own work lives with their account, not in Coach Tools: that
+   menu answers "where do I work", this one "what is mine". My Analyses was
+   already here; My Drills and My Sessions join it, and only where Coach
+   Tools exists for them to have moved out of. */
+.app-menu-work { display: none; }
+html[data-tools="menu"] .app-menu-work { display: flex; }
