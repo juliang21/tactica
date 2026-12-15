@@ -225,7 +225,6 @@ export default {
     'ui.ct-image-desc': '사진 위에 라인·구역·선수 그리기',
     'ui.ct-session-desc': '내 드릴과 라이브러리로 세션 만들기',
     'ui.ct-analyses-desc': '저장한 모든 보드와 사진',
-    'ui.ct-hint': '어디에서 작업할지 선택하세요.',
     'ui.ct-drills': '내 드릴',
     'ui.ct-sessions': '내 세션',
     'ui.ct-drills-desc': '내가 만든 모든 드릴',

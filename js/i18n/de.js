@@ -214,7 +214,6 @@ export default {
   "ui.ct-image-desc": "Linien, Zonen und Spieler auf einem Foto einzeichnen",
   "ui.ct-session-desc": "Eine Einheit aus deinen Übungen und der Bibliothek bauen",
   "ui.ct-analyses-desc": "Alle gespeicherten Tafeln und Fotos",
-  "ui.ct-hint": "Wähle, wo du arbeiten willst.",
   "ui.ct-drills": "Meine Übungen",
   "ui.ct-sessions": "Meine Einheiten",
   "ui.ct-drills-desc": "Alle Übungen, die du erstellt hast",

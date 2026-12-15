@@ -214,7 +214,6 @@ export default {
   "ui.ct-image-desc": "Bir maç fotoğrafına çizgi, bölge ve oyuncu çizin",
   "ui.ct-session-desc": "Kendi çalışmalarınız ve kütüphaneyle seans kurun",
   "ui.ct-analyses-desc": "Kaydettiğiniz tüm tahtalar ve fotoğraflar",
-  "ui.ct-hint": "Nerede çalışmak istediğinizi seçin.",
   "ui.ct-drills": "Çalışmalarım",
   "ui.ct-sessions": "Antrenmanlarım",
   "ui.ct-drills-desc": "Oluşturduğunuz tüm çalışmalar",

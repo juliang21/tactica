@@ -214,7 +214,6 @@ export default {
   "ui.ct-image-desc": "Tracez lignes, zones et joueurs sur une photo",
   "ui.ct-session-desc": "Montez une séance avec vos exercices et la bibliothèque",
   "ui.ct-analyses-desc": "Tous les tableaux et photos que vous avez enregistrés",
-  "ui.ct-hint": "Choisissez où vous voulez travailler.",
   "ui.ct-drills": "Mes exercices",
   "ui.ct-sessions": "Mes séances",
   "ui.ct-drills-desc": "Tous les exercices que vous avez créés",

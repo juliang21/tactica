@@ -44,7 +44,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=15';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=14';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -1727,7 +1727,7 @@ function _coachToolsMark() {
   // could drift out of step with it.
   const card = document.getElementById('training-library-card');
   const allowed = !!card && card.style.display !== 'none';
-  ['coach-tools-library', 'coach-tools-browse-divider']
+  ['coach-tools-library', 'coach-tools-browse-sec', 'coach-tools-browse-divider']
     .forEach(cid => {
       const el = document.getElementById(cid);
       if (el) el.style.display = allowed ? '' : 'none';
@@ -1760,9 +1760,6 @@ document.addEventListener('keydown', e => {
 
 window.coachToolsGo = function(mode) {
   _closeCoachTools();
-  // The dashboard covers the board; switching behind it would look like
-  // nothing happened. This is also what replaces its old back button.
-  if (document.body.classList.contains('analyses-open')) closeMyAnalyses();
   // switchMode may put a confirm in the way (unsaved work); let it, and mark
   // afterwards so the tick follows where we actually ended up rather than
   // where we asked to go.
@@ -1777,7 +1774,6 @@ window.coachToolsGo = function(mode) {
 // than dropping the coach at a page and leaving them to scroll.
 window.coachToolsLibrary = function(section) {
   _closeCoachTools();   // harmless when it runs from the account drawer
-  if (document.body.classList.contains('analyses-open')) closeMyAnalyses();
   const go = () => {
     const el = document.getElementById('training-section-' + section);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -6308,57 +6304,20 @@ function showFeatureAnnounce({ id, anchorEl, img, title, text, cta = 'Got it', o
 window.showFeatureAnnounce = showFeatureAnnounce;
 
 // ─── Analyses Dashboard ──────────────────────────────────────────────────────
-// The dashboard covers the app, so the chrome a coach steers by has to come
-// with it. The account button and Coach Tools are MOVED, not copied — they
-// carry their own listeners, and float-bar.js already moves rather than
-// clones for exactly this reason. Where each came from is remembered so it
-// goes back to the same place.
-let _chromeHome = null;
-function _lendChrome() {
-  const slot = document.getElementById('analyses-chrome-slot');
-  const centre = document.getElementById('analyses-chrome-centre');
-  const acct = document.getElementById('app-menu-btn');
-  const tools = document.getElementById('coach-tools');
-  if (!slot || !centre) return;
-  _chromeHome = {
-    acct: acct && { el: acct, parent: acct.parentNode, next: acct.nextSibling },
-    tools: tools && { el: tools, parent: tools.parentNode, next: tools.nextSibling }
-  };
-  if (acct) slot.appendChild(acct);
-  // A wordmark, not the board's — .tool-logo belongs to a row that is still
-  // live underneath, and lending it would leave a hole to come back to.
-  const brand = document.createElement('span');
-  brand.className = 'analyses-brand';
-  brand.textContent = 'TÁCTICA';
-  slot.appendChild(brand);
-  if (tools) centre.appendChild(tools);
-}
-function _returnChrome() {
-  if (!_chromeHome) return;
-  ['acct', 'tools'].forEach(k => {
-    const h = _chromeHome[k];
-    if (h && h.parent) h.parent.insertBefore(h.el, h.next);
-  });
-  _chromeHome = null;
-  const slot = document.getElementById('analyses-chrome-slot');
-  if (slot) slot.querySelectorAll('.analyses-brand').forEach(b => b.remove());
-}
-
 function openMyAnalyses() {
   closeSaveMenu();
   const dashboard = document.getElementById('analyses-dashboard');
   dashboard.style.display = 'flex';
-  // The library is a full-screen view. The overlay carried no state anything
-  // else could see, so the floating bar and the corner hamburger went on
-  // floating above it, the hamburger right across "My Analyses".
+  // The library is a full-screen view with its own header and its own back
+  // button — no board under it to draw on. The overlay carried no state
+  // anything else could see, so the floating bar and the corner hamburger
+  // went on floating above it, the hamburger right across "My Analyses".
   document.body.classList.add('analyses-open');
-  _lendChrome();
   renderAnalysesGrid();
 }
 window.openMyAnalyses = openMyAnalyses;
 
 function closeMyAnalyses() {
-  _returnChrome();
   document.getElementById('analyses-dashboard').style.display = 'none';
   document.body.classList.remove('analyses-open');
 }

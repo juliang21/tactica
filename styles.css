@@ -3094,27 +3094,10 @@ body.shared-drill-view #feedback-bubble { display: none !important; }
 }
 @keyframes dashFadeIn { from { opacity:0; } to { opacity:1; } }
 
-/* The chrome row: the same three slots every other surface has, so Coach
-   Tools sits on the page's centre line here too. */
-.analyses-chrome {
-  display: flex; align-items: center; gap: var(--space-4);
-  padding: var(--space-3) var(--space-6);
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.analyses-chrome-side { flex: 1 1 0; display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
-.analyses-chrome-end { justify-content: flex-end; }
-.analyses-chrome-centre { position: relative; flex: 0 0 auto; }
-.analyses-brand {
-  font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 800;
-  letter-spacing: 3px; color: var(--text);
-}
-/* The title is a page heading now, not part of the chrome, so it loses the
-   rule under it — the chrome above already draws one, and two hairlines
-   8px apart read as a mistake. */
 .analyses-header {
   display: flex; align-items: center; justify-content: space-between;
-  padding: var(--space-5) var(--space-6) 0;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 .analyses-header-left {
@@ -3128,12 +3111,8 @@ body.shared-drill-view #feedback-bubble { display: none !important; }
   transition: all 0.15s;
 }
 .analyses-back-btn:hover { border-color: #444; color: var(--text); background: var(--panel2); }
-/* Coach Tools in the chrome row above is the way out once it exists. */
-html[data-tools="menu"] .analyses-back-btn { display: none; }
-/* A page title now rather than a header label, so it carries page-title
-   weight instead of sitting at chrome size. */
 .analyses-title {
-  font-family: 'Manrope', sans-serif; font-size: 24px; font-weight: 800;
+  font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700;
   color: var(--text); letter-spacing: -0.3px;
 }
 .analyses-count {
@@ -3141,21 +3120,19 @@ html[data-tools="menu"] .analyses-back-btn { display: none; }
   color: var(--text-dim); background: var(--panel2);
   padding: 3px 10px; border-radius: 12px;
 }
-/* Both CTAs are the board's pill now — 36px, 999px, Manrope 13 — rather
-   than an 8px box with its own accent. The theme blocks further down supply
-   the fills: New Analysis takes Export's, New Folder takes Share's. */
 .analyses-new-btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  height: 36px; padding: 0 var(--space-4); border-radius: 999px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 8px;
   border: none; background: var(--accent); color: #0F0F0F;
   font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  letter-spacing: 0.3px; cursor: pointer;
+  transition: all 0.15s;
 }
+.analyses-new-btn:hover { opacity: 0.85; transform: translateY(-1px); }
 
 .analyses-grid {
   flex: 1; overflow-y: auto;
-  padding: var(--space-5) var(--space-6) 28px;
+  padding: 28px 40px;
 }
 
 .analyses-empty {
@@ -3344,13 +3321,13 @@ html[data-tools="menu"] .analyses-back-btn { display: none; }
   display: flex; align-items: center; gap: 8px;
 }
 .analyses-folder-btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  height: 36px; padding: 0 var(--space-4); border-radius: 999px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 8px;
   border: 1px solid var(--border); background: transparent; color: var(--text-muted);
   font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  cursor: pointer; transition: all 0.15s;
 }
+.analyses-folder-btn:hover { border-color: #444; color: var(--text); background: var(--panel2); }
 
 /* ── Move Menu ── */
 .move-menu {
@@ -4329,9 +4306,7 @@ html[data-theme="paper"] #topbar-export-btn,
 html[data-theme="paper"] .topbar-share-btn,
 html[data-theme="paper"] .topbar-drill-save-btn,
 html[data-theme="paper"] .topbar-drill-back-btn,
-html[data-theme="paper"] .drill-share-pill,
-html[data-theme="paper"] .analyses-new-btn,
-html[data-theme="paper"] .analyses-folder-btn {
+html[data-theme="paper"] .drill-share-pill {
   border: 2px solid var(--border-strong);
   border-radius: 999px;
 }
@@ -4342,15 +4317,13 @@ html[data-theme="paper"] .analyses-folder-btn {
    #FFFDF9 on #1F1A14 is 17:1, and the icon has to come with it: the base rule
    strokes it #0a0b0c, which on a black fill is nothing at all. */
 html[data-theme="paper"] #topbar-export-btn,
-html[data-theme="paper"] .topbar-drill-save-btn,
-html[data-theme="paper"] .analyses-new-btn {
+html[data-theme="paper"] .topbar-drill-save-btn {
   border-width: 2.5px;
   background: var(--border-strong);
   color: var(--on-accent);
 }
 html[data-theme="paper"] #topbar-export-btn:hover,
-html[data-theme="paper"] .topbar-drill-save-btn:hover,
-html[data-theme="paper"] .analyses-new-btn:hover {
+html[data-theme="paper"] .topbar-drill-save-btn:hover {
   background: var(--text-muted);
 }
 html[data-theme="paper"] #topbar-export-btn svg,
@@ -4616,8 +4589,7 @@ html[data-theme="paper"] .style-btn.active {
    panel colour with an ink edge, leaving Export's orange to own primary.
    The glass blur goes too; it exists to sample a dark backdrop. */
 html[data-theme="paper"] .topbar-share-btn,
-html[data-theme="paper"] .topbar-drill-back-btn,
-html[data-theme="paper"] .analyses-folder-btn {
+html[data-theme="paper"] .topbar-drill-back-btn {
   background: var(--panel);
   color: var(--text);
   backdrop-filter: none;
@@ -4646,9 +4618,7 @@ html[data-theme="paper"] .topbar-drill-back-btn:hover {
 html[data-theme="paper"] #topbar-save-btn,
 html[data-theme="paper"] #topbar-export-btn,
 html[data-theme="paper"] .topbar-drill-save-btn,
-html[data-theme="paper"] .topbar-signin-link,
-html[data-theme="paper"] .analyses-new-btn,
-html[data-theme="paper"] .analyses-folder-btn {
+html[data-theme="paper"] .topbar-signin-link {
   box-shadow: none;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
@@ -6431,16 +6401,13 @@ html:not([data-theme="paper"]) .topbar-share-btn,
 html:not([data-theme="paper"]) .topbar-drill-save-btn,
 html:not([data-theme="paper"]) .topbar-drill-back-btn,
 html:not([data-theme="paper"]) .drill-share-pill,
-html:not([data-theme="paper"]) .topbar-signin-link,
-html:not([data-theme="paper"]) .analyses-new-btn,
-html:not([data-theme="paper"]) .analyses-folder-btn {
+html:not([data-theme="paper"]) .topbar-signin-link {
   border: 2px solid var(--text-muted);
   border-radius: 999px;
 }
 html:not([data-theme="paper"]) .topbar-share-btn,
 html:not([data-theme="paper"]) .topbar-drill-back-btn,
-html:not([data-theme="paper"]) .topbar-signin-link,
-html:not([data-theme="paper"]) .analyses-folder-btn {
+html:not([data-theme="paper"]) .topbar-signin-link {
   background: var(--panel);
   color: var(--text);
   /* The blur exists to sample a dark backdrop; the fill is opaque now. */
@@ -6449,15 +6416,13 @@ html:not([data-theme="paper"]) .analyses-folder-btn {
 }
 html:not([data-theme="paper"]) .topbar-share-btn:hover,
 html:not([data-theme="paper"]) .topbar-drill-back-btn:hover,
-html:not([data-theme="paper"]) .topbar-signin-link:hover,
-html:not([data-theme="paper"]) .analyses-folder-btn:hover {
+html:not([data-theme="paper"]) .topbar-signin-link:hover {
   background: var(--panel2);
   border-color: var(--text);
   color: var(--text);
 }
 html:not([data-theme="paper"]) #topbar-export-btn,
-html:not([data-theme="paper"]) .topbar-drill-save-btn,
-html:not([data-theme="paper"]) .analyses-new-btn {
+html:not([data-theme="paper"]) .topbar-drill-save-btn {
   border-width: 2.5px;
   border-color: var(--text);
   background: var(--text);
@@ -6555,14 +6520,6 @@ html[data-bar="float"] .app-menu-user-info > .app-menu-user-email { grid-area: m
 html[data-bar="float"] body.analyses-open .float-bar,
 html[data-bar="float"] body.analyses-open .float-panel,
 html[data-bar="float"] body.analyses-open .float-avatar { display: none !important; }
-/* ...unless it has been lent to the dashboard's own chrome row, where it is
-   no longer floating over the view but part of it. The rule above exists to
-   stop it hovering across "My Analyses"; inside the row that is not what it
-   is doing. */
-html[data-bar="float"] body.analyses-open .analyses-chrome .float-avatar {
-  display: flex !important;
-  position: static;
-}
 
 /* New Analysis is the primary action of this view, so it wears what every
    other primary action wears. It was on --accent, which in cream is the
@@ -6683,44 +6640,30 @@ html[data-theme="paper"] .coach-tools-btn[aria-expanded="true"] {
 .coach-tools-chev { transition: transform .18s; }
 .coach-tools-btn[aria-expanded="true"] .coach-tools-chev { transform: rotate(180deg); }
 
-/* The same panel the tool flyouts are: 16px radius, a 1px hairline, the
-   shared float shadow, 16px of padding. It was carrying a heavier border on
-   cream and a shadow of its own, which made two panels that open a few
-   hundred pixels apart look like they came from different products. */
 .coach-tools-panel {
   display: none; position: absolute; top: calc(100% + 8px); left: 50%;
   transform: translateX(-50%);
-  width: 320px; max-height: calc(100vh - 110px); overflow: auto;
-  padding: var(--space-4);
+  width: 340px; max-height: calc(100vh - 110px); overflow: auto;
+  padding: var(--space-3) var(--space-3) var(--space-4);
   background: var(--panel); border: 1px solid var(--border);
   border-radius: 16px;
-  box-shadow: var(--float-shadow, 0 8px 28px rgba(0, 0, 0, 0.12));
+  box-shadow: 0 24px 64px rgba(var(--shadow-rgb), 0.45);
   z-index: 120;
 }
-html:not([data-theme="paper"]) .coach-tools-panel {
-  background: #242424; border-color: rgba(255,255,255,0.12);
-}
+html[data-theme="paper"] .coach-tools-panel { border: 2px solid var(--border-strong); }
 .coach-tools-panel.open { display: block; animation: coachToolsDrop .16s ease-out; }
 @keyframes coachToolsDrop {
   from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
   to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
-/* Title and hint, exactly as a flyout states what it is and what to do with
-   it. Four rows do not need headings over them, and a sentence in the
-   product's own voice is the part a grid of sections cannot have. */
-.coach-tools-title {
-  margin: 0 0 var(--space-1);
-  font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
-}
-.coach-tools-hint {
-  margin: 0 0 var(--space-3);
-  font-family: 'Manrope', sans-serif; font-size: 11px; line-height: 1.4;
-  color: var(--text-dim);
+.coach-tools-sec {
+  margin: 0 0 var(--space-2); padding: 0 var(--space-2);
+  font-family: 'Manrope', sans-serif; font-size: 10px; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim);
 }
 .coach-tools-divider {
-  height: 1px; background: var(--border); margin: var(--space-3) 0;
+  height: 1px; background: var(--border); margin: var(--space-3) 0 var(--space-3);
 }
 .coach-tools-row {
   display: flex; gap: var(--space-3); width: 100%; text-align: left;
@@ -6731,17 +6674,8 @@ html:not([data-theme="paper"]) .coach-tools-panel {
   text-decoration: none;
   transition: background .12s;
 }
-html:not([data-theme="paper"]) .coach-tools-divider { background: rgba(255,255,255,0.12); }
 .coach-tools-row:hover { background: var(--surface-hover); }
-html:not([data-theme="paper"]) .coach-tools-row:hover { background: rgba(255,255,255,0.06); }
-/* Where you are gets a rule down its edge, not a filled block. The block was
-   a slab of colour the rest of the app never uses, and it shouted louder
-   than the row it was marking. */
-.coach-tools-row.is-here {
-  background: none;
-  box-shadow: inset 2px 0 0 var(--accent);
-  border-radius: 0 12px 12px 0;
-}
+.coach-tools-row.is-here { background: var(--accent-subtle); }
 .coach-tools-ico {
   flex: 0 0 auto; width: 24px; height: 24px;
   display: grid; place-items: center; color: var(--text-muted); margin-top: 1px;

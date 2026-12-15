@@ -229,7 +229,6 @@ export default {
     'ui.ct-image-desc': 'ارسم الخطوط والمناطق واللاعبين على صورة',
     'ui.ct-session-desc': 'ابنِ حصة من تدريباتك ومن المكتبة',
     'ui.ct-analyses-desc': 'كل اللوحات والصور التي حفظتها',
-    'ui.ct-hint': 'اختر أين تريد العمل.',
     'ui.ct-drills': 'تماريني',
     'ui.ct-sessions': 'حصصي',
     'ui.ct-drills-desc': 'كل التدريبات التي أنشأتها',
