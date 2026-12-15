@@ -5905,9 +5905,20 @@ html[data-bar="float"] .float-bar.has-flyout .float-bar-group.has-active {
   background: transparent;
   color: var(--text-muted);
 }
-html[data-bar="float"] .float-bar.has-flyout .float-bar-btn.is-open,
-html[data-bar="float"] .float-bar .float-bar-btn.is-open {
+/* The open group wears the same chip as the armed tool, for the same reason
+   it is split by theme: white is a lifted chip on #242424 and invisible on
+   #FFFDF9. So the column is back to one colour for "this one is on" — the
+   two states never show at once anyway, because opening a flyout blanks the
+   armed chip. Position says which kind of on it is; the chip just says the
+   bar is pointing at this button. */
+html[data-theme="paper"][data-bar="float"] .float-bar.has-flyout .float-bar-btn.is-open,
+html[data-theme="paper"][data-bar="float"] .float-bar .float-bar-btn.is-open {
   background: var(--accent);
+  color: var(--on-accent);
+}
+html:not([data-theme="paper"])[data-bar="float"] .float-bar.has-flyout .float-bar-btn.is-open,
+html:not([data-theme="paper"])[data-bar="float"] .float-bar .float-bar-btn.is-open {
+  background: #FFFFFF;
   color: var(--on-accent);
 }
 
