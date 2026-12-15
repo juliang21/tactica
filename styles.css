@@ -5862,16 +5862,14 @@ html[data-bar="float"] .float-bar {
   /* One gap for the whole column. It used to be 4px with an extra 8 bolted on
      at three "cluster" starts, so the eye met 12, 4, 4, 12, 4, 4, 4, 12 going
      down — grouping by spacing, in a column where the flyouts already do the
-     grouping. One value everywhere, and the separator above Undo earns its
-     break by being a drawn line rather than by stealing room from its
+     grouping. One value everywhere now, and the separator above Undo earns
+     its break by being a drawn line rather than by stealing room from its
      neighbours.
 
-     6px, which is deliberately off the 4px grid the rest of the app keeps to.
-     The grid offers 4 or 8 here and both are wrong: 8 let the column drift
-     long, 4 closes the 44px targets up until they read as one slab. This is
-     the half-step between them, and it is the only place in the sheet that
-     takes one. */
-  gap: 6px;
+     4px: the step the button-to-button gaps always had, now applied to all of
+     them. It went to 8 and then 6 on the way here; 6 was a half-step off the
+     grid the rest of the sheet keeps to, and this puts the bar back on it. */
+  gap: var(--space-1);
   padding: var(--space-2);
   background: var(--panel);
   border: 1px solid var(--border);
