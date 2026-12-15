@@ -225,6 +225,7 @@ export default {
     'ui.ct-image-desc': '写真の上にライン・ゾーン・選手を描く',
     'ui.ct-session-desc': '自分のドリルとライブラリでセッションを作成',
     'ui.ct-analyses-desc': '保存したすべてのボードと写真',
+    'ui.ct-hint': 'どこで作業するか選んでください。',
     'ui.ct-drills': 'マイドリル',
     'ui.ct-sessions': 'マイセッション',
     'ui.ct-drills-desc': '作成したすべてのドリル',
