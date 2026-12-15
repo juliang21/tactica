@@ -5984,12 +5984,18 @@ function openMyAnalyses() {
   closeSaveMenu();
   const dashboard = document.getElementById('analyses-dashboard');
   dashboard.style.display = 'flex';
+  // The library is a full-screen view with its own header and its own back
+  // button — no board under it to draw on. The overlay carried no state
+  // anything else could see, so the floating bar and the corner hamburger
+  // went on floating above it, the hamburger right across "My Analyses".
+  document.body.classList.add('analyses-open');
   renderAnalysesGrid();
 }
 window.openMyAnalyses = openMyAnalyses;
 
 function closeMyAnalyses() {
   document.getElementById('analyses-dashboard').style.display = 'none';
+  document.body.classList.remove('analyses-open');
 }
 window.closeMyAnalyses = closeMyAnalyses;
 

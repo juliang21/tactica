@@ -5911,26 +5911,28 @@ html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn.active {
   background: var(--accent);
   color: var(--on-accent);
 }
-/* ...and then the two collided again, from the other direction. Accent was
-   saying two different things at once: "this tool is armed" on Ball, and
-   "this menu is open" on Highlight. Arm the ball, open a flyout to browse,
-   and two buttons are lit in the same green with no way to tell which one
-   the next click acts on.
+/* One accent in this column, always on the thing the coach is looking at.
+   Open a flyout and it is that group — not the tool that happens to be armed
+   several inches away, and not Select. With a flyout up, the armed tool stops
+   being painted and gets its accent back when the panel closes; it is never
+   disarmed, so opening a group to look costs nothing.
 
-   Open is not a kind of selected — it is a menu being shown. It gets a
-   surface lift instead, and accent now means exactly one thing in this bar:
-   where the armed tool is. A group whose flyout holds that tool wears it
-   too (.has-active), so arming Spotlight keeps Highlight lit after the
-   flyout closes, which is the one thing the old paint could never say. */
-html[data-bar="float"] .float-bar-btn.is-open {
-  background: var(--panel2);
-  color: var(--text);
-}
-html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn.is-open {
-  background: rgba(255,255,255,0.10);
-}
+   With no flyout open, accent falls back to where the armed tool is: the
+   button itself for a direct tool, or the group whose panel holds it. */
+html[data-theme="paper"][data-bar="float"] .float-bar-btn.active,
+html:not([data-theme="paper"])[data-bar="float"] .float-bar-btn.active,
 html[data-theme="paper"][data-bar="float"] .float-bar-group.has-active,
 html:not([data-theme="paper"])[data-bar="float"] .float-bar-group.has-active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+html[data-bar="float"] .float-bar.has-flyout .float-bar-btn.active,
+html[data-bar="float"] .float-bar.has-flyout .float-bar-group.has-active {
+  background: transparent;
+  color: var(--text-muted);
+}
+html[data-bar="float"] .float-bar.has-flyout .float-bar-btn.is-open,
+html[data-bar="float"] .float-bar .float-bar-btn.is-open {
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -6480,3 +6482,26 @@ html[data-bar="float"] .app-menu-user-info > .app-menu-avatar-initials {
 }
 html[data-bar="float"] .app-menu-user-info > .app-menu-user-name { grid-area: name; }
 html[data-bar="float"] .app-menu-user-info > .app-menu-user-email { grid-area: mail; }
+
+/* ── The analyses library is a view, not a layer over the board ───────────
+   Same reasoning as Session Builder's landing: there is no pitch underneath
+   to point a tool at, so the bar, its flyouts and the corner hamburger all
+   step aside. The hamburger especially — fixed at left 12 / top 10, it sat
+   straight on top of the "My Analyses" heading. */
+html[data-bar="float"] body.analyses-open .float-bar,
+html[data-bar="float"] body.analyses-open .float-panel,
+html[data-bar="float"] body.analyses-open .float-avatar { display: none !important; }
+
+/* New Analysis is the primary action of this view, so it wears what every
+   other primary action wears. It was on --accent, which in cream is the
+   green and reads as a different kind of button from Export two screens
+   away; both themes now take the same ink-fill / surface-text pair the top
+   bar settled on. */
+html[data-theme="paper"] .analyses-new-btn {
+  background: var(--border-strong);
+  color: var(--on-accent);
+}
+html:not([data-theme="paper"]) .analyses-new-btn {
+  background: var(--text);
+  color: var(--bg);
+}

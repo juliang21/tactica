@@ -116,40 +116,25 @@ function hideTip() { if (_tip) _tip.classList.remove('on'); }
 
 function closeFlyout() {
   hideTip();
+  if (_bar) _bar.classList.remove('has-flyout');
   if (!_open) return;
   _open.panel.classList.remove('open');
   _open.btn.classList.remove('is-open');
   _open = null;
 }
 
-// Reaching for another group abandons whatever single tool was armed.
-//
-// Keeping it armed was the literal truth — the ball really was still the tool
-// — but it left two buttons lit in one short column, one of them several
-// inches from the flyout the coach is actually reading, and no way to tell
-// which the next click would act on. Giving "open" its own quieter paint was
-// not enough: anything with a background in that column reads as on.
-//
-// A tool that belongs to the group being opened is left alone, because that
-// is the one the flyout is about and .has-active is already saying so.
-function disarmOutside(g) {
-  const armed = [...document.querySelectorAll('.float-bar-btn.tool-btn.active, .float-panel .tool-btn.active')]
-    .find(b => !b.dataset.zonePurposeBtn && !b.dataset.arrowTypeBtn);
-  if (!armed || armed.dataset.tool === 'select') return;
-  if (g.panel && g.panel.contains(armed)) return;
-  const sel = document.querySelector('.float-bar .tool-btn[data-tool="select"]');
-  // The real Select button, clicked for real: it carries the app's own inline
-  // onclick, and reproducing what that does here is how the two drift apart.
-  if (sel && sel !== armed) sel.click();
-}
-
 function openFlyout(g) {
   hideTip();
   if (_open && _open.key === g.key) { closeFlyout(); return; }
   closeFlyout();
-  disarmOutside(g);
   g.panel.classList.add('open');
   g.btn.classList.add('is-open');
+  // While a flyout is up, the open group is the only thing wearing accent —
+  // see the CSS. Disarming the current tool to achieve that (which is what
+  // this used to do) was the wrong lever: it made Select light up while the
+  // coach was reading the Arrows panel, and it quietly threw away a tool they
+  // had armed on purpose.
+  if (_bar) _bar.classList.add('has-flyout');
   // Anchored to its own bar button, clamped to the viewport. Fixed position
   // rather than absolute: the bar is fixed, and a flyout that scrolls away
   // from its button is worse than one that is occasionally off-centre.
