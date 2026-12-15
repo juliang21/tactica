@@ -44,7 +44,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=16';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=15';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -1763,14 +1763,6 @@ window.coachToolsGo = function(mode) {
   // The dashboard covers the board; switching behind it would look like
   // nothing happened. This is also what replaces its old back button.
   if (document.body.classList.contains('analyses-open')) closeMyAnalyses();
-  // Same for the drill editor: "Session Builder" has to mean the landing,
-  // not the editor you are already standing in. switchMode('training') from
-  // inside it is a no-op on the mode, so the exit is explicit. This is what
-  // replaces that view's Back button.
-  if (mode === 'training' && document.body.classList.contains('training-drill-mode')) {
-    try { window.exitDrillEditor(); } catch (e) {}
-    return;
-  }
   // switchMode may put a confirm in the way (unsaved work); let it, and mark
   // afterwards so the tick follows where we actually ended up rather than
   // where we asked to go.

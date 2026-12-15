@@ -269,15 +269,9 @@ body.training-drill-mode #topbar-save-btn { display: none !important; }
 body.training-drill-mode #topbar-export-btn { display: none !important; }
 body.training-drill-mode #topbar-drill-save-btn,
 body.training-drill-mode #topbar-drill-back-btn { display: inline-flex !important; }
-/* ...except where Coach Tools exists: its Session Builder row leaves the
-   editor, so Back would be the same exit drawn twice. This lives here rather
-   than in styles.css because the rule above is !important and this sheet
-   loads second — in styles.css it would lose. Without the flag Back stays,
-   or there is no way out of the editor at all. */
-html[data-tools="menu"] body.training-drill-mode #topbar-drill-back-btn { display: none !important; }
 /* The share choice travels with the save button: both appear only in the
    drill editor, where the drill is actually being written. */
-body.training-drill-mode #drill-share-pill { display: flex !important; }
+body.training-drill-mode #drill-share-pill { display: inline-flex !important; }
 /* Hide the right-panel Edit Team tab in drill mode (drills don't have team rosters) */
 body.training-drill-mode #tab-players { display: none !important; }
 
