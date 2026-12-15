@@ -106,8 +106,16 @@ function groupIcon(key) {
 
 let _bar = null;
 let _open = null;
+let _tip = null;
+
+// The flyout hides the tooltip itself. It used to ride on a click listener on
+// the bar, which never fired: the group buttons stop the click so the
+// close-on-click-outside handler does not shut the panel in the same gesture
+// that opened it. So the tip stayed up, over the panel's own title.
+function hideTip() { if (_tip) _tip.classList.remove('on'); }
 
 function closeFlyout() {
+  hideTip();
   if (!_open) return;
   _open.panel.classList.remove('open');
   _open.btn.classList.remove('is-open');
@@ -136,6 +144,7 @@ function disarmOutside(g) {
 }
 
 function openFlyout(g) {
+  hideTip();
   if (_open && _open.key === g.key) { closeFlyout(); return; }
   closeFlyout();
   disarmOutside(g);
@@ -797,6 +806,23 @@ function buildChrome() {
   if (avatarBtn) {
     avatarBtn.classList.add('float-avatar');
     logo.parentNode.insertBefore(avatarBtn, logo);
+
+    // The coach's face moves from the trigger into the top of the drawer it
+    // opens. A hamburger says "there is a menu here" to anyone; a photo says
+    // it only to someone who has learned that it is a button — and the one
+    // person guaranteed not to have learned that is a coach on their first
+    // visit, who is exactly who the menu is for.
+    //
+    // Moved, not copied: auth-ui.js finds these two by id and writes src,
+    // initials and display straight onto them, so a copy would be a second
+    // face that nobody updates. The ids travel with the elements.
+    const info = document.getElementById('app-menu-user-info');
+    const img = document.getElementById('app-menu-avatar-img');
+    const initials = document.getElementById('app-menu-avatar-initials');
+    if (info && img && initials) {
+      info.insertBefore(initials, info.firstChild);
+      info.insertBefore(img, info.firstChild);
+    }
   }
   // The account wrapper is now empty of both its parts; take it off screen so
   // the hidden rail does not keep a stray grid cell alive.
@@ -824,8 +850,17 @@ function buildTips() {
   const tip = document.createElement('div');
   tip.className = 'float-tip';
   document.body.appendChild(tip);
+  _tip = tip;
 
   const show = e => {
+    // Nothing hovers while a flyout is open. The click handler below already
+    // hid the tip, but the pointer is still sitting on the button it opened,
+    // so the next pixel of movement fired mouseover again and the tip came
+    // back — on top of the panel's own title, which says the same word at
+    // four times the size. The panel is the better label; this one steps
+    // aside for it, and for its neighbours' panels too, since they open into
+    // the same strip of screen.
+    if (_open) return;
     const b = e.target.closest('.float-bar-btn');
     if (!b || !b.dataset.tip) return;
     // Resolved here rather than at build time: applyI18n only walks
@@ -842,7 +877,9 @@ function buildTips() {
 
   _bar.addEventListener('mouseover', show);
   _bar.addEventListener('mouseout', hide);
-  // A tooltip left hanging over the flyout it just opened is worse than none.
+  // Kept for clicks that reach the bar itself (the direct tools, the gaps
+  // between buttons); the group buttons are handled in openFlyout, which this
+  // listener never hears from.
   _bar.addEventListener('click', hide);
   window.addEventListener('scroll', hide, true);
 }

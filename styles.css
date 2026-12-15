@@ -6451,3 +6451,32 @@ html:not([data-theme="paper"]) .team-pill.active {
    --text-dim (#6a6a6a, 2.3:1 on the track) while National had --text-muted
    (4.4:1). The dimmer of the two was on the control that matters more. */
 html:not([data-theme="paper"]) .team-pill:not(.active) { color: var(--text-muted); }
+
+/* ── Float shell: hamburger out front, face inside ────────────────────────
+   auth-ui.js writes display straight onto these nodes as inline style, so
+   overriding it needs !important — but only where the override is always
+   right. The hamburger is wanted in both auth states, so that rule is
+   unconditional; the identity block must stay hidden when signed out, so it
+   is gated on [data-auth="in"] rather than forced visible. */
+html[data-bar="float"] #app-menu-icon { display: flex !important; }
+
+html[data-bar="float"][data-auth="in"] .app-menu-user-info {
+  display: grid !important;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "face name" "face mail";
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+html[data-bar="float"] .app-menu-user-info > .app-menu-avatar-img,
+html[data-bar="float"] .app-menu-user-info > .app-menu-avatar-initials {
+  grid-area: face;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  align-items: center; justify-content: center;
+  background: var(--panel2);
+  font-size: 14px;
+}
+html[data-bar="float"] .app-menu-user-info > .app-menu-user-name { grid-area: name; }
+html[data-bar="float"] .app-menu-user-info > .app-menu-user-email { grid-area: mail; }
