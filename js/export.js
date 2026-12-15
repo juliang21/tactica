@@ -1455,9 +1455,11 @@ function renderOverlays(ctx, W, H, SCALE, canvas, prevSelected, onDone) {
 
     if (style === 'ghost') {
       ctx.beginPath(); ctx.arc(0,0,10,0,Math.PI*2);
-      ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fill();
-      ctx.strokeStyle='white'; ctx.lineWidth=1.5; ctx.setLineDash([3,2.5]);
-      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle='rgba(255,255,255,0.22)'; ctx.fill();
+      ctx.setLineDash([3,2.5]);
+      ctx.strokeStyle='#333'; ctx.lineWidth=2.6; ctx.stroke();
+      ctx.strokeStyle='#fff'; ctx.lineWidth=1.3; ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore(); return;
     }
 

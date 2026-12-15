@@ -248,8 +248,13 @@ const BALL_STYLES = [
          '<path d="M12 8.6 L12 4.6"/><path d="M15.27 10.98 L19 9.76"/>' +
          '<path d="M14.02 14.83 L16.33 17.98"/><path d="M9.98 14.83 L7.67 17.98"/>' +
          '<path d="M8.73 10.98 L5 9.76"/></g>' },
+  // currentColor, not var(--zi): --zi is set by explicit per-row rules that
+  // exist only for the zone and arrow buttons, so on a ball row it resolves
+  // to nothing and the stroke drops out entirely — which is exactly how this
+  // row came to be an empty space with a label beside it. currentColor needs
+  // no rule and is already right in both themes.
   { key: 'ghost',   i18n: 'ui.ball-ghost',   label: 'Ghost',
-    art: '<circle cx="12" cy="12" r="8" fill="rgba(255,255,255,0.18)" stroke="var(--zi)" stroke-width="1.5" stroke-dasharray="2.6 2.2"/>' },
+    art: '<circle cx="12" cy="12" r="8" fill="rgba(255,255,255,0.3)" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.6 2.2"/>' },
 ];
 function ballIcon(t) {
   return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none">${t.art}</svg>`;

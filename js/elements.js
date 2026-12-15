@@ -225,11 +225,21 @@ export function ballArt(style) {
       '<path d="M-4.09 -1.33 L-8.75 -2.84"/></g>';
   }
   if (style === 'ghost') {
-    // Hollow and dashed. White rather than dark, because this one has to read
-    // against grass and against a photo, and a thin dark dash on green does
-    // not. The faint fill keeps it a ball rather than a ring.
-    return '<circle cx="0" cy="0" r="10" fill="rgba(255,255,255,0.18)" ' +
-      'stroke="white" stroke-width="1.5" stroke-dasharray="3 2.5"/>';
+    // White dashes with a dark rim under them, drawn as two circles.
+    //
+    // Neither colour works alone. A white edge disappears on a pale pitch
+    // and on a bright photograph; a dark edge disappears on a dark one, and
+    // at the size a ball actually sits on screen it also swallowed its own
+    // dashes, so Ghost just looked like a dirty Plain. Rimmed white reads on
+    // grass, on white, on black and on a photo, and the dashes stay legible
+    // because the light stroke sits on a darker one.
+    //
+    // The fill is light enough to still say "ball" rather than "ring" and
+    // sheer enough that the dashes are what you notice.
+    return '<circle cx="0" cy="0" r="10" fill="rgba(255,255,255,0.22)" ' +
+      'stroke="#333" stroke-width="2.6" stroke-dasharray="3 2.5"/>' +
+      '<circle cx="0" cy="0" r="10" fill="none" ' +
+      'stroke="#fff" stroke-width="1.3" stroke-dasharray="3 2.5"/>';
   }
   return '<circle cx="0" cy="0" r="10" fill="white" stroke="#333" stroke-width="1.5"/>';
 }
