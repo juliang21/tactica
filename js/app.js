@@ -705,6 +705,12 @@ function finishInsert(el, opts = {}) {
     S.setDragMoved(true);
     setTimeout(() => S.setDragMoved(false), 0);
   }
+  // keepTool: the coach stays in the tool they placed with. Team players and
+  // markers have always worked this way; the rest dropped back to the arrow
+  // after a single cone, so laying out a drill meant re-arming the same tool
+  // between every element — and watching the bar's accent jump back to Select
+  // each time, which read as the app undoing their choice.
+  if (opts.keepTool) return;
   setTool('select');
   select(el);
 }
@@ -3349,13 +3355,11 @@ S.svg.addEventListener('click', e => {
     // Log element insertion to Firestore
     const u = getCurrentUser();
     if (u) logAction(u.uid, u.email, 'element_inserted', { element: elType }).catch(() => {});
-    // Team players and markers stay in placement mode so you can keep adding.
-    // Jokers are usually one-offs — auto-select so the properties panel opens.
-    if (S.tool === 'player-a' || S.tool === 'player-b' || S.tool === 'marker' || S.tool === 'mark-player') {
-      // Don't switch tool — stay in placement/chain mode
-    } else {
-      finishInsert(placed);
-    }
+    // Everything placed by a click stays in placement mode, the way team
+    // players and markers always have. Nothing is auto-selected any more:
+    // arming a tool clears the selection anyway, so the properties panel the
+    // old auto-select opened was gone the moment you placed the next one.
+    // Select is one click in the bar, one Escape, or one 'v' away.
   }
   else if (S.tool === 'select') {
     // Only deselect if click was on empty pitch, not on an element, and no marquee just ended
@@ -3492,9 +3496,11 @@ window.setArrowAsDefault = function() {
   const u = getCurrentUser();
   if (u) logAction(u.uid, u.email, 'feature_arrow_default_set', { type: def.type }).catch(() => {});
 };
-// Stamp a freshly-drawn arrow with the saved default. The arrow is already
-// selected (finishInsert -> select), so the existing apply* helpers can act on
-// it without touching undo (arrowEnd already pushed one entry).
+// Stamp a freshly-drawn arrow with the saved default. It borrows the selection
+// for the length of the call — the apply* helpers read S.selectedEl — and puts
+// back whatever was there, without touching undo (arrowEnd already pushed one
+// entry). It used to lean on finishInsert having selected the arrow; that is
+// gone now that drawing one leaves the arrow tool armed.
 function _applyDefaultArrowStyle(arrow) {
   const def = _readDefaultArrow();
   if (!def || !arrow) return;
@@ -3520,7 +3526,7 @@ function arrowEnd(e) {
   if (Math.sqrt(dx*dx + dy*dy) > 10) {
     S.pushUndo();
     const arrow = addArrow(S.arrowStart.x, S.arrowStart.y, pt.x, pt.y, S.arrowType);
-    if (arrow) { _logElementInserted('arrow'); finishInsert(arrow, { dragBased: true }); _applyDefaultArrowStyle(arrow); }
+    if (arrow) { _logElementInserted('arrow'); finishInsert(arrow, { dragBased: true, keepTool: true }); _applyDefaultArrowStyle(arrow); }
   }
 }
 S.svg.addEventListener('mouseup', arrowEnd);
