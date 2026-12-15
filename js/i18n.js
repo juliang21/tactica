@@ -276,7 +276,7 @@ const STRINGS = {
     'ui.ct-analyses-desc': "Every board and photo you have saved",
     'ui.ct-hint': 'Pick where you want to work.',
     'ui.share-in-library': 'Share in library',
-    'ui.share-in-library-sub': 'Coaches can add it to their own sessions',
+    'ui.share-in-library-sub': 'Other coaches can find it and copy it',
     'ui.ct-drills': 'My Drills',
     'ui.ct-sessions': 'My Sessions',
     'ui.ct-drills-desc': 'Every drill you have built',
@@ -605,7 +605,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=8`)
+  const p = import(`./i18n/${lang}.js?v=7`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

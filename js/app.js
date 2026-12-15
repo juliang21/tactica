@@ -44,7 +44,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=17';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=16';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -1760,12 +1760,6 @@ document.addEventListener('keydown', e => {
 
 window.coachToolsGo = function(mode) {
   _closeCoachTools();
-  // Logged here, at the top, because the drill-editor branch below returns
-  // early — with the call at the end, leaving the editor through this menu
-  // recorded nothing at all.
-  const inEditor = document.body.classList.contains('training-drill-mode');
-  const u = getCurrentUser();
-  if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: mode, from: inEditor ? 'drill-editor' : 'board' }).catch(() => {});
   // The dashboard covers the board; switching behind it would look like
   // nothing happened. This is also what replaces its old back button.
   if (document.body.classList.contains('analyses-open')) closeMyAnalyses();
@@ -1773,7 +1767,7 @@ window.coachToolsGo = function(mode) {
   // not the editor you are already standing in. switchMode('training') from
   // inside it is a no-op on the mode, so the exit is explicit. This is what
   // replaces that view's Back button.
-  if (mode === 'training' && inEditor) {
+  if (mode === 'training' && document.body.classList.contains('training-drill-mode')) {
     try { window.exitDrillEditor(); } catch (e) {}
     return;
   }
@@ -1782,6 +1776,8 @@ window.coachToolsGo = function(mode) {
   // where we asked to go.
   try { window.switchMode(mode); } catch (err) {}
   setTimeout(_coachToolsMark, 400);
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: mode }).catch(() => {});
 };
 
 // Drills and sessions live on the same page. Land there, then put the half
@@ -6327,11 +6323,6 @@ window.showFeatureAnnounce = showFeatureAnnounce;
 // goes back to the same place.
 let _chromeHome = null;
 function _lendChrome() {
-  // Already lent. The hamburger sits IN this row while the dashboard is open,
-  // so a coach can reach My Analyses from inside My Analyses; lending twice
-  // recorded the chrome's home as the row it is already in, and closing then
-  // put it back there — invisible until a reload.
-  if (_chromeHome) return;
   const slot = document.getElementById('analyses-chrome-slot');
   const centre = document.getElementById('analyses-chrome-centre');
   const acct = document.getElementById('app-menu-btn');
@@ -6370,11 +6361,6 @@ function openMyAnalyses() {
   // floating above it, the hamburger right across "My Analyses".
   document.body.classList.add('analyses-open');
   _lendChrome();
-  // Opening the library was never logged. The Coach Tools row briefly did it
-  // and then moved to the account menu, which calls this directly — so it
-  // belongs here, where every route through it is counted once.
-  const _u = getCurrentUser();
-  if (_u) logAction(_u.uid, _u.email, 'analyses_opened', {}).catch(() => {});
   renderAnalysesGrid();
 }
 window.openMyAnalyses = openMyAnalyses;

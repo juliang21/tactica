@@ -227,7 +227,7 @@ export default {
     'ui.ct-analyses-desc': '저장한 모든 보드와 사진',
     'ui.ct-hint': '어디에서 작업할지 선택하세요.',
     'ui.share-in-library': '라이브러리에 공유',
-    'ui.share-in-library-sub': '코치들이 자신의 세션에 추가할 수 있습니다',
+    'ui.share-in-library-sub': '다른 코치가 찾아서 복사할 수 있습니다',
     'ui.ct-drills': '내 드릴',
     'ui.ct-sessions': '내 세션',
     'ui.ct-drills-desc': '내가 만든 모든 드릴',

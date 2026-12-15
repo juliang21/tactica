@@ -216,7 +216,7 @@ export default {
   "ui.ct-analyses-desc": "Tutte le lavagne e le foto che hai salvato",
   "ui.ct-hint": "Scegli dove vuoi lavorare.",
   "ui.share-in-library": "Condividi nella libreria",
-  "ui.share-in-library-sub": "Gli allenatori possono aggiungerlo alle loro sedute",
+  "ui.share-in-library-sub": "Altri allenatori possono trovarlo e copiarlo",
   "ui.ct-drills": "Le mie esercitazioni",
   "ui.ct-sessions": "Le mie sedute",
   "ui.ct-drills-desc": "Tutti gli esercizi che hai creato",

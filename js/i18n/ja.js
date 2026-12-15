@@ -227,7 +227,7 @@ export default {
     'ui.ct-analyses-desc': '保存したすべてのボードと写真',
     'ui.ct-hint': 'どこで作業するか選んでください。',
     'ui.share-in-library': 'ライブラリで共有',
-    'ui.share-in-library-sub': '他のコーチが自分のセッションに加えられます',
+    'ui.share-in-library-sub': '他のコーチが見つけてコピーできます',
     'ui.ct-drills': 'マイドリル',
     'ui.ct-sessions': 'マイセッション',
     'ui.ct-drills-desc': '作成したすべてのドリル',

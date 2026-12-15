@@ -506,8 +506,6 @@
           <option value="review_submitted">Review Submitted</option>
           <option value="element_inserted">Element Inserted</option>
           <option value="feature_ball_style">Ball Style Picked</option>
-          <option value="feature_coach_tools">Coach Tools Used</option>
-          <option value="analyses_opened">My Analyses Opened</option>
         </select>
         <select id="ke-range" class="ke-select" onchange="loadKeyEventChart()">
           <option value="7">Last 7 days</option>
@@ -1420,10 +1418,6 @@ function renderFeatureStats(actions, activeUsers) {
     ['Custom Color', 'feature_custom_color'], ['Animation', 'feature_animation'],
     ['Share Created', 'share_created'], ['Share Viewed', 'share_viewed'],
     ['Notes Opened', 'feature_notes_open'], ['Notes Saved', 'feature_notes_save'],
-    // Coach Tools is behind ?tools=1, so these read zero for everyone not on
-    // the flag — that is the point of them. 'My Analyses Opened' is NOT
-    // flagged: it fires for every coach, on every route into the library.
-    ['Coach Tools Used', 'feature_coach_tools'], ['My Analyses Opened', 'analyses_opened'],
   ];
   const pct = (n) => activeUsers > 0 ? Math.round(n / activeUsers * 100) : 0;
 
