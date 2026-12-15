@@ -157,35 +157,6 @@ body {
 .toolbar-scroll::-webkit-scrollbar { width: 3px; }
 .toolbar-scroll::-webkit-scrollbar-thumb { background: rgba(var(--ink-rgb),0.15); border-radius: 3px; }
 
-/* Toolbar collapse toggle */
-.toolbar-toggle {
-  position: fixed; left: var(--toolbar-w); top: 50%; transform: translateY(-50%);
-  width: 14px; height: 48px; z-index: 160;
-  background: rgba(26, 26, 30, 0.85); border: 1px solid rgba(var(--ink-rgb),0.1);
-  border-left: none; border-radius: 0 8px 8px 0;
-  color: var(--text-dim); cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: color 0.15s, background 0.15s, left 0.3s ease;
-  padding: 0;
-}
-.toolbar-toggle:hover { color: var(--text); background: rgba(26, 26, 30, 1); }
-.toolbar-toggle svg { transition: transform 0.3s ease; }
-
-/* Toolbar collapse/expand */
-#toolbar { transition: width 0.3s ease, min-width 0.3s ease, opacity 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease; }
-#toolbar .toolbar-scroll,
-#toolbar .tool-group-save,
-#toolbar .tool-group-account,
-#toolbar .sidebar-lang,
-#toolbar .sidebar-terms-link { transition: opacity 0.2s ease; }
-#toolbar.collapsed { width: 0 !important; min-width: 0 !important; padding: 0; border-color: transparent; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: hidden; }
-#toolbar.collapsed .toolbar-scroll,
-#toolbar.collapsed .tool-group-save,
-#toolbar.collapsed .tool-group-account,
-#toolbar.collapsed .sidebar-lang,
-#toolbar.collapsed .sidebar-terms-link { opacity: 0; pointer-events: none; }
-.toolbar-toggle.collapsed { left: 0; }
-.toolbar-toggle.collapsed svg { transform: rotate(180deg); }
 .tool-logo {
   position: fixed; top: 14px; left: 25px; z-index: 200;
   font-family: 'Outfit', sans-serif;
@@ -451,9 +422,6 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
      the canvas column, not the window. */
   padding-left: 210px; padding-right: var(--panel-w);
 }
-/* When the left toolbar is collapsed it no longer occupies width — reclaim it
-   so the tabs stay centred on the pitch. */
-#toolbar.collapsed ~ #canvas-wrap #mode-bar { padding-left: 0; }
 
 /* Mode switch: the toolbar + side panel slide out one way and the new mode's
    content slides in from the other (direction follows the mode-tab order).
@@ -2304,7 +2272,6 @@ body.image-mode #pitch-wrap::-webkit-scrollbar-thumb:hover { background: rgba(va
   .panel-close-btn:hover { background: rgba(var(--ink-rgb),0.1); color: var(--text); }
 
   /* Hide desktop toolbar toggle on mobile */
-  .toolbar-toggle { display: none !important; }
 
   /* Panel toggle button visible */
   #mobile-panel-toggle {
@@ -2746,7 +2713,6 @@ body.tool-image #pitch-svg { cursor: crosshair; }
 /* ── Shared View ── */
 body.shared-view #toolbar,
 body.shared-view #side-panel,
-body.shared-view .toolbar-toggle,
 body.shared-view .tool-logo,
 body.shared-view #mode-tabs-bar,
 body.shared-view .rondos-brand,
@@ -4087,7 +4053,6 @@ html[data-theme="paper"] .sidebar-lang {
 .drill-embed #notif-bar,
 .drill-embed #mobile-panel-toggle,
 .drill-embed #notes-toggle-btn,
-.drill-embed .toolbar-toggle,
 .drill-embed #zoom-controls { display: none !important; }
 .drill-embed #canvas-wrap {
   margin-top: 0;
@@ -4106,7 +4071,6 @@ html.drill-route #toolbar,
 html.drill-route #side-panel,
 html.drill-route #mode-tabs-bar,
 html.drill-route #mode-bar,
-html.drill-route .toolbar-toggle,
 html.drill-route #notes-toggle-btn,
 html.drill-route #mobile-panel-toggle { display: none !important; }
 html.drill-route #canvas-wrap { visibility: hidden; }
@@ -4870,19 +4834,6 @@ html[data-theme="paper"][data-rail="grouped"] .tool-btn svg { width: 20px; heigh
 
 /* The rail's collapse tab kept rgba(26,26,30,0.85) — a hardcoded tinted
    slate, sibling of the one the Save button had. Tinted literals like these
-   slipped through the overlay sweep, which converted pure white and black
-   only. It is chrome on a cream rail, so it takes the panel colours. */
-html[data-theme="paper"] .toolbar-toggle {
-  background: var(--panel2);
-  color: var(--text-muted);
-  border-color: var(--border);
-  border-left-color: var(--border);
-}
-html[data-theme="paper"] .toolbar-toggle:hover {
-  background: var(--panel);
-  color: var(--text);
-  border-color: var(--border-strong);
-}
 /* Third and last of the same literal: rgba(30,30,40,0.6), shared with the
    Save button and a sibling of the collapse tab's rgba(26,26,30,0.85). It is
    hidden behind a photo for anyone who has one, and a dark disc on cream for
@@ -5835,12 +5786,16 @@ html[data-theme="paper"][data-cols="2"] .tool-btn svg { width: 17px; height: 17p
    dark, so the bar inherits whichever is on. The one thing a token cannot
    carry is the shadow — ink on cream and ink on near-black need different
    weights — so that is the single per-theme line at the bottom. */
-html[data-bar="float"] #toolbar { display: none; }
+/* #toolbar stays in the DOM on purpose: it is where the real .tool-btn
+   elements live, and the bar MOVES them out of it rather than cloning them
+   (every one carries an inline onclick, so a copy would look right and do
+   nothing). On a phone they stay put and it is the bottom strip. Here it is
+   an empty box, hidden.
 
-/* The rail's collapse handle goes with the rail. It is fixed at left:210px —
-   the rail's old edge — and calls toggleToolbar(), so in float mode it was a
-   tab hanging over the pitch that collapsed something already gone. */
-html[data-bar="float"] #toolbar-toggle { display: none; }
+   Its collapse handle is gone outright, along with toggleToolbar() and the
+   .collapsed rules: it was fixed at the rail's old edge, and with no rail it
+   was a tab hanging over the pitch that collapsed something already gone. */
+html[data-bar="float"] #toolbar { display: none; }
 
 /* The bar floats, so nothing in the layout knew it was there and the pitch
    ran underneath it. #canvas-wrap already carries the canvas's own insets
@@ -6562,8 +6517,7 @@ html[data-bar="float"] .app-menu-user-info > .app-menu-user-plan {
    reserving 210px on the left was an empty column — and #training-shell's
    own left inset is --toolbar-w, so the pitch started 304px in (210 of
    nothing, plus the float lane). Both now answer to the lane. */
-html[data-bar="float"] body.training-drill-mode #toolbar,
-html[data-bar="float"] body.training-drill-mode #toolbar-toggle {
+html[data-bar="float"] body.training-drill-mode #toolbar {
   display: none !important;
 }
 html[data-bar="float"] body.training-drill-mode #training-shell {

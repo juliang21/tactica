@@ -1254,21 +1254,6 @@ window.clearAll = async function() {
   if (!confirmed) return;
   clearAll();
 };
-window.toggleToolbar = function() {
-  const tb = document.getElementById('toolbar');
-  const btn = document.getElementById('toolbar-toggle');
-  tb.classList.toggle('collapsed');
-  btn.classList.toggle('collapsed');
-  const isCollapsed = tb.classList.contains('collapsed');
-  document.body.classList.toggle('toolbar-collapsed', isCollapsed);
-  // Persist preference
-  try { localStorage.setItem('tactica_toolbar_collapsed', isCollapsed ? '1' : '0'); } catch(e) {}
-  // Track
-  const action = isCollapsed ? 'hide' : 'show';
-  const u = getCurrentUser();
-  if (u) logAction(u.uid, u.email, 'feature_toolbar_toggle', { type: action }).catch(() => {});
-  if (typeof window.gtag === 'function') window.gtag('event', 'toolbar_toggle', { type: action });
-};
 window.deleteSelected = function() {
   // In animation mode: hide element from current + future steps instead of removing from DOM
   if (frames.length > 0) {

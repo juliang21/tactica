@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=186">
+<link rel="stylesheet" href="/styles.css?v=187">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -133,38 +133,18 @@ try {
       document.documentElement.setAttribute('data-cols', '2');
     }
   } catch (e) {}
-  // Answered: the floating one-column bar of grouped icons is the default.
-  // What is left of the flag is the way back — ?bar=rail, or setBar('rail')
-  // — and that goes when the rail itself does.
+  // The tool bar is a floating column of grouped icons, and on desktop it is
+  // the only one there is. It arrived behind ?bar=float and the flag is now
+  // gone: the question it asked has been answered, which is the contract the
+  // ?cols note above describes.
   //
-  // A flag in localStorage is per browser profile, so opting in on one
-  // machine said nothing about any other; that is why this had to become a
-  // default rather than stay a flag.
-  //
-  // Desktop only. On a phone the rail is not a column at all — it is the
-  // horizontal strip along the bottom — and the float bar replaces it with a
-  // 62px column down the side: 43% of the pitch gone (367x520 -> 277x392 at
-  // 375px wide) along with the undo/delete/colour row. The phone keeps what
-  // it has until a float bar is drawn for it.
-  var _bq = null, _barPref = null;
-  try { _bq = new URLSearchParams(location.search).get('bar'); } catch (e) {}
-  try {
-    if (_bq === 'float' || _bq === 'rail') localStorage.setItem('tactica-bar', _bq);
-    _barPref = localStorage.getItem('tactica-bar');
-  } catch (e) {}
-  // The URL wins over the stored preference; a storage that throws (private
-  // windows) falls through to the default rather than to the old rail.
-  var _wantsRail = _bq === 'rail' || (_bq !== 'float' && _barPref === 'rail');
-  if (!_wantsRail && window.innerWidth > 768) {
+  // Phones are the exception and not a flag either — there the tools are the
+  // horizontal strip along the bottom (#toolbar, restyled in the mobile
+  // media query), which fits a thumb and leaves the pitch its width. The
+  // float bar down the side would cost 43% of it.
+  if (window.innerWidth > 768) {
     document.documentElement.setAttribute('data-bar', 'float');
   }
-  window.setBar = function (name) {
-    var float = name === 'float';
-    if (float) document.documentElement.setAttribute('data-bar', 'float');
-    else document.documentElement.removeAttribute('data-bar');
-    try { localStorage.setItem('tactica-bar', float ? 'float' : 'rail'); } catch (e) {}
-    location.reload();
-  };
   window.setCols = function (n) {
     var two = String(n) === '2';
     if (two) document.documentElement.setAttribute('data-cols', '2');
@@ -257,7 +237,7 @@ try {
   document.addEventListener('DOMContentLoaded', window.__syncThemeSwitch);
 })();
 </script>
-<link rel="stylesheet" href="/js/modes/training/training.css?v=20">
+<link rel="stylesheet" href="/js/modes/training/training.css?v=21">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -738,9 +718,6 @@ try {
   <select class="lang-select lang-select-quiet" aria-label="Language" onchange="__tacticaSetLang(this.value)"></select>
 </div>
 </div>
-<button class="toolbar-toggle" id="toolbar-toggle" onclick="toggleToolbar()" title="Toggle sidebar">
-  <svg width="10" height="16" viewBox="0 0 10 16" fill="none"><path d="M8 2L2 8l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-</button>
 
 <!-- ── Mobile Context Bar (appears above toolbar when element selected) ── -->
 <div id="mobile-context-bar">
@@ -3415,7 +3392,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=11"></script>
-<script type="module" src="/js/app.js?v=180"></script>
+<script type="module" src="/js/app.js?v=181"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one

@@ -226,7 +226,6 @@
 body.training-mode #side-panel { display: none !important; }
 body.training-mode #mobile-panel-toggle { display: none !important; }
 body.training-mode #toolbar { display: none !important; }
-body.training-mode #toolbar-toggle { display: none !important; }
 body.training-mode #current-analysis-bar { visibility: hidden; }
 body.training-mode #pitch-wrap { padding: 0; }
 body.training-mode #topbar-share-btn,
@@ -259,7 +258,6 @@ body.training-drill-mode #training-shell {
 
 /* Reuse the existing toolbar + side panel in drill mode */
 body.training-drill-mode #toolbar { display: flex !important; }
-body.training-drill-mode #toolbar-toggle { display: flex !important; }
 body.training-drill-mode #side-panel { display: flex !important; }
 /* Hide our custom drill-left-panel — we now use #toolbar instead */
 body.training-drill-mode .drill-left-panel { display: none !important; }
@@ -705,7 +703,6 @@ body.training-session-mode #training-shell {
 body.training-session-mode #side-panel { display: none !important; }
 body.training-session-mode #mobile-panel-toggle { display: none !important; }
 body.training-session-mode #toolbar { display: none !important; }
-body.training-session-mode #toolbar-toggle { display: none !important; }
 body.training-session-mode #current-analysis-bar { display: none !important; }
 body.training-session-mode #topbar-share-btn { display: none !important; }
 body.training-session-mode #topbar-save-btn { display: none !important; }
