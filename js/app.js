@@ -44,7 +44,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=13';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=14';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -1721,6 +1721,17 @@ function _coachToolsMark() {
   const id = active ? (active.id || '').replace('mode-', '').replace('-btn', '') : 'pitch';
   document.querySelectorAll('.coach-tools-row[data-ct-mode]').forEach(r =>
     r.classList.toggle('is-here', r.dataset.ctMode === id));
+
+  // The Drill Library is gated; the landing card is where that gate is
+  // decided, so read it rather than keeping a second copy of the rule that
+  // could drift out of step with it.
+  const card = document.getElementById('training-library-card');
+  const allowed = !!card && card.style.display !== 'none';
+  ['coach-tools-library', 'coach-tools-browse-sec', 'coach-tools-browse-divider']
+    .forEach(cid => {
+      const el = document.getElementById(cid);
+      if (el) el.style.display = allowed ? '' : 'none';
+    });
 }
 
 window.toggleCoachTools = function(e) {
@@ -1756,6 +1767,29 @@ window.coachToolsGo = function(mode) {
   setTimeout(_coachToolsMark, 400);
   const u = getCurrentUser();
   if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: mode }).catch(() => {});
+};
+
+// Drills and sessions live on the same page. Land there, then put the half
+// that was asked for at the top, so the row answers its own question rather
+// than dropping the coach at a page and leaving them to scroll.
+window.coachToolsLibrary = function(section) {
+  _closeCoachTools();
+  const go = () => {
+    const el = document.getElementById('training-section-' + section);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const alreadyThere = document.body.classList.contains('training-mode');
+  try { if (!alreadyThere) window.switchMode('training'); } catch (err) {}
+  // A mode switch rebuilds the page; scrolling before that lands nowhere.
+  setTimeout(go, alreadyThere ? 60 : 650);
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: section }).catch(() => {});
+};
+
+window.coachToolsLibraryLink = function() {
+  _closeCoachTools();
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: 'library' }).catch(() => {});
 };
 
 window.coachToolsAnalyses = function() {
@@ -7812,11 +7846,25 @@ onAuthChange(async (user) => {
   if (user && !_modeParamApplied) {
     _modeParamApplied = true;
     try {
-      const m = new URLSearchParams(location.search).get('mode');
-      if (m === 'training' && getActiveModeId() !== 'training') {
-        switchMode('training');
+      const q = new URLSearchParams(location.search);
+      const m = q.get('mode');
+      // Coach Tools on the Drill Library page is a plain set of links — that
+      // page shares no script with this one — so every destination it offers
+      // has to be reachable from the URL alone.
+      if ((m === 'training' || m === 'image' || m === 'pitch') && getActiveModeId() !== m) {
+        switchMode(m);
+      }
+      const at = q.get('at');
+      if (at === 'drills' || at === 'sessions') {
+        setTimeout(() => {
+          const el = document.getElementById('training-section-' + at);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 700);
+      }
+      if (q.get('open') === 'analyses') setTimeout(() => { try { openMyAnalyses(); } catch (e) {} }, 500);
+      if (m || at || q.get('open')) {
         const url = new URL(location.href);
-        url.searchParams.delete('mode');
+        ['mode', 'at', 'open'].forEach(k => url.searchParams.delete(k));
         history.replaceState(null, '', url.pathname + url.search + url.hash);
       }
     } catch (e) {}

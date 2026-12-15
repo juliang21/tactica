@@ -7,7 +7,7 @@ import * as S from '../state.js';
 // link-time error, and a returning coach can briefly hold a cached analytics.js
 // that predates suppressEditTracking. This way the bar still loads.
 import * as A from '../analytics.js';
-import { t } from '../i18n.js?v=13';   // same ?v everywhere — i18n is stateful
+import { t } from '../i18n.js?v=14';   // same ?v everywhere — i18n is stateful
 // An experiment, and deliberately a reversible one: the rail's 210px is the
 // single biggest thing standing between the coach and the pitch, and a
 // one-column floating bar of grouped icons hands almost all of it back.
@@ -793,6 +793,40 @@ export function initFloatBar() {
 // ─── Account chrome: top-bar trigger + left drawer ──────────────────────────
 let _drawer = null, _scrim = null;
 
+// Every item in this menu can be hidden by state — signed out, free plan,
+// paid plan, and now My Analyses when it has moved to Coach Tools. Hide
+// enough of them and two dividers end up next to each other with nothing
+// between, which is the double rule in the account drawer.
+//
+// Rather than pair each divider with the item it belongs to — there is no
+// such pairing, they separate GROUPS — drop any divider with no visible item
+// since the last one, and any left stranded at either end. That is correct in
+// every combination of states, including ones that do not exist yet.
+function tidyMenuDividers(dd) {
+  if (!dd) return;
+  const kids = [...dd.children];
+  const visible = el => el.offsetParent !== null ||
+    (getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden');
+  let seenItem = false;
+  let lastDivider = null;
+  kids.forEach(el => {
+    const isDivider = el.classList.contains('app-menu-divider');
+    if (isDivider) {
+      el.dataset.ctHidden = seenItem ? '' : '1';
+      if (seenItem) lastDivider = el;
+      seenItem = false;
+      return;
+    }
+    if (visible(el)) seenItem = true;
+  });
+  // Nothing came after the last surviving divider, so it separates nothing.
+  if (!seenItem && lastDivider) lastDivider.dataset.ctHidden = '1';
+  kids.forEach(el => {
+    if (!el.classList.contains('app-menu-divider')) return;
+    el.style.display = el.dataset.ctHidden === '1' ? 'none' : '';
+  });
+}
+
 function toggleDrawer(force) {
   const open = force !== undefined ? force : !_drawer.classList.contains('open');
   _drawer.classList.toggle('open', open);
@@ -800,7 +834,7 @@ function toggleDrawer(force) {
   // The menu's own dropdown is the drawer's body here, so it must not be
   // left hidden by whatever last called toggleAppMenu().
   const dd = document.getElementById('app-menu-dropdown');
-  if (dd && open) dd.style.display = 'block';
+  if (dd && open) { dd.style.display = 'block'; tidyMenuDividers(dd); }
 }
 
 function buildChrome() {
