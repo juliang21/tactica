@@ -6043,8 +6043,11 @@ html[data-bar="float"] .float-panel-grid .tool-btn.active .tool-label { color: v
    than the right half, the kind of thing you see before you can name it.
    The avatar also grows 32 -> 36 so it holds the corner against a 36px pill
    at the other end. */
-html[data-bar="float"] .float-avatar { position: fixed; left: var(--space-3); top: 10px; z-index: 1100; }
-html[data-bar="float"] .tool-logo { left: 56px; top: 18px; }
+/* 40px now, not 36, and pinned at top:8 so the centre stays on 28 with the
+   Save/Export/Sign in pills at the other end of the row. Growing it moved
+   the wordmark 56 -> 60 to keep the same 8px gap beside it. */
+html[data-bar="float"] .float-avatar { position: fixed; left: var(--space-3); top: 8px; z-index: 1100; }
+html[data-bar="float"] .tool-logo { left: 60px; top: 18px; }
 
 /* The Beta mark goes. Worth recording what goes with it: that button is the
    ONLY way into the light-theme feedback dialog — its own comment calls it
@@ -6076,7 +6079,7 @@ html[data-bar="float"] .float-avatar {
      — so the avatar's box stayed 44px tall while the hamburger's was 32. Both
      are pinned at top:8px, so their centres landed 6px apart: 24 and 30.
      Releasing the floor is the fix; raising specificity would not have been. */
-  width: 36px; height: 36px; min-height: 0;
+  width: 40px; height: 40px; min-height: 0;
   display: inline-flex; align-items: center; justify-content: center;
   flex: 0 0 auto;
   padding: 0; margin: 0;
@@ -6094,8 +6097,12 @@ html[data-bar="float"] .float-avatar:focus-visible {
    column beside the picture. In a top bar it is the picture only. */
 html[data-bar="float"] .float-avatar .app-menu-labels { display: none; }
 html[data-bar="float"] .float-avatar .app-menu-avatar-slot {
-  width: 24px; height: 24px; margin: 0;
+  width: 28px; height: 28px; margin: 0;
 }
+/* The glyph itself was 16px in the markup, set for a rail row where a label
+   sat beside it and carried the meaning. Alone in a corner it is the whole
+   control, so it takes 20. */
+html[data-bar="float"] .float-avatar #app-menu-icon svg { width: 20px; height: 20px; }
 html[data-bar="float"] .float-avatar .app-menu-avatar-img,
 html[data-bar="float"] .float-avatar .app-menu-avatar-initials {
   width: 24px; height: 24px; font-size: 10px;
