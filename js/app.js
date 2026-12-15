@@ -44,7 +44,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=12';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=13';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -1709,6 +1709,62 @@ window.applyDiscConeColor = function(swatchEl) {
 // a new rect. The observer could not tell a placed zone from a loaded one,
 // which is why its pick had to be one-shot — and why the second zone in a row
 // always came out a Rondo.
+// ─── Coach Tools (experiment: ?tools=1) ──────────────────────────────────────
+// One button in place of the three mode tabs. The menu lists the places a
+// coach can WORK; the account menu keeps who they are and how the app behaves.
+// My Analyses moves here with the rest of their work rather than sitting in
+// both, which is the whole question this experiment is asking.
+function _coachToolsMark() {
+  // Read the mode off the tab that is already tracking it, rather than keeping
+  // a second copy of "which mode am I in" that can disagree with the first.
+  const active = document.querySelector('.mode-tab.active');
+  const id = active ? (active.id || '').replace('mode-', '').replace('-btn', '') : 'pitch';
+  document.querySelectorAll('.coach-tools-row[data-ct-mode]').forEach(r =>
+    r.classList.toggle('is-here', r.dataset.ctMode === id));
+}
+
+window.toggleCoachTools = function(e) {
+  if (e) e.stopPropagation();
+  const panel = document.getElementById('coach-tools-panel');
+  const btn = document.getElementById('coach-tools-btn');
+  if (!panel || !btn) return;
+  const open = !panel.classList.contains('open');
+  panel.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) _coachToolsMark();
+};
+
+function _closeCoachTools() {
+  const panel = document.getElementById('coach-tools-panel');
+  const btn = document.getElementById('coach-tools-btn');
+  if (panel) panel.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.coach-tools')) _closeCoachTools();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') _closeCoachTools();
+});
+
+window.coachToolsGo = function(mode) {
+  _closeCoachTools();
+  // switchMode may put a confirm in the way (unsaved work); let it, and mark
+  // afterwards so the tick follows where we actually ended up rather than
+  // where we asked to go.
+  try { window.switchMode(mode); } catch (err) {}
+  setTimeout(_coachToolsMark, 400);
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: mode }).catch(() => {});
+};
+
+window.coachToolsAnalyses = function() {
+  _closeCoachTools();
+  try { window.openMyAnalyses(); } catch (err) {}
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: 'analyses' }).catch(() => {});
+};
+
 window.stampZonePurpose = function(zone) {
   if (!zone || zone.dataset.type !== 'shadow-rect') return;
   const key = S.zonePurpose || 'possession';
