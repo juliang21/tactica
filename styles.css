@@ -6671,6 +6671,7 @@ html[data-theme="paper"] .coach-tools-panel { border: 2px solid var(--border-str
   margin-bottom: var(--space-0);
   background: none; border: none; border-radius: 12px;
   color: inherit; font-family: 'Manrope', sans-serif; cursor: pointer;
+  text-decoration: none;
   transition: background .12s;
 }
 .coach-tools-row:hover { background: var(--surface-hover); }
