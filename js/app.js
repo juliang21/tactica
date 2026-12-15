@@ -24,7 +24,7 @@ import { setPitch, setPitchColor, setPitchOpt, setPitchVisual, togglePitchFlip, 
 import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=30';
 import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=16';
 import { findPlayerAt, detectAt, flashDetection, isDetectionReady, getDetections } from './detect.js?v=15';
-import { trackElementInserted, trackModeSwitch, trackElementEdited, trackElementDragged, trackToolActivated, trackSignIn, registerAnalysisTracker } from './analytics.js';
+import { trackElementInserted, trackModeSwitch, trackElementEdited, trackElementDragged, trackToolActivated, trackSignIn, registerAnalysisTracker, suppressEditTracking } from './analytics.js';
 import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAnalysis, listAnalyses, getCurrentId, clearCurrentId, formatDate, quickSave, migrateLocalToCloud, captureState, generateThumbnail, listFolders, createFolder, renameFolder, deleteFolder, moveAnalysisToFolder } from './storage.js?v=1';
 import { onAuthChange, getCurrentUser } from './auth.js';
 // access-check.js kept for future reactivation (Turkey/email blocking disabled)
@@ -1699,9 +1699,45 @@ window.applyDiscConeColor = function(swatchEl) {
 // "analysis started" (3 interactions) would fire on the 2nd zone drawn, and
 // an element_edited/zone_purpose nobody performed would land in the feature
 // stats. Hand-picking a purpose from the right panel still tracks.
+// Stamp a zone the coach just placed with whatever purpose is armed. Called
+// from the three places a zone is PLACED — board click, board drag, Image
+// Analysis click — and deliberately not from paste, load or shape-convert: a
+// saved analysis must come back as it was saved, not repainted in whatever
+// the current preference happens to be.
+//
+// This replaces a MutationObserver in float-bar.js that watched the layer for
+// a new rect. The observer could not tell a placed zone from a loaded one,
+// which is why its pick had to be one-shot — and why the second zone in a row
+// always came out a Rondo.
+window.stampZonePurpose = function(zone) {
+  if (!zone || zone.dataset.type !== 'shadow-rect') return;
+  const key = S.zonePurpose || 'possession';
+  if (!_zonePurposes[key]) return;
+  // elements.js stamps every new rect '4v3' because a bare rect IS a Rondo,
+  // and applyZonePurpose will not overwrite a label — rightly, since that
+  // protects text the coach typed. Nothing has been typed one line after
+  // creation, so clear it and let the purpose supply its own.
+  zone.dataset.zoneLabel = '';
+  const before = S.undoStack.length;
+  try {
+    const go = () => window.applyZonePurpose(key, { silent: true, el: zone });
+    suppressEditTracking(go);
+  } catch (e) {}
+  // Drawing the zone and giving it its purpose is ONE thing the coach did.
+  if (S.undoStack.length > before) S.undoStack.pop();
+};
+
 window.applyZonePurpose = function(purpose, opts) {
-  const el = S.selectedEl;
+  // opts.el aims this at a specific zone. Reading S.selectedEl was the only
+  // way in, which meant a zone had to be selected to be styled — and placing
+  // one stopped selecting it, so every new zone silently kept the Rondo
+  // defaults. The panel still passes nothing and acts on the selection.
+  const el = (opts && opts.el) || S.selectedEl;
   if (!el || !el.dataset.type?.startsWith('shadow') && el.dataset.type !== 'freeform') return;
+  // Picking a purpose by hand also sets what the NEXT zone will be, the way
+  // picking an arrow type or a ball style does. A programmatic stamp (opts.el)
+  // is not a choice, so it leaves the preference alone.
+  if (!(opts && opts.el) && _zonePurposes[purpose]) S.setZonePurpose(purpose);
   S.pushUndo();
   const p = _zonePurposes[purpose];
   if (!p) return;
@@ -3306,7 +3342,7 @@ S.svg.addEventListener('click', e => {
   else if (S.tool === 'hoop') placed = addHoop(pt.x, pt.y);
   else if (S.tool === 'referee') placed = addReferee(pt.x, pt.y);
   else if (S.tool === 'shadow-circle') placed = addShadow(pt.x, pt.y, 'shadow-circle', { fromClick: true });
-  else if (S.tool === 'shadow-rect') placed = addShadow(pt.x, pt.y, 'shadow-rect', { fromClick: true });
+  else if (S.tool === 'shadow-rect') { placed = addShadow(pt.x, pt.y, 'shadow-rect', { fromClick: true }); window.stampZonePurpose(placed); }
   else if (S.tool === 'spotlight') {
     // Snap the highlight beam to a detected player's feet
     const snap = _snapToDetectedPlayer(pt);
@@ -3619,10 +3655,25 @@ function zoneStart(e) {
   const isRect = S.tool === 'shadow-rect';
   const preview = document.createElementNS('http://www.w3.org/2000/svg',
     isRect ? 'rect' : 'ellipse');
-  preview.setAttribute('fill', isRect ? 'rgba(255,255,255,0.08)' : 'rgba(79,156,249,0.18)');
-  preview.setAttribute('stroke', isRect ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.5)');
-  preview.setAttribute('stroke-width', '1.5');
-  preview.setAttribute('stroke-dasharray', '4,3');
+  // Dress the preview as the zone it is about to become. It used to be the
+  // bare rect's own white-and-faded look, so dragging out a Press or a
+  // Handmade square showed a Rondo the whole way and swapped colour at the
+  // release — the preview contradicting the pick that was still lit in the
+  // flyout. Rect zones carry a purpose; the ellipse has none, so it keeps
+  // its own blue.
+  const pur = isRect ? _zonePurposes[S.zonePurpose || 'possession'] : null;
+  if (pur) {
+    const fs = _fillStyles[pur.fillStyle] || _fillStyles.soft;
+    preview.setAttribute('fill', _hexToRgba(pur.color, fs.fillAlpha));
+    preview.setAttribute('stroke', _hexToRgba(pur.borderColor || pur.color, fs.strokeAlpha));
+    preview.setAttribute('stroke-width', String(fs.strokeWidth));
+    if (pur.border !== 'solid') preview.setAttribute('stroke-dasharray', '4,3');
+  } else {
+    preview.setAttribute('fill', 'rgba(79,156,249,0.18)');
+    preview.setAttribute('stroke', 'rgba(255,255,255,0.5)');
+    preview.setAttribute('stroke-width', '1.5');
+    preview.setAttribute('stroke-dasharray', '4,3');
+  }
   if (isRect) preview.setAttribute('rx', '4');
   // No data-type: the zone flyout watches this layer for an added
   // shadow-rect so it can stamp the chosen purpose on it, and a preview that
@@ -3659,6 +3710,7 @@ function zoneEnd(e) {
     hh: Math.max(b.hh, ZONE_MIN_HALF),
   });
   if (zone) {
+    window.stampZonePurpose(zone);
     _logElementInserted(d.type);
     maybeSendPitchSnapshot();
   }
@@ -5367,6 +5419,12 @@ function _copyElementData(el) {
     data.scale = el.dataset.scale || '1';
     data.rotation = el.dataset.rotation || '0';
     data.zoneLabel = el.dataset.zoneLabel || '';
+    // The raw fill and stroke below are the zone's pixels; these are what it
+    // IS. Without them a copied Press zone pasted back as a Rondo — right
+    // colour on the shape, wrong everything in the panel, and the next edit
+    // to it snapped back to possession.
+    data.zoneAttrs = {};
+    ['zonePurpose','zoneHex','zoneFillStyle','zoneTextColor','zoneBorderHex','zoneWobble','zoneLabelSize','zoneLabelPos','zoneBorderStyle'].forEach(k => { if (el.dataset[k]) data.zoneAttrs[k] = el.dataset[k]; });
     const sh = el.querySelector('rect,ellipse');
     data.zoneFill = sh?.getAttribute('fill');
     data.zoneStroke = el.dataset.savedStroke || sh?.getAttribute('stroke');
@@ -5623,11 +5681,18 @@ function _pasteOne(d, x, y) {
       placed.dataset.scale = d.scale || '1';
       placed.dataset.rotation = d.rotation || '0';
       if (d.zoneLabel) placed.dataset.zoneLabel = d.zoneLabel;
+      // Restore what the zone is before touching what it looks like. Copies
+      // made before this existed carry no zoneAttrs and paste as they always
+      // did. The hand-drawn wobble is a filter on the shape, so it has to be
+      // put back by hand rather than riding along in a dataset value.
+      if (d.zoneAttrs) Object.keys(d.zoneAttrs).forEach(k => { placed.dataset[k] = d.zoneAttrs[k]; });
       const sh = placed.querySelector('rect,ellipse');
       if (sh) {
         if (d.zoneFill) sh.setAttribute('fill', d.zoneFill);
         if (d.zoneStroke) { sh.setAttribute('stroke', d.zoneStroke); placed.dataset.savedStroke = d.zoneStroke; }
         if (d.zoneDash) sh.setAttribute('stroke-dasharray', d.zoneDash);
+        else sh.removeAttribute('stroke-dasharray');
+        if (placed.dataset.zoneWobble === '1') sh.setAttribute('filter', 'url(#zone-wobble)');
       }
       updateShadowLabel(placed); applyTransform(placed);
     }

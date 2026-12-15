@@ -9,6 +9,17 @@ export let arrowType = (() => {
 export let ballStyle = (() => {
   try { return localStorage.getItem('tactica_pref_ball_style') || 'plain'; } catch (e) { return 'plain'; }
 })();
+// Which zone the next one drawn will be. Same contract as arrowType and
+// ballStyle: the choice is remembered until it is changed, rather than being
+// spent on one zone and silently reverting to Rondo for the next.
+export let zonePurpose = (() => {
+  try { return localStorage.getItem('tactica_pref_zone_purpose') || 'possession'; } catch (e) { return 'possession'; }
+})();
+export function setZonePurpose(v) {
+  zonePurpose = v;
+  try { localStorage.setItem('tactica_pref_zone_purpose', v); } catch (e) {}
+}
+
 export function setBallStyle(v) {
   ballStyle = v;
   try { localStorage.setItem('tactica_pref_ball_style', v); } catch (e) {}

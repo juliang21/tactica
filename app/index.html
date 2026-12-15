@@ -3412,14 +3412,14 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=12"></script>
-<script type="module" src="/js/app.js?v=185"></script>
+<script type="module" src="/js/app.js?v=187"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one
   // file and one script tag. It runs after app.js because it is after it in
   // source order and both are modules (deferred, ordered).
   if (document.documentElement.getAttribute('data-bar') === 'float') {
-    const { initFloatBar } = await import('/js/features/float-bar.js?v=38');
+    const { initFloatBar } = await import('/js/features/float-bar.js?v=39');
     const go = () => initFloatBar();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
     else go();

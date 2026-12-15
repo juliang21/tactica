@@ -423,16 +423,35 @@ function purposeButton(p) {
   b.addEventListener('click', () => {
     const rect = find('shadow-rect');
     if (!rect) return;
-    _pendingPurpose = p.key;
+    // Remembered, not spent. This used to set a one-shot flag that the first
+    // zone to land consumed, which was invisible while placing a zone sent
+    // you back to the flyout anyway — and became "the second zone is always a
+    // Rondo" once the tool started staying armed.
+    S.setZonePurpose(p.key);
+    // The Rondo row IS this button, and it has a listener that sets the
+    // purpose back to possession. Arming through it synthetically must not
+    // trip that, or every pick here would be overwritten on the next line.
+    // click() dispatches synchronously, so the window closes before anything
+    // else can run.
+    _armingFromRow = true;
     rect.click();          // the real button: arms the tool, keeps its handler
+    _armingFromRow = false;
   });
   return b;
 }
 
-// Set when a purpose button armed the tool, consumed by the first zone that
-// lands. Cleared either way, so an abandoned pick cannot colour a zone drawn
-// ten minutes later.
-let _pendingPurpose = null;
+// The Rondo row is the rect tool itself rather than a synthetic purpose row,
+// so picking it has to say so too — otherwise it would arm the tool and leave
+// the previous purpose standing, and Rondo would be the one zone you could
+// not get back to.
+let _armingFromRow = false;
+function armRondoRow() {
+  const rect = find('shadow-rect');
+  if (rect) rect.addEventListener('click', () => {
+    if (_armingFromRow) return;
+    S.setZonePurpose('possession');
+  });
+}
 
 // The type the coach last picked in the flyout. Sticky, not one-shot: the
 // pick means "arrows are passes now", and an arrow drawn a minute later
@@ -449,62 +468,30 @@ let _pendingPurpose = null;
 // without a pick.
 let _floatArrowType = null;
 
+// Arrows still need the watcher: arrowEnd creates the arrow and then applies
+// the saved "default arrow" over it, so the type picked in the flyout has to
+// be re-applied after the fact. Zones no longer appear here — they are
+// stamped at the moment they are placed (window.stampZonePurpose in app.js),
+// which is the only way to tell a zone the coach just drew from one arriving
+// in a loaded analysis. The observer could not, which is what made the pick
+// one-shot and every zone after the first a Rondo.
 function watchForZone() {
   const layer = document.getElementById('objects-layer');
   if (!layer) return;
   new MutationObserver(muts => {
-    if (!_pendingPurpose && !_floatArrowType) return;
+    if (!_floatArrowType) return;
     for (const m of muts) {
       for (const n of m.addedNodes) {
-        if (n.nodeType === 1 && n.dataset?.type === 'arrow' && _floatArrowType) {
-          const key = _floatArrowType;
-          setTimeout(() => {
-            const before = S.undoStack.length;
-            try {
-              const go = () => window.applyArrowType?.(key, { silent: true });
-              A.suppressEditTracking ? A.suppressEditTracking(go) : go();
-            } catch (e) {}
-            if (S.undoStack.length > before) S.undoStack.pop();
-          }, 0);
-          continue;
-        }
-        if (n.nodeType !== 1 || n.dataset?.type !== 'shadow-rect') continue;
-        if (!_pendingPurpose) continue;
-        const key = _pendingPurpose;
-        _pendingPurpose = null;
-        // Next tick: the creation path still has to select the zone, and
-        // applyZonePurpose works on the current selection.
+        if (n.nodeType !== 1 || n.dataset?.type !== 'arrow') continue;
+        const key = _floatArrowType;
         setTimeout(() => {
-          // elements.js stamps every new rect zone '4v3', because a new rect
-          // IS a Rondo. applyZonePurpose refuses to overwrite an existing
-          // label — rightly, since it protects text the coach typed — so a
-          // Press zone would have come out styled as a press and labelled
-          // 4v3, with the panel input disagreeing with the pitch. One tick
-          // after creation nobody has typed anything, so this default is
-          // safe to clear and let the purpose supply its own.
-          if (n.dataset.zoneLabel) n.dataset.zoneLabel = '';
           const before = S.undoStack.length;
-          // applyZonePurpose reads S.selectedEl and returns at its first line
-          // if there isn't one. Placing an element used to select it, and the
-          // comment above still assumed that; it stopped being true when
-          // placing stopped disarming the tool, so every zone came out with
-          // the hardcoded Rondo defaults elements.js stamps on a new rect —
-          // whichever row was picked. Borrow the selection for the call and
-          // put back whatever was there, the way the arrow default does.
-          const prevSel = S.selectedEl;
-          S.setSelectedEl(n);
           try {
-          const go = () => window.applyZonePurpose(key, { silent: true });
-          A.suppressEditTracking ? A.suppressEditTracking(go) : go();
-        } catch (e) {}
-          S.setSelectedEl(prevSel);
-          // Drawing the zone and giving it its purpose is ONE thing the coach
-          // did. applyZonePurpose pushes an undo entry of its own, so without
-          // this a single Cmd+Z would turn a Press zone into a Rondo one and
-          // leave it sitting there.
+            const go = () => window.applyArrowType?.(key, { silent: true });
+            A.suppressEditTracking ? A.suppressEditTracking(go) : go();
+          } catch (e) {}
           if (S.undoStack.length > before) S.undoStack.pop();
         }, 0);
-        return;
       }
     }
   }).observe(layer, { childList: true });
@@ -758,6 +745,7 @@ export function initFloatBar() {
   document.body.appendChild(_bar);
   buildTips();
   watchForZone();
+  armRondoRow();
   watchModeChanges();
 
   // A tool you can enter but not leave.
