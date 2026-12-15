@@ -215,6 +215,8 @@ export default {
   "ui.ct-session-desc": "Eine Einheit aus deinen Übungen und der Bibliothek bauen",
   "ui.ct-analyses-desc": "Alle gespeicherten Tafeln und Fotos",
   "ui.ct-hint": "Wähle, wo du arbeiten willst.",
+  "ui.share-in-library": "In der Bibliothek teilen",
+  "ui.share-in-library-sub": "Andere Trainer können sie finden und kopieren",
   "ui.ct-drills": "Meine Übungen",
   "ui.ct-sessions": "Meine Einheiten",
   "ui.ct-drills-desc": "Alle Übungen, die du erstellt hast",

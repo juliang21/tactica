@@ -4209,26 +4209,42 @@ body.cropping-pitch #pitch-svg [data-type] { pointer-events: none !important; }
 /* Shares the row with Back and Save Drill, so it stands the same height and
    speaks the same type. It is a checkbox rather than a button, so it keeps its
    own fill and its tick; the pill shape comes from the theme rules above. */
-.drill-share-pill {
-  display: inline-flex; align-items: center; gap: 7px;
-  margin-right: 8px; padding: 0 var(--space-3); height: 36px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--panel2);
-  color: var(--text-dim);
-  font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 600;
-  cursor: pointer; user-select: none; transition: all .15s;
+/* A field in the drill's own form, not a chip in the toolbar. It takes the
+   panel's card shape so it reads as one of the drill's properties, and it
+   says what sharing does — in the top bar there was no room to, and "Share
+   in library" alone leaves a coach guessing who sees it. */
+.drill-share-field {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  margin-top: 14px; padding: var(--space-3);
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--panel2);
+  cursor: pointer; user-select: none;
+  transition: border-color .15s, background .15s;
 }
-.drill-share-pill:hover { border-color: #444; color: var(--text); }
-.drill-share-pill input { position: absolute; opacity: 0; pointer-events: none; }
+.drill-share-field:hover { border-color: var(--text-muted); }
+.drill-share-field input { position: absolute; opacity: 0; pointer-events: none; }
 .drill-share-box {
-  width: 15px; height: 15px; border-radius: 4px; flex: 0 0 auto;
+  width: 17px; height: 17px; border-radius: 5px; flex: 0 0 auto;
+  margin-top: 1px;
   border: 1.5px solid var(--border); background: transparent;
   display: flex; align-items: center; justify-content: center;
   color: #0d1a12; transition: all .15s;
 }
 .drill-share-tick { opacity: 0; }
-.drill-share-pill:has(input:checked) { color: var(--accent); border-color: rgba(52,211,153,0.45); }
-.drill-share-pill:has(input:checked) .drill-share-box { background: var(--accent); border-color: var(--accent); }
-.drill-share-pill:has(input:checked) .drill-share-tick { opacity: 1; }
+.drill-share-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.drill-share-label {
+  font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 600;
+  color: var(--text);
+}
+.drill-share-sub {
+  font-family: 'Manrope', sans-serif; font-size: 11.5px; line-height: 1.35;
+  color: var(--text-dim);
+}
+.drill-share-field:has(input:checked) { border-color: rgba(52,211,153,0.45); }
+.drill-share-field:has(input:checked) .drill-share-label { color: var(--accent); }
+.drill-share-field:has(input:checked) .drill-share-box { background: var(--accent); border-color: var(--accent); }
+.drill-share-field:has(input:checked) .drill-share-tick { opacity: 1; }
+
 
 /* The crop confirm bar. HTML rather than SVG so it stays the same size
    whatever the board's zoom, and positioned over the selection it belongs
@@ -4329,7 +4345,6 @@ html[data-theme="paper"] #topbar-export-btn,
 html[data-theme="paper"] .topbar-share-btn,
 html[data-theme="paper"] .topbar-drill-save-btn,
 html[data-theme="paper"] .topbar-drill-back-btn,
-html[data-theme="paper"] .drill-share-pill,
 html[data-theme="paper"] .analyses-new-btn,
 html[data-theme="paper"] .analyses-folder-btn {
   border: 2px solid var(--border-strong);
@@ -6430,7 +6445,6 @@ html:not([data-theme="paper"]) #topbar-export-btn,
 html:not([data-theme="paper"]) .topbar-share-btn,
 html:not([data-theme="paper"]) .topbar-drill-save-btn,
 html:not([data-theme="paper"]) .topbar-drill-back-btn,
-html:not([data-theme="paper"]) .drill-share-pill,
 html:not([data-theme="paper"]) .topbar-signin-link,
 html:not([data-theme="paper"]) .analyses-new-btn,
 html:not([data-theme="paper"]) .analyses-folder-btn {

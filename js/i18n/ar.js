@@ -230,6 +230,8 @@ export default {
     'ui.ct-session-desc': 'ابنِ حصة من تدريباتك ومن المكتبة',
     'ui.ct-analyses-desc': 'كل اللوحات والصور التي حفظتها',
     'ui.ct-hint': 'اختر أين تريد العمل.',
+    'ui.share-in-library': 'مشاركة في المكتبة',
+    'ui.share-in-library-sub': 'يمكن للمدربين الآخرين العثور عليه ونسخه',
     'ui.ct-drills': 'تماريني',
     'ui.ct-sessions': 'حصصي',
     'ui.ct-drills-desc': 'كل التدريبات التي أنشأتها',
