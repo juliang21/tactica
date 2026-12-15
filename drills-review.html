@@ -770,12 +770,6 @@
 
 <div class="header">
   <div class="header-side">
-    <!-- Before the wordmark, which is where float-bar.js puts it in the app
-         (it inserts the account button ahead of .tool-logo). Same control in
-         the same corner on every page. -->
-    <button class="acct-btn" id="acct-btn" aria-label="Account">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-    </button>
     <h1>TÁCTICA</h1>
     <span class="badge">DRILL LIBRARY</span>
   </div>
@@ -853,9 +847,13 @@
     </div>
   </div>
 
-  <!-- Empty, and deliberately so: it balances the logo slot and keeps Coach
-       Tools on the page's centre line. -->
-  <div class="header-side header-side-end"></div>
+  <div class="header-side header-side-end">
+    <!-- Same account drawer the app carries: identity, theme, sign out. It
+         slides from the left there, so it slides from the left here. -->
+    <button class="acct-btn" id="acct-btn" aria-label="Account">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
 </div>
 
 <div class="acct-scrim" id="acct-scrim"></div>
@@ -1000,7 +998,7 @@ onAuthStateChanged(auth, (user) => {
 // max-age=600, so "is this the new page?" is a real question — but it is OUR
 // question, not a coach's. It goes to the console and onto <html> as a
 // data attribute, never into anything on screen.
-const BUILD = 'b18';
+const BUILD = 'b17';
 try {
   document.documentElement.dataset.build = BUILD;
   console.info('[drill library] build', BUILD);
