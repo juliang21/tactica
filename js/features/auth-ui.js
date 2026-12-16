@@ -3,7 +3,7 @@
 // ──────────────────────────────────────────────────────────────────────────────
 import { signInWithGoogle, signUpWithEmail, signInWithEmail, sendPasswordReset, signOut, consumeGoogleRedirect } from '../auth.js';
 import { trackSignUp, trackSignIn, trackSignOut } from '../analytics.js';
-import { t } from '../i18n.js?v=22';   // same ?v everywhere — i18n is stateful
+import { t } from '../i18n.js?v=24';   // same ?v everywhere — i18n is stateful
 
 // ─── The auth shell hint ────────────────────────────────────────────────────
 // Firebase's onAuthStateChanged fires with null BEFORE persistence restores

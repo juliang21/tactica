@@ -240,6 +240,7 @@ export default {
     'ui.ct-sessions': 'マイセッション',
     'ui.ct-drills-desc': '作成したすべてのドリル',
     'ui.ct-sessions-desc': '計画した完全なセッション',
+    'ui.ct-create': 'つくる',
     'ui.ct-browse': 'さがす',
     'ui.drill-library': 'ドリルライブラリ',
     'lib.new': '新着',

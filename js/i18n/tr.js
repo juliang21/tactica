@@ -229,6 +229,7 @@ export default {
   "ui.ct-sessions": "Antrenmanlarım",
   "ui.ct-drills-desc": "Oluşturduğunuz tüm çalışmalar",
   "ui.ct-sessions-desc": "Planladığınız tam seanslar",
+  "ui.ct-create": "Oluştur",
   "ui.ct-browse": "Keşfet",
   "ui.drill-library": "Çalışma Kütüphanesi",
   "lib.new": "YENİ",

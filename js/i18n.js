@@ -287,7 +287,8 @@ const STRINGS = {
     'ui.ct-sessions': 'My Sessions',
     'ui.ct-drills-desc': 'Every drill you have built',
     'ui.ct-sessions-desc': 'Full sessions you have planned',
-    'ui.ct-browse': 'Browse',
+    'ui.ct-create': 'Create',
+    'ui.ct-browse': 'Explore',
     'ui.drill-library': 'Drill Library',
     'lib.new': 'NEW',
     'lib.drillsWord': 'Drills',
@@ -624,7 +625,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=12`)
+  const p = import(`./i18n/${lang}.js?v=14`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

@@ -14,6 +14,8 @@
   --accent: #34D399;       /* emerald — fresh, football-pitch feel */
   --accent-hover: #2BC486; /* darker for hover */
   --accent-subtle: rgba(52, 211, 153, 0.12); /* tinted backgrounds */
+  --accent-line: rgba(52, 211, 153, 0.32);  /* hairline on a tinted row */
+  --accent-line-hover: rgba(52, 211, 153, 0.58);
 
   /* The header strip. --topbar-h is the bar including its hairline;
      --topbar-inner is the band ABOVE that hairline, which is the line
@@ -96,6 +98,8 @@ html[data-theme="paper"] {
   --accent: #397C4C;
   --accent-hover: #2A5D39;
   --accent-subtle: rgba(57,124,76,0.14);
+  --accent-line: rgba(57,124,76,0.38);      /* hairline on a tinted row */
+  --accent-line-hover: rgba(57,124,76,0.62);
   --on-accent: #FFFDF9;     /* type that sits ON the accent */
   /* The same green, taken down until it reads as TYPE. --accent is pitched to
      be a fill; as 11px text on the ground it lands at 4.33:1, under the 4.5
@@ -6925,13 +6929,27 @@ html:not([data-theme="paper"]) .coach-tools-panel {
 html:not([data-theme="paper"]) .coach-tools-divider { background: rgba(255,255,255,0.12); }
 .coach-tools-row:hover { background: var(--surface-hover); }
 html:not([data-theme="paper"]) .coach-tools-row:hover { background: rgba(255,255,255,0.06); }
-/* Where you are gets a rule down its edge, not a filled block. The block was
-   a slab of colour the rest of the app never uses, and it shouted louder
-   than the row it was marking. */
+/* Where you are wears the surface every other control in the app wears when
+   it is on, and the same 12px as every row beside it. The rule down the edge
+   had to live outside the row to be seen, which put a green stroke in the
+   margin the headings and the divider start from — one more thing on that
+   edge that was not that edge, and the whole menu leaned because of it.
+
+   Before the rule it was a slab of accent, which shouted louder than the row
+   it was marking. This is neither: the row sits forward, and the green stays
+   where it says something — the icon, and the words "You're here". */
 .coach-tools-row.is-here {
-  background: none;
-  box-shadow: inset 2px 0 0 var(--accent);
-  border-radius: 0 12px 12px 0;
+  background: var(--accent-subtle);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+/* It answers the cursor with the hairline rather than the fill. Deepening
+   the tint under the cursor put the description at 4.1:1 — the one thing a
+   row like this is not allowed to cost. The ring carries the whole response
+   and the text keeps its 4.69. */
+.coach-tools-row.is-here:hover,
+html:not([data-theme="paper"]) .coach-tools-row.is-here:hover {
+  background: var(--accent-subtle);
+  box-shadow: inset 0 0 0 1px var(--accent-line-hover);
 }
 .coach-tools-ico {
   flex: 0 0 auto; width: 24px; height: 24px;
@@ -6951,6 +6969,27 @@ html:not([data-theme="paper"]) .coach-tools-row:hover { background: rgba(255,255
 .coach-tools-here { display: none; font-size: 11px; font-weight: 700; color: var(--accent); }
 html[data-theme="paper"] .coach-tools-here { color: var(--accent-ink); }
 .coach-tools-row.is-here .coach-tools-here { display: inline; }
+
+/* Two groups, each said out loud. The first three rows are where a coach
+   makes something; the last is other coaches' work to look through. The
+   divider drew the line already, but a line only says "these are apart" —
+   the headings say what each side is. Same voice as the panel's own title,
+   because they sit at the same level: the title names the menu, these name
+   its halves. */
+.coach-tools-sec {
+  /* Flush with the title, the hint and the divider. The panel has two edges
+     and only two: its own, and the one the rows' text hangs off past their
+     icons. A heading indented to the icons was a third, in a gutter of its
+     own, which is what made a menu of four rows look crooked.
+
+     Twelve above, four below — a label belongs to what is under it, and
+     equal air on both sides had it floating between the two groups instead
+     of naming one. The margins collapse with the hint's and the divider's,
+     so the gap is the twelve, not twelve plus theirs. */
+  margin: var(--space-3) 0 var(--space-1); padding: 0;
+  font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+}
 
 /* The coach's own work lives with their account, not in Coach Tools: that
    menu answers "where do I work", this one "what is mine". My Analyses was

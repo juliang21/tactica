@@ -44,7 +44,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=22';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=24';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -1727,7 +1727,7 @@ function _coachToolsMark() {
   // could drift out of step with it.
   const card = document.getElementById('training-library-card');
   const allowed = !!card && card.style.display !== 'none';
-  ['coach-tools-library', 'coach-tools-browse-divider']
+  ['coach-tools-library', 'coach-tools-browse-divider', 'coach-tools-browse-sec']
     .forEach(cid => {
       const el = document.getElementById(cid);
       if (el) el.style.display = allowed ? '' : 'none';

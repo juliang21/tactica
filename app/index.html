@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=215">
+<link rel="stylesheet" href="/styles.css?v=221">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -809,6 +809,7 @@ try {
       <div class="coach-tools-panel" id="coach-tools-panel" role="dialog" aria-label="Coach Tools">
         <p class="coach-tools-title" data-i18n="ui.coach-tools">Coach Tools</p>
         <p class="coach-tools-hint" data-i18n="ui.ct-hint">Pick where you want to work.</p>
+        <p class="coach-tools-sec" data-i18n="ui.ct-create">Create</p>
         <button class="coach-tools-row" data-ct-mode="pitch" onclick="coachToolsGo('pitch')">
           <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/><line x1="8" y1="2" x2="8" y2="14" stroke="currentColor" stroke-width=".9"/><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width=".9"/></svg></span>
           <span class="coach-tools-body">
@@ -835,6 +836,7 @@ try {
              — signed in, today — by reading that card rather than keeping a
              second copy of the rule for who may see the library. -->
         <div class="coach-tools-divider" id="coach-tools-browse-divider"></div>
+        <p class="coach-tools-sec" id="coach-tools-browse-sec" data-i18n="ui.ct-browse">Explore</p>
         <a class="coach-tools-row" id="coach-tools-library" href="/drills-review.html" onclick="coachToolsLibraryLink()">
           <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg></span>
           <span class="coach-tools-body">
@@ -3523,7 +3525,7 @@ try {
   </div>
 </div>
 
-<script type="module" src="/js/i18n.js?v=22"></script>
+<script type="module" src="/js/i18n.js?v=24"></script>
 <script type="module" src="/js/app.js?v=204"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and

@@ -229,6 +229,7 @@ export default {
   "ui.ct-sessions": "Mes séances",
   "ui.ct-drills-desc": "Tous les exercices que vous avez créés",
   "ui.ct-sessions-desc": "Les séances complètes que vous avez planifiées",
+  "ui.ct-create": "Créer",
   "ui.ct-browse": "Explorer",
   "ui.drill-library": "Bibliothèque d'exercices",
   "lib.new": "NOUVEAU",

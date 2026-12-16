@@ -229,6 +229,7 @@ export default {
   "ui.ct-sessions": "Meine Einheiten",
   "ui.ct-drills-desc": "Alle Übungen, die du erstellt hast",
   "ui.ct-sessions-desc": "Komplette Einheiten, die du geplant hast",
+  "ui.ct-create": "Erstellen",
   "ui.ct-browse": "Entdecken",
   "ui.drill-library": "Übungsbibliothek",
   "lib.new": "NEU",

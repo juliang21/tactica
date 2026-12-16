@@ -244,6 +244,7 @@ export default {
     'ui.ct-sessions': 'حصصي',
     'ui.ct-drills-desc': 'كل التدريبات التي أنشأتها',
     'ui.ct-sessions-desc': 'الحصص الكاملة التي خططت لها',
+    'ui.ct-create': 'إنشاء',
     'ui.ct-browse': 'تصفّح',
     'ui.drill-library': 'مكتبة التدريبات',
     'lib.new': 'جديد',

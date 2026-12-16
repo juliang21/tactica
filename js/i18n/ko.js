@@ -240,6 +240,7 @@ export default {
     'ui.ct-sessions': '내 세션',
     'ui.ct-drills-desc': '내가 만든 모든 드릴',
     'ui.ct-sessions-desc': '내가 계획한 전체 세션',
+    'ui.ct-create': '만들기',
     'ui.ct-browse': '둘러보기',
     'ui.drill-library': '드릴 라이브러리',
     'lib.new': '신규',
