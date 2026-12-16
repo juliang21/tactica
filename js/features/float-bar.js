@@ -736,13 +736,20 @@ export function initFloatBar() {
     _bar.appendChild(sep);
     tail.forEach(b => {
       b.classList.add('float-bar-btn');
-      b.dataset.tip = b.querySelector('.tool-label')?.textContent.trim() || '';
+      const lbl = b.querySelector('.tool-label');
+      b.dataset.tip = lbl?.textContent.trim() || '';
+      // The key as well as the text. Undo and Clear All took their name from
+      // the markup and nothing else, so their tooltip stayed English in every
+      // language — and now their label would have too.
+      const k = lbl?.getAttribute('data-i18n');
+      if (k) b.dataset.tipKey = k;
       b.removeAttribute('title');
       _bar.appendChild(b);
     });
   }
 
   document.body.appendChild(_bar);
+  addRailLabels();
   buildTips();
   watchForZone();
   armRondoRow();
@@ -963,6 +970,83 @@ function buildChrome() {
 // nobody chose. One shared element, positioned per hover, dark in both
 // themes — the contrast against the bar is the point, so this is the one
 // place that does not follow the theme.
+// A word under every icon.
+//
+// Each button already knows its own name — the group buttons from
+// GROUPS.label, the direct and tail ones from the tool they were built from
+// — so this writes no new string and invents no key. data-i18n goes on the
+// span, which is what lets applyI18n translate it in place.
+function addRailLabels() {
+  _bar.querySelectorAll('.float-bar-btn').forEach(b => {
+    if (b.querySelector('.fb-label')) return;
+    const txt = (b.dataset.tip || '').trim();
+    if (!txt) return;
+    const s = document.createElement('span');
+    s.className = 'fb-label';
+    // Resolved through t(), not just tagged for applyI18n. The bar is built
+    // from a dynamic import, which lands AFTER the language pack has loaded
+    // and applyI18n has already swept the document — so a span tagged and
+    // left at its English default never gets a second pass. On a cold load
+    // in Japanese that showed nine English labels under Japanese tooltips,
+    // with only Undo and Clear All right, because those two read their text
+    // from markup applyI18n had already translated in place.
+    //
+    // The data-i18n attribute still goes on, for every LATER switch.
+    s.textContent = (b.dataset.tipKey && t(b.dataset.tipKey, txt)) || txt;
+    if (b.dataset.tipKey) s.setAttribute('data-i18n', b.dataset.tipKey);
+    b.appendChild(s);
+  });
+  sizeRailLabels();
+  // applyI18n runs again when a language pack lands and again on every
+  // switch, rewriting these spans in place. Watching the text is simpler
+  // than chasing every path that can change it.
+  //
+  // Called straight from the callback, not through requestAnimationFrame:
+  // rAF is throttled to a stop in a page that is not being painted, and a
+  // coach who switches language in a background tab would come back to a
+  // rail still sized for the language they left. Eleven canvas measurements
+  // is not work worth deferring. It cannot loop — what it writes is a custom
+  // property on <html>, which is not text and not inside the bar.
+  new MutationObserver(sizeRailLabels)
+    .observe(_bar, { characterData: true, subtree: true, childList: true });
+  // The pack for a non-English language lands after the bar is built, and
+  // on some paths applyI18n runs before the span it wants is in the DOM.
+  // This is the belt to the observer's braces.
+  window.addEventListener('tactica:langchange', sizeRailLabels);
+}
+
+let _measure = null;
+
+// The bar is as wide as its widest label, not as wide as English.
+//
+// Six of the nine languages overflow the 48px that English needs, four of
+// them with a single unbreakable word — Hervorheben is 52.9px, Surbrillance
+// 49. Wrapping them costs ~130px of column height, which the rail does not
+// have; breaking them mid-word is unreadable; clipping them defeats the
+// point of a label. Widening is the only one of the four that keeps every
+// language on one honest line, and it costs the board a few pixels in the
+// languages that need them and nothing in the ones that do not.
+//
+// Canvas rather than scrollWidth: these spans are flex items in a fixed-width
+// button, so once the text is too long scrollWidth reports the box, not the
+// string. The +8 covers 4px of air a side and the letter-spacing canvas
+// does not model.
+function sizeRailLabels() {
+  if (!_bar) return;
+  const labels = _bar.querySelectorAll('.fb-label');
+  if (!labels.length) return;
+  const cs = getComputedStyle(labels[0]);
+  _measure = _measure || document.createElement('canvas').getContext('2d');
+  _measure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  let max = 0;
+  labels.forEach(l => { max = Math.max(max, _measure.measureText(l.textContent).width); });
+  // 76 is the ceiling: past it the rail is taking more of the board than a
+  // label is worth, and the CSS shortens the string instead. Nothing in the
+  // nine languages reaches it — Japanese is the widest at 68.
+  const w = Math.min(76, Math.max(48, Math.ceil(max) + 8));
+  document.documentElement.style.setProperty('--fb-btn-w', w + 'px');
+}
+
 function buildTips() {
   const tip = document.createElement('div');
   tip.className = 'float-tip';
@@ -980,6 +1064,9 @@ function buildTips() {
     if (_open) return;
     const b = e.target.closest('.float-bar-btn');
     if (!b || !b.dataset.tip) return;
+    // The label under the icon says this already, and says it without a
+    // wait. The tip stays for anything that has no label.
+    if (b.querySelector('.fb-label')) return;
     // Resolved here rather than at build time: applyI18n only walks
     // [data-i18n] in the DOM, and this string lives in a dataset attribute
     // until the moment it is shown. Looking it up on hover means a language
