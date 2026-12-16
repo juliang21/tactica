@@ -382,6 +382,7 @@ const STRINGS = {
     'ui.sign-in': "Sign In",
     'ui.sign-in-to-keep-your-drills-and-sessions-in-': "Sign in to keep your drills and sessions in your library and access them from anywhere.",
     'ui.sign-out': "Sign Out",
+    'ui.contact': 'Contact',
     'ui.sign-up': "Sign Up",
     'ui.sign-up-to-edit': "Sign up to edit",
     'ui.smaller-file-size': "smaller file size",
@@ -625,7 +626,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=14`)
+  const p = import(`./i18n/${lang}.js?v=16`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

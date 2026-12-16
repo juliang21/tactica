@@ -144,9 +144,20 @@ async function submitFeedback() {
   }
 }
 
-export { toggleFeedback, setFeedbackType, submitFeedback, onFeedbackFile };
+// Contact in the account menu wants the panel OPEN, not flipped. The menu
+// item and the bubble are two doors into the same room, and a coach who has
+// the panel up and then goes looking for "Contact" would otherwise have it
+// shut in their face.
+function openFeedback() {
+  const panel = document.getElementById('feedback-panel');
+  if (!panel) return;
+  if (panel.style.display !== 'block') toggleFeedback();
+}
+
+export { toggleFeedback, openFeedback, setFeedbackType, submitFeedback, onFeedbackFile };
 
 window.toggleFeedback = toggleFeedback;
+window.openFeedback = openFeedback;
 window.setFeedbackType = setFeedbackType;
 window.submitFeedback = submitFeedback;
 window.onFeedbackFile = onFeedbackFile;

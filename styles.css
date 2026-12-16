@@ -2699,6 +2699,12 @@ body.tool-select:not(.shared-view) #mp-players-layer [data-type]:active {
 .app-menu-item:hover { background: rgba(var(--ink-rgb),0.05); }
 .app-menu-item svg { opacity: 0.5; }
 .app-menu-item:hover svg { opacity: 0.8; }
+/* Two of these items are anchors now (the social links leave the app), and
+   an anchor arrives underlined and in the link colour. Everything else about
+   the row is already right — the colour is var(--text) above, so both themes
+   are covered by the same rule the buttons use. */
+a.app-menu-item { text-decoration: none; }
+a.app-menu-item:visited { color: var(--text); }
 .app-menu-signout { color: var(--danger); }
 .app-menu-signout:hover { background: rgba(248,113,113,0.1); }
 

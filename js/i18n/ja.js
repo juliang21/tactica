@@ -334,6 +334,7 @@ export default {
     'ui.sign-in': 'ログイン',
     'ui.sign-in-to-keep-your-drills-and-sessions-in-': 'ログインするとドリルとセッションがライブラリに保存され、どこからでも使えます。',
     'ui.sign-out': 'ログアウト',
+    'ui.contact': 'お問い合わせ',
     'ui.sign-up': '新規登録',
     'ui.sign-up-to-edit': '編集するには登録',
     'ui.smaller-file-size': 'ファイルサイズが小さい',
