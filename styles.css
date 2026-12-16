@@ -4004,11 +4004,21 @@ html[data-tools="menu"] .analyses-back-btn { display: none; }
    the browser has already flipped. justify-content: flex-start follows the
    direction by itself. Both themes — this is alignment, not colour. */
 .sidebar-lang {
-  flex: 0 0 auto; display: flex; justify-content: flex-start;
+  /* Column, so the title sits above the picker rather than beside it. */
+  flex: 0 0 auto; display: flex; flex-direction: column;
+  align-items: flex-start; gap: var(--space-2);
+  justify-content: flex-start;
   padding: var(--space-2) var(--space-2) var(--space-3);
   padding-inline-start: calc(var(--space-3) + var(--space-2) + 1px);
 }
 .sidebar-lang .lang-select { max-width: 100%; }
+/* The same heading the right-hand panel uses for every one of its sections
+   — 10/700/2px uppercase in dim ink. Borrowed rather than redrawn, so the
+   drawer reads as part of the app instead of as its own small design. */
+.sidebar-lang-title {
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text-dim);
+}
 
 /* …except that 21px is measured from the TOOL GROUP's edge, and the language
    row does not start where the tool groups start. .sidebar-lang is a SIBLING
@@ -5904,11 +5914,11 @@ html[data-bar="float"] #toolbar { display: none; }
    One variable, because the number is the sum of three others — the bar's
    offset, its width, and the gap it should keep from the pitch — and three
    loose numbers in four rules is how they drift apart. */
-/* --fb-btn-w is set from the labels themselves (sizeRailLabels in
-   float-bar.js) and 48px is only the floor, the width the English set
-   needs. The lane is derived from it rather than written out again:
-   16 offset + the bar (button + 16 padding + 2 border) + 16 gap. */
-html[data-bar="float"] { --fb-btn-w: 48px; --float-bar-lane: calc(var(--fb-btn-w) + 50px); }
+/* --fb-btn-w is 44 for the icon-only rail and 48 once labels are on;
+   sizeRailLabels() in float-bar.js decides which. The lane is derived from
+   it rather than written out again: 16 offset + the bar (button + 16
+   padding + 2 border) + 16 gap. One number, four rules that reserve it. */
+html[data-bar="float"] { --fb-btn-w: 44px; --float-bar-lane: calc(var(--fb-btn-w) + 50px); }
 html[data-bar="float"] #canvas-wrap { padding-left: var(--float-bar-lane); }
 
 html[data-bar="float"] .float-bar {
@@ -5926,11 +5936,12 @@ html[data-bar="float"] .float-bar {
      its break by being a drawn line rather than by stealing room from its
      neighbours.
 
-     8px, back up from 4. The 4px column was right while the buttons were
-     bare glyphs; with a word under each one every button became a two-line
-     block, and at 4px a label sat as close to the NEXT icon as to its own.
-     The column read as one stripe of text rather than as eleven things. */
-  gap: var(--space-2);
+     4px while the buttons are bare glyphs, which is this rule; .has-labels
+     below takes it to 8. With a word under each icon every button becomes a
+     two-line block, and at 4px a label sits as close to the NEXT icon as to
+     its own — the column reads as one stripe of text rather than as eleven
+     things. Unlabelled, the 4px column is right as it was. */
+  gap: var(--space-1);
   padding: var(--space-2);
   background: var(--panel);
   border: 1px solid var(--border);
@@ -5941,11 +5952,11 @@ html[data-bar="float"] .float-bar {
 /* The bar's own buttons, and the real .tool-btn elements moved into it, have
    to end up the same shape — hence the reset of the rail's grid metrics. */
 html[data-bar="float"] .float-bar-btn {
-  /* 44 tall against 28.5 of content — an 18px glyph, a 2px gap and an 8.5px
-     word — so the height IS the padding: 7.75px above the icon and below the
-     label. Width comes from the labels; see --fb-btn-w above. */
+  /* 44 square unlabelled. --fb-btn-w is 44 then, and 48 when labels are on;
+     either way the lane is derived from it, so the pitch's clearance follows
+     whichever rail a coach's language gets. */
   width: var(--fb-btn-w); height: 44px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  display: flex; align-items: center; justify-content: center;
   padding: 0; margin: 0;
   background: transparent;
   border: none;
@@ -5961,31 +5972,42 @@ html[data-bar="float"] .float-bar-btn .tool-label { display: none; }
    most were the abstract ones: a dashed rectangle for Zones, a bracketed
    dot for Highlight. The hover tooltip did answer, a second late and one
    button at a time, which is no help to a coach scanning for where a thing
-   lives. It now steps aside wherever a label is present (buildTips).
+   lives. Where labels show, the tooltip steps aside (buildTips).
 
    The text is the name each button already carried in data-tip, so there is
    no new string to write and the i18n key rides along with it.
 
-   .float-bar in the selector only to clear the paper theme's grouped-rail
+   .has-labels is set by sizeRailLabels() and only for a language whose
+   longest label fits the 48px button. Six of the nine do not — German's
+   Hervorheben is 52.9px, Japanese's アニメーション 59.5 — and those keep the
+   icon-only rail and its tooltips rather than a rail that has to grow to
+   hold them. Nothing below applies until that class is on. */
+html[data-bar="float"] .fb-label { display: none; }
+html[data-bar="float"] .float-bar.has-labels { gap: var(--space-2); }
+html[data-bar="float"] .float-bar.has-labels .float-bar-btn {
+  /* 44 tall against 28.5 of content — an 18px glyph, a 2px gap and an 8.5px
+     word — so the height IS the padding: 7.75px above the icon and below
+     the label. */
+  flex-direction: column; gap: 2px;
+}
+/* .float-bar in the selector only to clear the paper theme's grouped-rail
    svg rule, which is two attributes deep and would otherwise keep the icon
    at 20px on cream and 18 on dark. */
-html[data-bar="float"] .float-bar .float-bar-btn svg { width: 18px; height: 18px; }
-html[data-bar="float"] .fb-label {
+html[data-bar="float"] .float-bar.has-labels .float-bar-btn svg { width: 18px; height: 18px; }
+html[data-bar="float"] .float-bar.has-labels .fb-label {
   /* 8.5px is the floor at which these stay words you read rather than
      texture you ignore. The widest English label, Elements, measures 37.9px
-     there; German's Hervorheben 52.9 and Japanese's アニメーション 59.5,
-     which is why the button is sized to the set and not to English. */
+     there, which is what sets the 48px button. */
+  display: block;
   font-family: 'Manrope', sans-serif;
   font-size: 8.5px; font-weight: 600; line-height: 1;
   letter-spacing: 0.01em;
   color: inherit; opacity: 0.75;
   white-space: nowrap; pointer-events: none;
-  /* Belt and braces for a string longer than the 76px cap: it shortens
-     rather than spilling over the bar's edge. */
   max-width: 100%; overflow: hidden; text-overflow: ellipsis;
 }
-html[data-bar="float"] .float-bar-btn.active .fb-label,
-html[data-bar="float"] .float-bar-group.has-active .fb-label { opacity: 1; }
+html[data-bar="float"] .float-bar.has-labels .float-bar-btn.active .fb-label,
+html[data-bar="float"] .float-bar.has-labels .float-bar-group.has-active .fb-label { opacity: 1; }
 html[data-bar="float"] .float-bar-btn:hover { background: var(--panel2); color: var(--text); }
 /* The active tool, written out once per theme, because neither inheriting
    nor overriding worked:

@@ -1015,19 +1015,21 @@ function addRailLabels() {
   window.addEventListener('tactica:langchange', sizeRailLabels);
 }
 
+const LABEL_BTN = 48;   // button width once a word sits under the icon
+const BARE_BTN = 44;    // the icon-only rail, unchanged
 let _measure = null;
 
-// The bar is as wide as its widest label, not as wide as English.
+// Labels only where they fit the rail.
 //
-// Six of the nine languages overflow the 48px that English needs, four of
+// Six of the nine languages overflow the 48px button English needs, four of
 // them with a single unbreakable word — Hervorheben is 52.9px, Surbrillance
-// 49. Wrapping them costs ~130px of column height, which the rail does not
-// have; breaking them mid-word is unreadable; clipping them defeats the
-// point of a label. Widening is the only one of the four that keeps every
-// language on one honest line, and it costs the board a few pixels in the
-// languages that need them and nothing in the ones that do not.
+// 49, アニメーション 59.5. Wrapping costs ~130px of column height the rail
+// has not got; breaking mid-word is unreadable; clipping defeats the label;
+// and widening the rail for them takes board away from the coaches whose
+// language is longest, which is backwards. So those keep the bar they had —
+// icons and a tooltip — until the strings themselves are shortened.
 //
-// Canvas rather than scrollWidth: these spans are flex items in a fixed-width
+// Canvas rather than scrollWidth: these spans are flex items in a fixed
 // button, so once the text is too long scrollWidth reports the box, not the
 // string. The +8 covers 4px of air a side and the letter-spacing canvas
 // does not model.
@@ -1037,14 +1039,17 @@ function sizeRailLabels() {
   if (!labels.length) return;
   const cs = getComputedStyle(labels[0]);
   _measure = _measure || document.createElement('canvas').getContext('2d');
-  _measure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  // The font the LABEL rule asks for, which is not what a hidden span
+  // computes to while .has-labels is off — read it from the rule's own
+  // values so the measurement does not depend on the state it decides.
+  _measure.font = `600 8.5px ${cs.fontFamily}`;
   let max = 0;
   labels.forEach(l => { max = Math.max(max, _measure.measureText(l.textContent).width); });
-  // 76 is the ceiling: past it the rail is taking more of the board than a
-  // label is worth, and the CSS shortens the string instead. Nothing in the
-  // nine languages reaches it — Japanese is the widest at 68.
-  const w = Math.min(76, Math.max(48, Math.ceil(max) + 8));
-  document.documentElement.style.setProperty('--fb-btn-w', w + 'px');
+  const fits = Math.ceil(max) + 8 <= LABEL_BTN;
+  _bar.classList.toggle('has-labels', fits);
+  // The lane follows the button, so one property moves the rail, the pitch's
+  // clearance, the top bar's inset and the two training rules together.
+  document.documentElement.style.setProperty('--fb-btn-w', (fits ? LABEL_BTN : BARE_BTN) + 'px');
 }
 
 function buildTips() {
@@ -1065,8 +1070,10 @@ function buildTips() {
     const b = e.target.closest('.float-bar-btn');
     if (!b || !b.dataset.tip) return;
     // The label under the icon says this already, and says it without a
-    // wait. The tip stays for anything that has no label.
-    if (b.querySelector('.fb-label')) return;
+    // wait. In a language whose labels do not fit the rail wears none, and
+    // there the tip is the only name a coach gets — so this asks the bar,
+    // not the span, which exists either way.
+    if (_bar.classList.contains('has-labels')) return;
     // Resolved here rather than at build time: applyI18n only walks
     // [data-i18n] in the DOM, and this string lives in a dataset attribute
     // until the moment it is shown. Looking it up on hover means a language
