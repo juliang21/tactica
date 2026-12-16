@@ -75,26 +75,52 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // This is also what covers the animation case. #motion-controls takes height
 // off the pitch, so it can be cut off at the bottom with no overflow of its
 // own — hidden is hidden, whatever caused it.
+// A piece of chrome that floats OVER the canvas instead of sitting in the
+// layout. Returns its rect when it is fixed, visible, and actually over this
+// wrap; null otherwise, so the in-flow layouts need no special case.
+//
+// The wrap's own rect is what the pan used to clamp to, and it overstates
+// what a coach can see by exactly these overlays: the pitch slid underneath
+// them with no gesture that brought it back.
+function overlayRect(el, wrapRect) {
+  if (!el) return null;
+  const cs = getComputedStyle(el);
+  if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') {
+    return null;
+  }
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  const over = r.bottom > wrapRect.top && r.top < wrapRect.bottom &&
+               r.left < wrapRect.right && r.right > wrapRect.left;
+  return over ? r : null;
+}
+
 // The top bar is position:fixed across the full width, and the canvas wrap
-// starts at the top of the viewport UNDERNEATH it. So the wrap's own rect
-// overstates what a coach can see by the height of that bar, and clamping to
-// it let the pitch slide up behind the bar with no way to pull it back: past
-// about 130% the top goal was simply unreachable, hidden behind the header.
+// starts at the top of the viewport UNDERNEATH it. Past about 130% the top
+// goal was simply unreachable, hidden behind the header.
 //
 // Measured rather than hardcoded — the bar's height changes with the layout
 // (Coach Tools vs the old mode tabs), and a wrong constant here is invisible
-// until someone zooms in. Returns the wrap's own top when the bar is not
-// over this wrap at all, so the in-flow layouts need no special case.
+// until someone zooms in.
 function visibleTop(wrapRect) {
-  const bar = document.getElementById('mode-bar');
-  if (!bar) return wrapRect.top;
-  const cs = getComputedStyle(bar);
-  if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') {
-    return wrapRect.top;
-  }
-  const b = bar.getBoundingClientRect();
-  const over = b.bottom > wrapRect.top && b.left < wrapRect.right && b.right > wrapRect.left;
-  return over ? Math.max(wrapRect.top, b.bottom) : wrapRect.top;
+  const r = overlayRect(document.getElementById('mode-bar'), wrapRect);
+  return r ? Math.max(wrapRect.top, r.bottom) : wrapRect.top;
+}
+
+// Same story on the left, one step milder. The float rail DOES reserve its
+// room — #canvas-wrap carries a 94px left lane for it — but that lane is
+// padding, and padding is inside the box getBoundingClientRect() reports. So
+// the clamp still believed the viewport's left edge was visible and let the
+// near touchline be dragged in behind the rail.
+//
+// The rail's right edge, not the lane: between the two there is real grass,
+// and clamping to the lane would refuse a pan that reveals it. The rail is
+// centred vertically rather than full-height, so treating the whole left
+// strip as blocked is slightly conservative — the cheap direction to err in,
+// since the alternative hides content with no way back.
+function visibleLeft(wrapRect) {
+  const r = overlayRect(document.querySelector('.float-bar'), wrapRect);
+  return r ? Math.max(wrapRect.left, r.right) : wrapRect.left;
 }
 
 function clampPan() {
@@ -104,12 +130,13 @@ function clampPan() {
   const p = pitch.getBoundingClientRect();   // already includes the scale
   if (!p.width || !p.height) return;
   const vTop = visibleTop(w);
+  const vLeft = visibleLeft(w);
   // Edges with the current pan removed, or the limits drift as we pan.
   const top = p.top - _panY, bottom = p.bottom - _panY;
   const left = p.left - _panX, right = p.right - _panX;
   const outTop = Math.max(0, vTop - top);           // hidden above, bar included
   const outBottom = Math.max(0, bottom - w.bottom); // hidden below
-  const outLeft = Math.max(0, w.left - left);
+  const outLeft = Math.max(0, vLeft - left);   // hidden behind the rail
   const outRight = Math.max(0, right - w.right);
   // Panning down reveals what is hidden above, and vice versa.
   _panY = clamp(_panY, -outBottom, outTop);

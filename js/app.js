@@ -33,7 +33,7 @@ import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnal
 import { hideUpgradePrompt, setUserTier, updateLockedUI, initSubscriptionListener, stopSubscriptionListener, startCheckout, openManageSubscription, isPro } from './subscription.js';
 import './features/feedback.js';
 import './features/bundles.js';
-import './features/zoom.js?v=19';
+import './features/zoom.js?v=20';
 import './features/notes.js';
 import './features/theme-feedback.js';
 import { maybeInviteNewUX } from './features/newux-invite.js?v=6';
