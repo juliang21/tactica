@@ -28,10 +28,26 @@ export function fitPitchToViewport() {
   const availH = wrap.clientHeight - padY - motionH;
   if (availW <= 0 || availH <= 0) return;
   const scale = Math.min(availW / W, availH / H);
+  // Floor ONE axis and derive the other from the viewBox's own ratio.
+  //
+  // Flooring both independently let the rendered box's aspect ratio drift
+  // from the drawing's by up to a pixel — 1005x689 for a 700x480 board, a
+  // box 0.2px too wide. preserveAspectRatio (xMidYMid meet) answers that by
+  // letterboxing: a sliver of transparent SVG down the two long edges, about
+  // a tenth of a pixel each side.
+  //
+  // Nothing to see in dark, where the board's edge is a soft shadow. Paper
+  // frames it in a 3px ink ring, and the cream page showing through that
+  // sliver read as a white hairline between the border and the grass. Same
+  // bug the photo path hit at 53px (see the note in imagemode.js) — this is
+  // the sub-pixel end of it.
+  //
+  // The derived axis is fractional, which the layout already is: the board is
+  // centred in a flex and routinely lands on a half pixel. It cannot overflow
+  // — renderW <= W * scale, so renderW * H / W <= H * scale <= availH.
   const renderW = Math.floor(W * scale);
-  const renderH = Math.floor(H * scale);
   svgEl.style.width = renderW + 'px';
-  svgEl.style.height = renderH + 'px';
+  svgEl.style.height = (renderW * H / W) + 'px';
 }
 
 let _resizeRaf = 0;
