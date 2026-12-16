@@ -6,7 +6,7 @@
 import { captureState } from '../../storage.js?v=1';
 import * as S from '../../state.js';
 import { getCurrentUser } from '../../auth.js';
-import { t, tf } from '../../i18n.js?v=21';   // same ?v as index.html — a different URL would be a SECOND module instance with its own language state
+import { t, tf } from '../../i18n.js?v=22';   // same ?v as index.html — a different URL would be a SECOND module instance with its own language state
 // Same ?v= as app.js so we share ONE firestore.js module instance — otherwise
 // this is a separate instance whose _sessionId is never set, and every training
 // event gets logged with sessionId: null (breaking session-level analytics).
@@ -57,10 +57,13 @@ function promoShownCount() {
 // Rounded DOWN to the nearest 50 and only claimed from 50 up, so the number
 // is one the library can always honour. 87 drills says "50+", not "nearly
 // 100" — a promo that oversells is worse than one that says nothing.
+// Returns the floored count as well as its label: the count decides whether
+// the side-panel entry gets a sentence of its own, and the caller cannot ask
+// the label that question once it has been translated.
 function promoCountLabel(n) {
   const floored = Math.floor((Number(n) || 0) / 50) * 50;
-  if (floored < 50) return 'Drills';
-  return floored + '+ drills';
+  if (floored < 50) return { n: 0, label: t('lib.drillsWord', 'Drills') };
+  return { n: floored, label: tf('lib.countDrills', { n: floored }, '{n}+ drills') };
 }
 
 export function showTrainingShell() {
@@ -116,11 +119,16 @@ async function maybeShowLibraryPromo() {
   try {
     const { getLandingStats } = await import('../../firestore.js?v=11');
     const stats = await getLandingStats();
-    const label = promoCountLabel(stats && stats.libraryDrills);
+    const { n: floored, label } = promoCountLabel(stats && stats.libraryDrills);
     const el = document.getElementById('library-promo-count');
     if (el) el.textContent = label;
     const entryCount = document.querySelector('#drill-lib-link .drill-lib-text span');
-    if (entryCount && label !== 'Drills') entryCount.textContent = label + ' from other coaches';
+    // One key for the whole sentence rather than a count glued to a phrase —
+    // the two do not sit in the same order in every language.
+    if (entryCount && floored) {
+      entryCount.textContent = tf('lib.panelSubCount', { n: floored }, '{n}+ drills from other coaches');
+      entryCount.removeAttribute('data-i18n');   // the count outranks the plain line
+    }
   } catch (e) {}
 }
 

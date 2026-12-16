@@ -21,8 +21,8 @@ import { setTool, setArrowType, selectTeamContext, applyKit, applyColor, placeFo
          applyLadderRungs, applyLadderColor, applyPoleColor, applyHoopColor, applyMannequinColor,
          applySize, applyRotation, clearAll, getOrCreateMarker } from './ui.js';
 import { setPitch, setPitchColor, setPitchOpt, setPitchVisual, togglePitchFlip, updatePitchFromToggles, setPitchLineColor, toggleStripes, rebuildPitch, fitPitchToViewport } from './pitch.js';
-import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=31';
-import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=17';
+import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=32';
+import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=18';
 import { findPlayerAt, detectAt, flashDetection, isDetectionReady, getDetections } from './detect.js?v=15';
 import { trackElementInserted, trackModeSwitch, trackElementEdited, trackElementDragged, trackToolActivated, trackSignIn, registerAnalysisTracker, suppressEditTracking } from './analytics.js';
 import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAnalysis, listAnalyses, getCurrentId, clearCurrentId, formatDate, quickSave, migrateLocalToCloud, captureState, generateThumbnail, listFolders, createFolder, renameFolder, deleteFolder, moveAnalysisToFolder } from './storage.js?v=1';
@@ -37,14 +37,14 @@ import './features/zoom.js?v=20';
 import './features/notes.js';
 import './features/theme-feedback.js';
 import { maybeInviteNewUX } from './features/newux-invite.js?v=6';
-import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=6';
+import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=7';
 import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
-import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=2';
+import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=3';
 import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=21';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=22';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);

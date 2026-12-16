@@ -7,7 +7,7 @@ import * as S from '../state.js';
 // link-time error, and a returning coach can briefly hold a cached analytics.js
 // that predates suppressEditTracking. This way the bar still loads.
 import * as A from '../analytics.js';
-import { t } from '../i18n.js?v=21';   // same ?v everywhere — i18n is stateful
+import { t } from '../i18n.js?v=22';   // same ?v everywhere — i18n is stateful
 // An experiment, and deliberately a reversible one: the rail's 210px is the
 // single biggest thing standing between the coach and the pitch, and a
 // one-column floating bar of grouped icons hands almost all of it back.
@@ -127,6 +127,49 @@ function hideTip() { if (_tip) _tip.classList.remove('on'); }
 // Asked rather than cached: a coach can change language without a reload,
 // and these two are measured at the moment they are shown anyway.
 function rtl() { return document.documentElement.dir === 'rtl'; }
+
+// ─── The rail travels with the board ─────────────────────────────────────────
+// Pinned 16px from the window edge, the rail is beside the board on a laptop
+// and marooned in a field of empty background on a 4K monitor, where the board
+// is centred in a column half again as wide as it needs. So the 16px becomes a
+// FLOOR rather than a position: where the board leaves slack, the rail spends
+// it and comes to rest a gap away from the touchline.
+//
+// Measured off the pitch's LAYOUT box — offsetLeft and offsetWidth — not its
+// client rect. Zoom and pan are a CSS transform on #pitch-container, which
+// moves the rect and leaves the layout box alone; reading the rect would have
+// the rail chase the board around every pan.
+const RAIL_GAP = 16;    // between the rail and the touchline
+const RAIL_EDGE = 16;   // and never closer than this to the window
+
+function placeRail() {
+  if (!_bar) return;
+  const root = document.documentElement;
+  const pitch = document.getElementById('pitch-container');
+  const parent = pitch && pitch.offsetParent;
+  const w = pitch ? pitch.offsetWidth : 0;
+  // No board on screen (image mode, a mode still loading): back to the edge.
+  if (!parent || !w) { root.style.removeProperty('--float-bar-offset'); return; }
+  const left = parent.getBoundingClientRect().left + pitch.offsetLeft;
+  const room = rtl() ? window.innerWidth - (left + w) : left;
+  const off = Math.max(RAIL_EDGE, Math.round(room - _bar.offsetWidth - RAIL_GAP));
+  root.style.setProperty('--float-bar-offset', off + 'px');
+}
+
+function watchRailPlacement() {
+  placeRail();
+  window.addEventListener('resize', placeRail);
+  window.addEventListener('tactica:langchange', placeRail);
+  if (typeof ResizeObserver === 'undefined') return;
+  // The board's border box, which the fit writes and the zoom transform does
+  // not touch — so this fires when the board is re-fitted and stays quiet
+  // through a pan.
+  const ro = new ResizeObserver(placeRail);
+  const pitch = document.getElementById('pitch-container');
+  if (pitch) ro.observe(pitch);
+  const wrap = document.getElementById('canvas-wrap');
+  if (wrap) ro.observe(wrap);
+}
 
 function closeFlyout() {
   hideTip();
@@ -1007,6 +1050,7 @@ function addRailLabels() {
     b.appendChild(s);
   });
   sizeRailLabels();
+  watchRailPlacement();
   // applyI18n runs again when a language pack lands and again on every
   // switch, rewriting these spans in place. Watching the text is simpler
   // than chasing every path that can change it.
@@ -1060,6 +1104,7 @@ function sizeRailLabels() {
   // The lane follows the button, so one property moves the rail, the pitch's
   // clearance, the top bar's inset and the two training rules together.
   document.documentElement.style.setProperty('--fb-btn-w', (fits ? LABEL_BTN : BARE_BTN) + 'px');
+  placeRail();   // a narrower bar has further to walk
 }
 
 function buildTips() {

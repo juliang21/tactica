@@ -5932,8 +5932,12 @@ html[data-bar="float"] .float-bar {
   position: fixed;
   /* Logical, not left: in Arabic the side panel moves to the left edge and a
      physically-left rail lands on top of it. Inline-start puts the rail on
-     the canvas's leading edge in either direction. */
-  inset-inline-start: var(--space-4);
+     the canvas's leading edge in either direction.
+     --float-bar-offset is written by placeRail() in float-bar.js, which walks
+     the rail across to the board on a wide screen; 16px is where it sits when
+     the board is wide enough to leave no slack, and when no script has run. */
+  inset-inline-start: var(--float-bar-offset, var(--space-4));
+  transition: inset-inline-start 0.18s ease;
   top: 50%;
   transform: translateY(-50%);
   z-index: 900;
@@ -6084,6 +6088,36 @@ html[data-theme="paper"][data-bar="float"] .float-bar .float-bar-btn.is-open {
 html:not([data-theme="paper"])[data-bar="float"] .float-bar.has-flyout .float-bar-btn.is-open,
 html:not([data-theme="paper"])[data-bar="float"] .float-bar .float-bar-btn.is-open {
   background: #FFFFFF;
+  color: var(--on-accent);
+}
+
+/* A lit chip stays lit under the cursor.
+   The dark hover wash further down this file is rgba(255,255,255,0.07) on a
+   #242424 bar, and it carries the same weight as the chip rule above while
+   sitting later — so hovering the armed tool replaced its white chip with a
+   near-transparent grey. The chip's ink did NOT follow: `color: var(--text)`
+   on the hover rule is two selectors lighter than `.active`'s --on-accent,
+   so #06281C stayed put on an effective #333. 1.25:1 — the tool a coach is
+   holding went blank the moment they pointed at it.
+
+   Hover says "this one answers to the mouse", not "this one is on". The chip
+   keeps saying the second, and shifts one step to say the first: a half-tone
+   off white in dark, the accent's own hover step in cream.
+
+   .has-flyout is excluded for .active and .has-active because that state
+   deliberately blanks the armed chip while a panel is up — there the button
+   is not lit, and the ordinary wash is the right answer. .is-open is lit
+   either way. */
+html:not([data-theme="paper"])[data-bar="float"] .float-bar:not(.has-flyout) .float-bar-btn.active:hover,
+html:not([data-theme="paper"])[data-bar="float"] .float-bar:not(.has-flyout) .float-bar-group.has-active:hover,
+html:not([data-theme="paper"])[data-bar="float"] .float-bar .float-bar-btn.is-open:hover {
+  background: #EDEDED;
+  color: var(--on-accent);
+}
+html[data-theme="paper"][data-bar="float"] .float-bar:not(.has-flyout) .float-bar-btn.active:hover,
+html[data-theme="paper"][data-bar="float"] .float-bar:not(.has-flyout) .float-bar-group.has-active:hover,
+html[data-theme="paper"][data-bar="float"] .float-bar .float-bar-btn.is-open:hover {
+  background: var(--accent-hover);
   color: var(--on-accent);
 }
 

@@ -289,6 +289,19 @@ const STRINGS = {
     'ui.ct-sessions-desc': 'Full sessions you have planned',
     'ui.ct-browse': 'Browse',
     'ui.drill-library': 'Drill Library',
+    'lib.new': 'NEW',
+    'lib.drillsWord': 'Drills',
+    'lib.countDrills': '{n}+ drills',
+    'lib.browse': 'Browse the library',
+    'lib.panelSub': 'Browse drills from other coaches',
+    'lib.panelSubCount': '{n}+ drills from other coaches',
+    'lib.cardDesc': 'Browse drills other coaches have built, watch the animation, and add the ones you like to your own drills.',
+    'lib.take': 'Add to my drills',
+    'lib.shareAll': 'Share my drills',
+    'lib.shareAllHelp': 'Let other coaches find them in the Drill Library. Drills you mark individually keep their own setting.',
+    'lib.promoEyebrow': 'New in Session Builder',
+    'lib.promoTitle': 'The Drill Library is open.',
+    'lib.promoSub': 'built by other coaches — browse them, watch the animations, and add the ones you like straight to your own drills.',
     'ui.ct-library-desc': 'Drills other coaches have published, ready to copy',
     "ui.ball-plain": "Plain",
     "ui.ball-classic": "Classic",
@@ -611,7 +624,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=11`)
+  const p = import(`./i18n/${lang}.js?v=12`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);
