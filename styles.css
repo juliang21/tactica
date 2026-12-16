@@ -15,6 +15,15 @@
   --accent-hover: #2BC486; /* darker for hover */
   --accent-subtle: rgba(52, 211, 153, 0.12); /* tinted backgrounds */
 
+  /* The header strip. --topbar-h is the bar including its hairline;
+     --topbar-inner is the band ABOVE that hairline, which is the line
+     everything on this row centres on. One number to change, instead of a
+     hand-tuned `top` per floating piece that has to be re-derived whenever a
+     button changes size — which is exactly how they drifted 2.5px low. */
+  --topbar-h: 52px;
+  --topbar-rule: 1px;
+  --topbar-inner: calc(var(--topbar-h) - var(--topbar-rule));
+
   /* Semantic surface tokens */
   --surface-hover: rgba(var(--ink-rgb),0.07);
   --surface-active: rgba(var(--ink-rgb),0.12);
@@ -412,7 +421,7 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
 /* ── Top Bar with Mode Tabs ── */
 #mode-bar {
   position: fixed; top: 0; left: 0; right: 0;
-  height: 52px; z-index: 100;
+  height: var(--topbar-h); z-index: 100;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
   display: flex; align-items: center; justify-content: center;
@@ -1537,8 +1546,17 @@ input[type=range]::-webkit-slider-thumb {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   position: sticky; top: 0; z-index: 5;
 }
+/* Equal AIR, not equal width. `flex: 1` split the strip three ways, which
+   starved the longest label and left the shortest swimming: in paper the
+   chosen "Edit Team" had 1.9px a side (its 2px border eats into the box)
+   while "Pitch" sat in 13px of nothing. Sizing to content and sharing what
+   is left over gives every segment the same margin around its label —
+   6.6px a side in paper, 8.6px in dark — so the selected one stops looking
+   crushed without widening the strip or special-casing a theme. English is
+   the worst case; every translation of these three labels is shorter. */
 .panel-tab {
-  flex: 1; height: 38px; border: none; background: transparent;
+  flex: 1 1 auto; min-width: 0;
+  height: 38px; border: none; background: transparent;
   font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 500;
   color: var(--text-dim); cursor: pointer; border-bottom: 2px solid transparent;
   margin-bottom: -1px; transition: all 0.15s;
@@ -6107,8 +6125,19 @@ html[data-bar="float"] .float-panel-grid .tool-btn.active .tool-label { color: v
 /* 40px now, not 36, and pinned at top:8 so the centre stays on 28 with the
    Save/Export/Sign in pills at the other end of the row. Growing it moved
    the wordmark 56 -> 60 to keep the same 8px gap beside it. */
-html[data-bar="float"] .float-avatar { position: fixed; left: var(--space-3); top: 8px; z-index: 1100; }
-html[data-bar="float"] .tool-logo { left: 60px; top: 18px; }
+/* Centred on the bar, not on a number. These used to carry hand-tuned tops
+   that put the whole row on y=28 while the bar's own centre line is 25.5 —
+   every CTA sat 2.5px low against a header they were supposed to sit in the
+   middle of. The wordmark and the right-hand pills get the strip's full
+   height and let their existing `align-items: center` do the work; the
+   avatar IS the button, so it cannot be stretched and is centred by
+   arithmetic off the same variable instead. */
+html[data-bar="float"] .float-avatar {
+  position: fixed; left: var(--space-3); z-index: 1100;
+  top: calc((var(--topbar-inner) - 40px) / 2);
+}
+html[data-bar="float"] .tool-logo { left: 60px; top: 0; height: var(--topbar-inner); }
+html[data-bar="float"] .topbar-right { top: 0; height: var(--topbar-inner); }
 
 /* The Beta mark goes. Worth recording what goes with it: that button is the
    ONLY way into the light-theme feedback dialog — its own comment calls it
