@@ -4026,12 +4026,25 @@ html[data-tools="menu"] .analyses-back-btn { display: none; }
    direction by itself. Both themes — this is alignment, not colour. */
 .sidebar-social {
   /* One row, as the language strip was: the drawer's last line costs one
-     line, not two. */
+     line, not two.
+
+     Centred, not ranged left. Left was measured at 19px from the drawer's
+     edge against 28px for every icon in the menu above — the glyph sits in
+     the middle of a 32px target, so the target's edge lined up and the mark
+     itself did not, which is the kind of 9px that reads as "off" without
+     ever looking like a bug. Centring takes the mark out of that column
+     rather than fighting to join it, and a two-logo band at the foot is its
+     own thing anyway, not a sixth menu row.
+
+     It also retires a whole paper-only rule. The old left padding had to
+     compensate for .toolbar-scroll's `scrollbar-gutter: stable both-edges`,
+     which insets the groups above but not this sibling strip. A gutter of
+     equal width on BOTH sides moves no centre, so centring is immune to it
+     and the compensation has nothing left to correct. */
   flex: 0 0 auto; display: flex; flex-direction: row;
   align-items: center; gap: var(--space-4);
-  justify-content: flex-start;
+  justify-content: center;
   padding: var(--space-2) var(--space-2) var(--space-3);
-  padding-inline-start: calc(var(--space-3) + var(--space-2) + 1px);
 }
 /* The same 0.5 → 0.8 the account menu's icons use, so a mark at the foot of
    the rail is as quiet as a mark inside the menu. currentColor throughout,
@@ -4057,26 +4070,6 @@ html[data-tools="menu"] .analyses-back-btn { display: none; }
   text-transform: uppercase; color: var(--text-dim);
   /* Never squeezed by the picker beside it. */
   flex: 0 0 auto; white-space: nowrap;
-}
-
-/* …except that 21px is measured from the TOOL GROUP's edge, and the footer
-   row does not start where the tool groups start. .sidebar-social is a
-   SIBLING of .toolbar-scroll, not a child, and .toolbar-scroll carries
-   `scrollbar-gutter: stable both-edges`. That reserves the classic scrollbar
-   width on each side, so every group inside is inset by it and the language
-   row below is not — the select sat exactly one gutter to the left of the
-   avatar it was supposed to line up with.
-
-   The gutter's width is the browser's to decide and CSS cannot read it, so it
-   is named once here instead of being buried in a longer calc. Mirroring the
-   property onto .sidebar-social was tried first and does NOT work: with
-   `overflow: hidden` the UA reserved 4px per side against the scroll
-   container's 11, leaving the row out by 7 instead of 11.
-
-   Paper only, because the gutter it compensates for is paper only. */
-html[data-theme="paper"] .sidebar-social {
-  --rail-gutter: 11px;
-  padding-inline-start: calc(var(--space-3) + var(--space-2) + 1px + var(--rail-gutter));
 }
 
 /* Bottom of the landing page, after the legal links. */
