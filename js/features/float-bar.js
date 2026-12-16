@@ -756,6 +756,27 @@ export function initFloatBar() {
   // DO close on a second click, which is what makes it read as a bug rather
   // than a quirk: two neighbouring controls, same gesture, different answer.
   //
+  // Any other button in the bar also dismisses the open flyout.
+  //
+  // Only the group buttons closed it, through openFlyout. The close-on-click-
+  // outside handler deliberately spares everything inside .float-bar, so
+  // Select, Undo, Clear All and Animate left the panel standing: you clicked
+  // Select, the Ball panel stayed over the board with Ball still lit, and the
+  // button you just pressed looked dead. It had in fact armed the tool — there
+  // was simply nothing on screen that said so.
+  //
+  // Capture phase, because the re-arm handler below stops propagation on some
+  // of these same clicks. stopPropagation does not reach other listeners on
+  // THIS element, so registering here is immune to it either way round.
+  //
+  // Skips the open group's own button: that one toggles through openFlyout,
+  // which closes it already, and closing here first would leave openFlyout
+  // seeing no open panel and re-opening the one just dismissed.
+  _bar.addEventListener('click', e => {
+    const b = e.target.closest('.float-bar-btn');
+    if (b && _open && b !== _open.btn) closeFlyout();
+  }, true);
+
   // Capture phase on the bar, so this runs before the button's own inline
   // onclick and can cancel it — otherwise setTool() would re-arm the tool a
   // moment after we released it.
