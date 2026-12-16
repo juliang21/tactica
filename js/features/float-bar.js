@@ -7,7 +7,7 @@ import * as S from '../state.js';
 // link-time error, and a returning coach can briefly hold a cached analytics.js
 // that predates suppressEditTracking. This way the bar still loads.
 import * as A from '../analytics.js';
-import { t } from '../i18n.js?v=27';   // same ?v everywhere — i18n is stateful
+import { t } from '../i18n.js?v=28';   // same ?v everywhere — i18n is stateful
 // An experiment, and deliberately a reversible one: the rail's 210px is the
 // single biggest thing standing between the coach and the pitch, and a
 // one-column floating bar of grouped icons hands almost all of it back.
@@ -1075,9 +1075,12 @@ let _measure = null;
 
 // Labels only where they fit the rail.
 //
-// Six of the nine languages overflow the 48px button English needs, four of
+// Seven of the ten languages overflow the 48px button English needs, four of
 // them with a single unbreakable word — Hervorheben is 52.9px, Surbrillance
-// 49, アニメーション 59.5. Wrapping costs ~130px of column height the rail
+// 49, アニメーション 59.5. Portuguese misses by a hair, "Limpar tudo" at
+// 48.4px against a 40px budget, and there is no shorter word for it that a
+// coach would still read as "clear the board". Wrapping costs ~130px of
+// column height the rail
 // has not got; breaking mid-word is unreadable; clipping defeats the label;
 // and widening the rail for them takes board away from the coaches whose
 // language is longest, which is backwards. So those keep the bar they had —

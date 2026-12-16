@@ -6,7 +6,7 @@
 import { captureState } from '../../storage.js?v=1';
 import * as S from '../../state.js';
 import { getCurrentUser } from '../../auth.js';
-import { t, tf } from '../../i18n.js?v=27';   // same ?v as index.html — a different URL would be a SECOND module instance with its own language state
+import { t, tf } from '../../i18n.js?v=28';   // same ?v as index.html — a different URL would be a SECOND module instance with its own language state
 // Same ?v= as app.js so we share ONE firestore.js module instance — otherwise
 // this is a separate instance whose _sessionId is never set, and every training
 // event gets logged with sessionId: null (breaking session-level analytics).
@@ -1111,7 +1111,7 @@ async function renderDrillLibrary() {
   if (!all.length) {
     const empty = document.createElement('div');
     empty.className = 'training-empty';
-    empty.innerHTML = 'No drills yet. Click <strong>New Drill</strong> above to create your first one.';
+    empty.innerHTML = t('sb.noDrills');
     wrap.appendChild(empty);
     return;
   }
@@ -1156,7 +1156,7 @@ async function renderSessionLibrary() {
   if (!sessions.length) {
     const empty = document.createElement('div');
     empty.className = 'training-empty';
-    empty.innerHTML = 'No sessions yet. Click <strong>New Session</strong> above to plan your first session.';
+    empty.innerHTML = t('sb.noSessions');
     wrap.appendChild(empty);
     return;
   }

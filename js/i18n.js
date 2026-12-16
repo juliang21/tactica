@@ -13,10 +13,16 @@
 // them. Until now the only way out was Chrome's auto-translate, which
 // silently rewrote stored values (see normalizeCategory in training.js).
 
+// Order here IS the order of the picker — the <option> list is built straight
+// from Object.entries(LANGS). It is deliberately not alphabetical: the two
+// languages closest to the coaches already using this lead, and Portuguese
+// sits with Spanish rather than six rows below it, where a pt-BR coach would
+// scan past four languages they do not read to reach their own.
 export const LANGS = {
-  en: 'English', es: 'Español', de: 'Deutsch',
-  fr: 'Français', it: 'Italiano', tr: 'Türkçe',
-  ar: 'العربية', ja: '日本語', ko: '한국어',
+  en: 'English', es: 'Español', pt: 'Português',
+  de: 'Deutsch', fr: 'Français', it: 'Italiano',
+  tr: 'Türkçe', ar: 'العربية', ja: '日本語',
+  ko: '한국어',
 };
 
 // Flags for the language switcher. Kept apart from LANGS because LANGS is the
@@ -33,10 +39,15 @@ export const LANGS = {
 //
 // ar is the one that is not a country: Arabic is spoken across many, and the
 // Saudi flag is a stand-in for the language, not a claim about the audience.
+//
+// pt flies Brazil, not Portugal, because the strings are Brazilian: goleiro
+// and escalação, not guarda-redes and equipa. The flag is telling a Portuguese
+// coach what they are about to get, which is the honest thing to do.
 export const LANG_FLAGS = {
-  en: '\u{1F1EC}\u{1F1E7}', es: '\u{1F1EA}\u{1F1F8}', de: '\u{1F1E9}\u{1F1EA}',
-  fr: '\u{1F1EB}\u{1F1F7}', it: '\u{1F1EE}\u{1F1F9}', tr: '\u{1F1F9}\u{1F1F7}',
-  ar: '\u{1F1F8}\u{1F1E6}', ja: '\u{1F1EF}\u{1F1F5}', ko: '\u{1F1F0}\u{1F1F7}',
+  en: '\u{1F1EC}\u{1F1E7}', es: '\u{1F1EA}\u{1F1F8}', pt: '\u{1F1E7}\u{1F1F7}',
+  de: '\u{1F1E9}\u{1F1EA}', fr: '\u{1F1EB}\u{1F1F7}', it: '\u{1F1EE}\u{1F1F9}',
+  tr: '\u{1F1F9}\u{1F1F7}', ar: '\u{1F1F8}\u{1F1E6}', ja: '\u{1F1EF}\u{1F1F5}',
+  ko: '\u{1F1F0}\u{1F1F7}',
 };
 
 // Right-to-left languages. setLang() writes document.dir from this, which is
@@ -625,7 +636,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=17`)
+  const p = import(`./i18n/${lang}.js?v=28`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

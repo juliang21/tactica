@@ -11,9 +11,9 @@ Writes /index.html (English) and /<lang>/index.html for the rest, then you
 commit the output. Deliberately NOT a build step — the app has none, and this
 runs by hand so the generated files stay plain files in git.
 
-Why generated: the five language pages are the same document with different
-words. Hand-maintaining them means every footer or meta change is six edits,
-and they drift. The translated text is BAKED IN rather than swapped by JS at
+Why generated: the language pages are the same document with different words.
+Hand-maintaining them means every footer or meta change is one edit per
+language, and they drift. The translated text is BAKED IN rather than swapped by JS at
 runtime, because Google indexes the HTML it is served — a German page that
 ships English markup is a German page Google files under English.
 """
@@ -24,12 +24,20 @@ TEMPLATE = os.path.join(ROOT, 'templates', 'landing.html')
 BASE = 'https://tactica.football'
 
 # Output path per language. English is the site root.
-DIRS = {'en': '', 'es': 'es', 'de': 'de', 'fr': 'fr', 'it': 'it', 'tr': 'tr',
-        'ar': 'ar', 'ja': 'ja', 'ko': 'ko'}
-NAMES = {'en':'English','es':'Español','de':'Deutsch','fr':'Français','it':'Italiano','tr':'Türkçe',
-         'ar':'العربية','ja':'日本語','ko':'한국어'}
-LOCALE = {'en':'en_US','es':'es_ES','de':'de_DE','fr':'fr_FR','it':'it_IT','tr':'tr_TR',
-          'ar':'ar_AR','ja':'ja_JP','ko':'ko_KR'}
+# Order is the switcher's order on every generated page, and mirrors LANGS in
+# js/i18n.js — the two must stay in step or the picker reorders itself when a
+# visitor crosses from the marketing page into the app.
+DIRS = {'en': '', 'es': 'es', 'pt': 'pt', 'de': 'de', 'fr': 'fr', 'it': 'it',
+        'tr': 'tr', 'ar': 'ar', 'ja': 'ja', 'ko': 'ko'}
+NAMES = {'en':'English','es':'Español','pt':'Português','de':'Deutsch','fr':'Français',
+         'it':'Italiano','tr':'Türkçe','ar':'العربية','ja':'日本語','ko':'한국어'}
+# Mirrors LANG_FLAGS in js/i18n.js — the switcher shows the same flag+name pair
+# on the marketing pages as it does inside the app. Kept as literal emoji
+# because this file writes HTML, not JS.
+FLAGS = {'en':'🇬🇧','es':'🇪🇸','pt':'🇧🇷','de':'🇩🇪','fr':'🇫🇷','it':'🇮🇹',
+         'tr':'🇹🇷','ar':'🇸🇦','ja':'🇯🇵','ko':'🇰🇷'}
+LOCALE = {'en':'en_US','es':'es_ES','pt':'pt_BR','de':'de_DE','fr':'fr_FR','it':'it_IT',
+          'tr':'tr_TR','ar':'ar_AR','ja':'ja_JP','ko':'ko_KR'}
 # Right-to-left pages get dir="rtl" on <html>; the landing stylesheet's own
 # [dir="rtl"] rules do the rest. Mirrors RTL_LANGS in js/i18n.js.
 RTL = {'ar'}
@@ -50,6 +58,8 @@ HEAD = {
         "Lavagna tattica gratuita per allenatori di calcio. Progetta formazioni e giocate animate, analizza immagini di partita e crea allenamenti con la tua libreria di esercitazioni."),
  'tr': ("Táctica · Futbol Antrenörleri için Taktik Tahtası",
         "Futbol antrenörleri için ücretsiz taktik tahtası. Dizilişler ve animasyonlu oyunlar tasarla, maç görüntülerini analiz et, antrenman planla."),
+ 'pt': ("Táctica · Prancheta Tática e Planejador de Treinos para Treinadores",
+        "Prancheta tática gratuita para treinadores de futebol. Monte formações e jogadas animadas, analise lances do jogo e crie treinos com sua biblioteca de exercícios."),
  'ar': ("Táctica · لوحة تكتيكية ومخطط تدريبات لمدربي كرة القدم",
         "لوحة تكتيكية مجانية لمدربي كرة القدم. خطّط التشكيلات واللعبات المتحركة، وحلّل لقطات المباريات، وابنِ حصصًا تدريبية بمكتبة تمارين."),
  'ja': ("Táctica · サッカー指導者のための戦術ボードとセッション作成ツール",
@@ -93,7 +103,7 @@ def load_dicts():
     out = {}
     en_src = io.open(os.path.join(ROOT, 'js', 'i18n.js'), encoding='utf-8').read()
     out['en'] = parse(re.search(r'  en: \{(.*?)\n  \},', en_src, re.S).group(1))
-    for lang in ('es', 'de', 'fr', 'it', 'tr', 'ar', 'ja', 'ko'):
+    for lang in ('es', 'de', 'fr', 'it', 'tr', 'pt', 'ar', 'ja', 'ko'):
         out[lang] = parse(io.open(os.path.join(ROOT, 'js', 'i18n', lang + '.js'), encoding='utf-8').read())
 
     # A dictionary that parses to nothing is the exact failure this guards.
@@ -115,7 +125,8 @@ def switcher(lang):
     its own URL, so switching navigates instead of repainting text — a page
     that could display Spanish at /de/ would contradict its own canonical."""
     opts = ''.join(
-        '<option value="%s"%s>%s</option>' % (l, ' selected' if l == lang else '', NAMES[l])
+        '<option value="%s"%s>%s %s</option>' % (l, ' selected' if l == lang else '',
+                                                 FLAGS[l], NAMES[l])
         for l in DIRS)
     return ('<select class="lang-select lang-select-quiet" aria-label="Language" '
             'onchange="location.href=this.value===\'en\'?\'/\':\'/\'+this.value+\'/\'">%s</select>' % opts)

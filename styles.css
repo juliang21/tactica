@@ -6017,7 +6017,7 @@ html[data-bar="float"] .float-bar-btn .tool-label { display: none; }
    no new string to write and the i18n key rides along with it.
 
    .has-labels is set by sizeRailLabels() and only for a language whose
-   longest label fits the 48px button. Six of the nine do not — German's
+   longest label fits the 48px button. Seven of the ten do not — German's
    Hervorheben is 52.9px, Japanese's アニメーション 59.5 — and those keep the
    icon-only rail and its tooltips rather than a rail that has to grow to
    hold them. Nothing below applies until that class is on. */
