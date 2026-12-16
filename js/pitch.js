@@ -24,8 +24,15 @@ export function fitPitchToViewport() {
   // shorter viewports.
   const motion = document.getElementById('motion-controls');
   const motionH = motion && getComputedStyle(motion).display !== 'none' ? motion.offsetHeight : 0;
+  observeWrap(wrap);
   const availW = wrap.clientWidth - padX;
   const availH = wrap.clientHeight - padY - motionH;
+  // A zero box is a layout that has not settled, not a board with no room.
+  // Returning here used to be final: nothing retried, so the SVG kept its
+  // intrinsic 700x480 attributes for the life of the page — a small board
+  // adrift in a large window, with the zoom pill unable to move it because
+  // zoom scales the fitted size and there was none. The observer below is
+  // what makes this a wait rather than a surrender.
   if (availW <= 0 || availH <= 0) return;
   const scale = Math.min(availW / W, availH / H);
   // Floor ONE axis and derive the other from the viewBox's own ratio.
@@ -50,11 +57,45 @@ export function fitPitchToViewport() {
   svgEl.style.height = (renderW * H / W) + 'px';
 }
 
-let _resizeRaf = 0;
-window.addEventListener('resize', () => {
-  if (_resizeRaf) cancelAnimationFrame(_resizeRaf);
-  _resizeRaf = requestAnimationFrame(() => { _resizeRaf = 0; fitPitchToViewport(); });
+// ─── Keeping the board the size of its box ───────────────────────────────────
+// The window's `resize` event is not the only way the wrap's box changes, and
+// on a large display it is not even the first: the first layout pass can land
+// before the flex column has a height, and a fit that measured zero never came
+// back. A ResizeObserver watches the box itself, so every path — the window
+// resizing, the browser zooming, the page arriving on another monitor, a tab
+// laying out while it is in the background, the drill shell swapping the
+// board into its own slot — refits on its own.
+//
+// It cannot feed itself: the wrap is a flex child with overflow hidden, so the
+// SVG we resize never moves the box we measured. The size guard below is there
+// for the browser that disagrees, not for a loop we expect.
+let _wrapRO = null, _wrapEl = null, _lastBox = '';
+
+function observeWrap(wrap) {
+  if (wrap === _wrapEl || typeof ResizeObserver === 'undefined') return;
+  _wrapEl = wrap;
+  _lastBox = wrap.clientWidth + 'x' + wrap.clientHeight;
+  if (_wrapRO) _wrapRO.disconnect(); else _wrapRO = new ResizeObserver(() => {
+    if (!_wrapEl) return;
+    const box = _wrapEl.clientWidth + 'x' + _wrapEl.clientHeight;
+    if (box === _lastBox) return;
+    _lastBox = box;
+    fitPitchToViewport();
+  });
+  _wrapRO.observe(wrap);
+}
+
+// Kept for the browser without ResizeObserver, and called straight rather than
+// through requestAnimationFrame — rAF is throttled to a stop in a page that is
+// not painting, which is exactly the hidden tab this has to survive.
+window.addEventListener('resize', () => fitPitchToViewport());
+
+// A tab laid out while hidden, or restored from the back/forward cache, gets
+// its box the moment it is shown.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) fitPitchToViewport();
 });
+window.addEventListener('pageshow', () => fitPitchToViewport());
 
 // ─── Compose layout string from toggle states ────────────────────────────────
 function getToggledLayout() {
