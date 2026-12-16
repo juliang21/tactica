@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=223">
+<link rel="stylesheet" href="/styles.css?v=224">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -694,6 +694,17 @@ try {
           <span class="app-menu-switch"></span>
         </label>
 
+        <!-- Language used to sit in a strip at the foot of the sidebar. It is
+             a preference, so it belongs with the other one rather than in the
+             furniture — and the foot is now the social links' room. The
+             select keeps the .lang-select class: i18n.js fills every element
+             carrying it, however many there are and wherever they live. -->
+        <div class="app-menu-divider"></div>
+        <div class="app-menu-lang">
+          <span class="app-menu-lang-title" data-i18n="menu.language">Language</span>
+          <select class="lang-select lang-select-quiet" aria-label="Language" onchange="__tacticaSetLang(this.value)"></select>
+        </div>
+
         <!-- Settings live in their own panel. A dropdown is the wrong shape
              for a growing list of preferences: one toggle already wrapped
              onto four lines here. -->
@@ -702,25 +713,6 @@ try {
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>Settings</span>
         </button>
-        <!-- Reach us. Contact opens the same panel the feedback bubble
-             does — one inbox, two doors — so there is nothing new to answer
-             on the other end. The two social links leave the app, so they
-             are real anchors with target="_blank", not buttons pretending.
-             Both marks are single paths drawn in currentColor, which is how
-             every other icon in this menu takes the theme. -->
-        <div class="app-menu-divider"></div>
-        <button class="app-menu-item" onclick="toggleAppMenu(); openFeedback()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H5.5L4 18.5V4z"/><path d="M8 9h8M8 12.5h5"/></svg>
-          <span data-i18n="ui.contact">Contact</span>
-        </button>
-        <a class="app-menu-item" href="https://www.instagram.com/rondosfutbol/" target="_blank" rel="noopener noreferrer" onclick="toggleAppMenu()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg>
-          <span>Instagram</span>
-        </a>
-        <a class="app-menu-item" href="https://x.com/rondosfutbol" target="_blank" rel="noopener noreferrer" onclick="toggleAppMenu()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.53 3h3.04l-6.64 7.59L21.75 21h-6.1l-4.78-6.25L5.4 21H2.35l7.1-8.12L2.25 3h6.25l4.32 5.71L17.53 3zm-1.07 16.17h1.69L7.6 4.74H5.79l10.67 14.43z"/></svg>
-          <span>X (Twitter)</span>
-        </a>
         <!-- Sign Out (hidden when not signed in) -->
         <div id="app-menu-signout-divider" class="app-menu-divider" style="display:none"></div>
         <button id="app-menu-signout" class="app-menu-item app-menu-signout" onclick="toggleAppMenu(); doSignOut()" style="display:none" data-i18n="ui.sign-out">
@@ -756,12 +748,17 @@ try {
 })();
 </script>
 </div><!-- /toolbar-scroll -->
-<div class="sidebar-lang">
-  <!-- A flag and a word, with nothing saying what the control is for. The key
-       already exists and is translated in all nine languages — it names the
-       same thing in the old account menu. -->
-  <span class="sidebar-lang-title" data-i18n="menu.language">Language</span>
-  <select class="lang-select lang-select-quiet" aria-label="Language" onchange="__tacticaSetLang(this.value)"></select>
+<!-- Where to find us, in the strip the language picker used to occupy. Marks
+     only: two logos read faster side by side than two words stacked, and
+     neither needs translating. The accessible name carries what the glyph
+     says, since there is no visible text to read. -->
+<div class="sidebar-social">
+  <a class="sidebar-social-link" href="https://www.instagram.com/rondosfutbol/" target="_blank" rel="noopener noreferrer" aria-label="Instagram — @rondosfutbol" title="Instagram — @rondosfutbol">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+  </a>
+  <a class="sidebar-social-link" href="https://x.com/rondosfutbol" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter) — @rondosfutbol" title="X (Twitter) — @rondosfutbol">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.53 3h3.04l-6.64 7.59L21.75 21h-6.1l-4.78-6.25L5.4 21H2.35l7.1-8.12L2.25 3h6.25l4.32 5.71L17.53 3zm-1.07 16.17h1.69L7.6 4.74H5.79l10.67 14.43z"/></svg>
+  </a>
 </div>
 </div>
 
@@ -3544,15 +3541,15 @@ try {
   </div>
 </div>
 
-<script type="module" src="/js/i18n.js?v=26"></script>
-<script type="module" src="/js/app.js?v=205"></script>
+<script type="module" src="/js/i18n.js?v=27"></script>
+<script type="module" src="/js/app.js?v=206"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one
   // file and one script tag. It runs after app.js because it is after it in
   // source order and both are modules (deferred, ordered).
   if (document.documentElement.getAttribute('data-bar') === 'float') {
-    const { initFloatBar } = await import('/js/features/float-bar.js?v=50');
+    const { initFloatBar } = await import('/js/features/float-bar.js?v=51');
     const go = () => initFloatBar();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
     else go();

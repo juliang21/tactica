@@ -7,7 +7,7 @@ import * as S from '../state.js';
 // link-time error, and a returning coach can briefly hold a cached analytics.js
 // that predates suppressEditTracking. This way the bar still loads.
 import * as A from '../analytics.js';
-import { t } from '../i18n.js?v=26';   // same ?v everywhere — i18n is stateful
+import { t } from '../i18n.js?v=27';   // same ?v everywhere — i18n is stateful
 // An experiment, and deliberately a reversible one: the rail's 210px is the
 // single biggest thing standing between the coach and the pitch, and a
 // one-column floating bar of grouped icons hands almost all of it back.
@@ -921,7 +921,7 @@ function toggleDrawer(force) {
 function buildChrome() {
   const logo = document.querySelector('.tool-logo');
   const account = document.querySelector('.tool-group-account');
-  const lang = document.querySelector('.sidebar-lang');
+  const social = document.querySelector('.sidebar-social');
   const avatarBtn = document.getElementById('app-menu-btn');
   const dropdown = document.getElementById('app-menu-dropdown');
   if (!logo) return;
@@ -971,7 +971,7 @@ function buildChrome() {
     themeRow.insertAdjacentElement('afterend', fbBtn);
   }
 
-  if (lang) _drawer.appendChild(lang);
+  if (social) _drawer.appendChild(social);
 
   document.body.appendChild(_scrim);
   document.body.appendChild(_drawer);

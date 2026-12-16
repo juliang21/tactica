@@ -31,7 +31,7 @@ import { onAuthChange, getCurrentUser } from './auth.js';
 // import { shouldBlockUser, shouldBlockAnonymous, showMaintenanceOverlay, isBlockedEmail } from './access-check.js';
 import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnalysis, markUserReviewed, getLandingStats, getLibraryOptOut, setLibraryOptOut } from './firestore.js?v=11';
 import { hideUpgradePrompt, setUserTier, updateLockedUI, initSubscriptionListener, stopSubscriptionListener, startCheckout, openManageSubscription, isPro } from './subscription.js';
-import './features/feedback.js?v=1';
+import './features/feedback.js?v=2';
 import './features/bundles.js';
 import './features/zoom.js?v=20';
 import './features/notes.js';
@@ -44,7 +44,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=26';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=27';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);

@@ -338,7 +338,6 @@ export default {
     'ui.sign-in': 'تسجيل الدخول',
     'ui.sign-in-to-keep-your-drills-and-sessions-in-': 'سجّل الدخول للاحتفاظ بتمارينك وحصصك في مكتبتك والوصول إليها من أي مكان.',
     'ui.sign-out': 'تسجيل الخروج',
-    'ui.contact': 'تواصل معنا',
     'ui.sign-up': 'إنشاء حساب',
     'ui.sign-up-to-edit': 'سجّل للتعديل',
     'ui.smaller-file-size': 'حجم ملف أصغر',

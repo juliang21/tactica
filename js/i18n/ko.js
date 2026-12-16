@@ -334,7 +334,6 @@ export default {
     'ui.sign-in': '로그인',
     'ui.sign-in-to-keep-your-drills-and-sessions-in-': '로그인하면 드릴과 세션이 라이브러리에 보관되어 어디서나 사용할 수 있습니다.',
     'ui.sign-out': '로그아웃',
-    'ui.contact': '문의하기',
     'ui.sign-up': '회원가입',
     'ui.sign-up-to-edit': '편집하려면 가입하세요',
     'ui.smaller-file-size': '더 작은 파일 크기',

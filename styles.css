@@ -2190,12 +2190,13 @@ body.image-mode #pitch-wrap::-webkit-scrollbar-thumb:hover { background: rgba(va
   .tool-group-save { display: contents; }
   .tool-group-account { display: contents; padding: 0; border-top: none; }
   /* The toolbar is a horizontal, horizontally-scrolling strip here, not a
-     sidebar — a language row inside it lands hundreds of px off-screen and
-     pads the strip. Mobile coaches set their language on the landing gate,
-     whose footer switcher is reachable on every screen size. */
-  /* #toolbar-qualified: the base .sidebar-lang rule is declared later in the
-     file, so a bare class selector here would lose on cascade order. */
-  #toolbar .sidebar-lang { display: none; }
+     sidebar — a row inside it lands hundreds of px off-screen and pads the
+     strip. Nothing is lost: the language picker now lives in the account
+     menu, which opens at every size, and the landing gate's footer carries
+     the social links for anyone who never opens the app. */
+  /* #toolbar-qualified: the base .sidebar-social rule is declared later in
+     the file, so a bare class selector here would lose on cascade order. */
+  #toolbar .sidebar-social { display: none; }
   .tool-label { display: none; }
   .tool-group-title { display: none; }
   .tool-bundle > .tool-btn::after { display: none; }
@@ -2703,8 +2704,14 @@ body.tool-select:not(.shared-view) #mp-players-layer [data-type]:active {
    an anchor arrives underlined and in the link colour. Everything else about
    the row is already right — the colour is var(--text) above, so both themes
    are covered by the same rule the buttons use. */
-a.app-menu-item { text-decoration: none; }
-a.app-menu-item:visited { color: var(--text); }
+/* Language, as a category of the account menu. Same gutter and rhythm as a
+   menu row, but it is a label beside a control rather than a thing to press,
+   so it is a div: nothing here should answer a click on its own. */
+.app-menu-lang {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+.app-menu-lang .lang-select { min-width: 0; flex: 1 1 auto; }
 .app-menu-signout { color: var(--danger); }
 .app-menu-signout:hover { background: rgba(248,113,113,0.1); }
 
@@ -4017,29 +4024,44 @@ html[data-tools="menu"] .analyses-back-btn { display: none; }
    and the physical property would pin the select to the wrong side of a rail
    the browser has already flipped. justify-content: flex-start follows the
    direction by itself. Both themes — this is alignment, not colour. */
-.sidebar-lang {
-  /* One row: the label names the control from beside it, and the drawer's
-     last strip costs one line instead of two. */
+.sidebar-social {
+  /* One row, as the language strip was: the drawer's last line costs one
+     line, not two. */
   flex: 0 0 auto; display: flex; flex-direction: row;
-  align-items: center; gap: var(--space-3);
+  align-items: center; gap: var(--space-4);
   justify-content: flex-start;
   padding: var(--space-2) var(--space-2) var(--space-3);
   padding-inline-start: calc(var(--space-3) + var(--space-2) + 1px);
 }
-.sidebar-lang .lang-select { min-width: 0; max-width: 100%; }
+/* The same 0.5 → 0.8 the account menu's icons use, so a mark at the foot of
+   the rail is as quiet as a mark inside the menu. currentColor throughout,
+   which is the whole of the theme handling. */
+.sidebar-social-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text); text-decoration: none; opacity: 0.5;
+  transition: opacity 0.12s;
+  /* 32px of target around an 18px glyph: the rail is a thumb's width on a
+     tablet and two logos 16px apart are otherwise a coin toss. */
+  width: 32px; height: 32px; margin: -7px 0;
+  border-radius: 8px;
+}
+.sidebar-social-link:hover,
+.sidebar-social-link:focus-visible { opacity: 0.9; }
+.sidebar-social-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sidebar-social-link:visited { color: var(--text); }
 /* The same heading the right-hand panel uses for every one of its sections
    — 10/700/2px uppercase in dim ink. Borrowed rather than redrawn, so the
    drawer reads as part of the app instead of as its own small design. */
-.sidebar-lang-title {
+.app-menu-lang-title {
   font-size: 10px; font-weight: 700; letter-spacing: 2px;
   text-transform: uppercase; color: var(--text-dim);
   /* Never squeezed by the picker beside it. */
   flex: 0 0 auto; white-space: nowrap;
 }
 
-/* …except that 21px is measured from the TOOL GROUP's edge, and the language
-   row does not start where the tool groups start. .sidebar-lang is a SIBLING
-   of .toolbar-scroll, not a child, and .toolbar-scroll carries
+/* …except that 21px is measured from the TOOL GROUP's edge, and the footer
+   row does not start where the tool groups start. .sidebar-social is a
+   SIBLING of .toolbar-scroll, not a child, and .toolbar-scroll carries
    `scrollbar-gutter: stable both-edges`. That reserves the classic scrollbar
    width on each side, so every group inside is inset by it and the language
    row below is not — the select sat exactly one gutter to the left of the
@@ -4047,12 +4069,12 @@ html[data-tools="menu"] .analyses-back-btn { display: none; }
 
    The gutter's width is the browser's to decide and CSS cannot read it, so it
    is named once here instead of being buried in a longer calc. Mirroring the
-   property onto .sidebar-lang was tried first and does NOT work: with
+   property onto .sidebar-social was tried first and does NOT work: with
    `overflow: hidden` the UA reserved 4px per side against the scroll
    container's 11, leaving the row out by 7 instead of 11.
 
    Paper only, because the gutter it compensates for is paper only. */
-html[data-theme="paper"] .sidebar-lang {
+html[data-theme="paper"] .sidebar-social {
   --rail-gutter: 11px;
   padding-inline-start: calc(var(--space-3) + var(--space-2) + 1px + var(--rail-gutter));
 }
@@ -6402,7 +6424,7 @@ html[data-bar="float"] .float-drawer .app-menu-dropdown {
   padding: 0;
   animation: none;
 }
-html[data-bar="float"] .float-drawer .sidebar-lang {
+html[data-bar="float"] .float-drawer .sidebar-social {
   margin-top: auto;
   padding: var(--space-3) 0 0;
   border-top: 1px solid var(--border);

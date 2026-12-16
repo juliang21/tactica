@@ -331,7 +331,6 @@ export default {
     'ui.sign-in': "Iniciar sesión",
     'ui.sign-in-to-keep-your-drills-and-sessions-in-': "Inicia sesión para guardar tus ejercicios y sesiones en tu biblioteca y acceder desde cualquier dispositivo.",
     'ui.sign-out': "Cerrar sesión",
-    'ui.contact': 'Contacto',
     'ui.sign-up': "Registrarse",
     'ui.sign-up-to-edit': "Regístrate para editar",
     'ui.smaller-file-size': "archivo más pequeño",

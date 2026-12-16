@@ -323,7 +323,6 @@ export default {
   "ui.sign-in": "Giriş yap",
   "ui.sign-in-to-keep-your-drills-and-sessions-in-": "Çalışmalarını ve antrenmanlarını kütüphanende tutup her yerden erişmek için giriş yap.",
   "ui.sign-out": "Çıkış yap",
-  "ui.contact": 'İletişim',
   "ui.sign-up": "Kaydol",
   "ui.sign-up-to-edit": "Düzenlemek için kaydol",
   "ui.smaller-file-size": "daha küçük dosya boyutu",
