@@ -38,7 +38,7 @@ import './features/notes.js';
 import './features/theme-feedback.js';
 import { maybeInviteNewUX } from './features/newux-invite.js?v=6';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=5';
-import { initSquadList, renderSquadList } from './features/squad-list.js?v=5';
+import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=1';
 import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';

@@ -314,6 +314,20 @@ export function initSquadList() {
   if (S.playersLayer) {
     new MutationObserver(() => renderSquadList())
       .observe(S.playersLayer, { childList: true });
+
+    // A number is an attribute, not a child, so the watch above never saw it:
+    // changing a shirt number left the Squad row showing the old one until
+    // some unrelated edit happened to rebuild the list. Its own observer,
+    // because attributes and childList share one `subtree` flag — turning
+    // subtree on above would make it fire on every keystroke of a NAME, since
+    // the name's background rect is rewritten inside the player each time.
+    // Filtered to data-label, so names (data-player-name) still cost nothing.
+    new MutationObserver(() => renderSquadList())
+      .observe(S.playersLayer, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ['data-label'],
+      });
   }
 
   renderSquadList();
