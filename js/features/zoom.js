@@ -75,16 +75,39 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // This is also what covers the animation case. #motion-controls takes height
 // off the pitch, so it can be cut off at the bottom with no overflow of its
 // own — hidden is hidden, whatever caused it.
+// The top bar is position:fixed across the full width, and the canvas wrap
+// starts at the top of the viewport UNDERNEATH it. So the wrap's own rect
+// overstates what a coach can see by the height of that bar, and clamping to
+// it let the pitch slide up behind the bar with no way to pull it back: past
+// about 130% the top goal was simply unreachable, hidden behind the header.
+//
+// Measured rather than hardcoded — the bar's height changes with the layout
+// (Coach Tools vs the old mode tabs), and a wrong constant here is invisible
+// until someone zooms in. Returns the wrap's own top when the bar is not
+// over this wrap at all, so the in-flow layouts need no special case.
+function visibleTop(wrapRect) {
+  const bar = document.getElementById('mode-bar');
+  if (!bar) return wrapRect.top;
+  const cs = getComputedStyle(bar);
+  if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') {
+    return wrapRect.top;
+  }
+  const b = bar.getBoundingClientRect();
+  const over = b.bottom > wrapRect.top && b.left < wrapRect.right && b.right > wrapRect.left;
+  return over ? Math.max(wrapRect.top, b.bottom) : wrapRect.top;
+}
+
 function clampPan() {
   const wrap = wrapEl(), pitch = pitchEl();
   if (!wrap || !pitch) return;
   const w = wrap.getBoundingClientRect();
   const p = pitch.getBoundingClientRect();   // already includes the scale
   if (!p.width || !p.height) return;
+  const vTop = visibleTop(w);
   // Edges with the current pan removed, or the limits drift as we pan.
   const top = p.top - _panY, bottom = p.bottom - _panY;
   const left = p.left - _panX, right = p.right - _panX;
-  const outTop = Math.max(0, w.top - top);          // hidden above
+  const outTop = Math.max(0, vTop - top);           // hidden above, bar included
   const outBottom = Math.max(0, bottom - w.bottom); // hidden below
   const outLeft = Math.max(0, w.left - left);
   const outRight = Math.max(0, right - w.right);
