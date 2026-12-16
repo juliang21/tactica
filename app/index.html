@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=191">
+<link rel="stylesheet" href="/styles.css?v=210">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -145,6 +145,23 @@ try {
   if (window.innerWidth > 768) {
     document.documentElement.setAttribute('data-bar', 'float');
   }
+
+  // Coach Tools: one button in place of the three mode tabs. Every coach gets
+  // it now — it rode ?tools=1 while it was an experiment, and the coaches who
+  // opted in then land here with nothing to undo. Set before paint so the
+  // tabs never flash on their way out.
+  //
+  // ?tools=0 still turns it off and sticks, which is how to see the old tabs
+  // without a build; ?tools=1 clears that again. Desktop only: under 768 the
+  // mode tabs are already their own layout.
+  try {
+    var _ctQ = new URLSearchParams(location.search).get('tools');
+    if (_ctQ === '0' || _ctQ === 'tabs') localStorage.setItem('tactica-tools', 'tabs');
+    if (_ctQ === '1' || _ctQ === 'menu') localStorage.removeItem('tactica-tools');
+    if (localStorage.getItem('tactica-tools') !== 'tabs' && window.innerWidth > 768) {
+      document.documentElement.setAttribute('data-tools', 'menu');
+    }
+  } catch (e) {}
   window.setCols = function (n) {
     var two = String(n) === '2';
     if (two) document.documentElement.setAttribute('data-cols', '2');
@@ -237,7 +254,7 @@ try {
   document.addEventListener('DOMContentLoaded', window.__syncThemeSwitch);
 })();
 </script>
-<link rel="stylesheet" href="/js/modes/training/training.css?v=22">
+<link rel="stylesheet" href="/js/modes/training/training.css?v=30">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -308,19 +325,13 @@ try {
 <!-- ── Top-right: Sign-in link (when logged out) + Share + Export CTA ── -->
 <div class="topbar-right" id="topbar-right">
   <a id="topbar-signin-link" class="topbar-signin-link" data-i18n="landing.signin" onclick="openAuthModal()">Sign in</a>
+  <!-- Hidden where Coach Tools exists: its Session Builder row leaves the
+       editor, so this would be the same exit drawn twice. Without the flag
+       there is no such row, and removing it would shut the coach in. -->
   <button class="topbar-drill-back-btn" id="topbar-drill-back-btn" onclick="exitDrillEditor()" style="display:none" title="Back to library">
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 4l-4 4 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span data-i18n="ui.back">Back</span>
   </button>
-  <!-- Per-drill choice, right where the drill is saved. It starts at whatever
-       the account says and overrides it for this drill only. -->
-  <label class="drill-share-pill" id="drill-share-pill" style="display:none" title="Include this drill in the Drill Library">
-    <input type="checkbox" id="drill-share-toggle" onchange="setDrillShareChoice(this.checked)">
-    <span class="drill-share-box">
-      <svg class="drill-share-tick" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
-    </span>
-    <span class="drill-share-label">Share in library</span>
-  </label>
   <button class="topbar-drill-save-btn" id="topbar-drill-save-btn" onclick="saveDrill()" style="display:none" title="Save drill">
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 2h8l4 4v8H2V2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 2v4h5V2" stroke="currentColor" stroke-width="1.2"/><rect x="4" y="9" width="8" height="4" rx="0.5" stroke="currentColor" stroke-width="1.2"/></svg>
     <span data-i18n="top.saveDrill">Save Drill</span>
@@ -645,9 +656,21 @@ try {
           <span data-i18n="ui.sign-in">Sign In</span>
         </button>
         <!-- Always visible -->
-        <button class="app-menu-item" onclick="toggleAppMenu(); openMyAnalyses()">
+        <button class="app-menu-item" id="app-menu-analyses" onclick="toggleAppMenu(); openMyAnalyses()">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 3h5l1 1.5H14v9H2V3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
           <span data-i18n="ui.my-analyses">My Analyses</span>
+        </button>
+        <!-- Your own work sits with your account rather than in Coach Tools:
+             that menu answers "where do I work", this one "what is mine".
+             Flag-scoped, because without Coach Tools there is no menu for
+             them to have moved out of. -->
+        <button class="app-menu-item app-menu-work" onclick="toggleAppMenu(); coachToolsLibrary('drills')">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 6h5M5.5 9h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <span data-i18n="ui.ct-drills">My Drills</span>
+        </button>
+        <button class="app-menu-item app-menu-work" onclick="toggleAppMenu(); coachToolsLibrary('sessions')">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg>
+          <span data-i18n="ui.ct-sessions">My Sessions</span>
         </button>
         <!-- Upgrade (shown when free + signed in) -->
         <button id="app-menu-upgrade" class="app-menu-item app-menu-upgrade" onclick="toggleAppMenu(); startCheckout('month')" style="display:none">
@@ -761,6 +784,61 @@ try {
         </svg>
         <span data-i18n="nav.session">Session Builder</span>
       </button>
+    </div>
+
+    <!-- ── Coach Tools (experiment: ?tools=1) ──────────────────────────────
+         One button in place of the three mode tabs, opening a described list
+         of every place you can work. Same row idiom as the Zones and Ball
+         flyouts, so it reads as the bar's bigger brother rather than a new
+         component. Off unless the flag says otherwise. -->
+    <div class="coach-tools" id="coach-tools">
+      <button class="coach-tools-btn" id="coach-tools-btn" aria-expanded="false" onclick="toggleCoachTools(event)">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+          <rect x="1.6" y="1.6" width="5" height="5" rx="1.4" fill="currentColor"/>
+          <rect x="9.4" y="1.6" width="5" height="5" rx="1.4" fill="currentColor"/>
+          <rect x="1.6" y="9.4" width="5" height="5" rx="1.4" fill="currentColor"/>
+          <rect x="9.4" y="9.4" width="5" height="5" rx="1.4" fill="currentColor"/>
+        </svg>
+        <span data-i18n="ui.coach-tools">Coach Tools</span>
+        <svg class="coach-tools-chev" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 6.5L8 10.5l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="coach-tools-panel" id="coach-tools-panel" role="dialog" aria-label="Coach Tools">
+        <p class="coach-tools-title" data-i18n="ui.coach-tools">Coach Tools</p>
+        <p class="coach-tools-hint" data-i18n="ui.ct-hint">Pick where you want to work.</p>
+        <button class="coach-tools-row" data-ct-mode="pitch" onclick="coachToolsGo('pitch')">
+          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/><line x1="8" y1="2" x2="8" y2="14" stroke="currentColor" stroke-width=".9"/><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width=".9"/></svg></span>
+          <span class="coach-tools-body">
+            <span class="coach-tools-name"><span data-i18n="nav.board">Tactical Board</span><span class="coach-tools-here" data-i18n="ui.ct-here">You're here</span></span>
+            <span class="coach-tools-desc" data-i18n="ui.ct-board-desc">Formations, movements and coaching points</span>
+          </span>
+        </button>
+        <button class="coach-tools-row" data-ct-mode="image" onclick="coachToolsGo('image')">
+          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M2 4.5V3a1.5 1.5 0 011.5-1.5h9A1.5 1.5 0 0114 3v7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M4 14l3-3 2 2L12 10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6V2M6 4l2-2 2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="coach-tools-body">
+            <span class="coach-tools-name"><span data-i18n="nav.image">Image Analysis</span><span class="coach-tools-here" data-i18n="ui.ct-here">You're here</span></span>
+            <span class="coach-tools-desc" data-i18n="ui.ct-image-desc">Draw lines, zones and highlights over a match photo</span>
+          </span>
+        </button>
+        <button class="coach-tools-row" data-ct-mode="training" onclick="coachToolsGo('training')">
+          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg></span>
+          <span class="coach-tools-body">
+            <span class="coach-tools-name"><span data-i18n="nav.session">Session Builder</span><span class="coach-tools-here" data-i18n="ui.ct-here">You're here</span></span>
+            <span class="coach-tools-desc" data-i18n="ui.ct-session-desc">Build a session from your drills, and the shared library</span>
+          </span>
+        </button>
+        <!-- Other coaches' work, so it is its own heading rather than part
+             of "Your work". Shown wherever the landing's own library card is
+             — signed in, today — by reading that card rather than keeping a
+             second copy of the rule for who may see the library. -->
+        <div class="coach-tools-divider" id="coach-tools-browse-divider"></div>
+        <a class="coach-tools-row" id="coach-tools-library" href="/drills-review.html" onclick="coachToolsLibraryLink()">
+          <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg></span>
+          <span class="coach-tools-body">
+            <span class="coach-tools-name"><span data-i18n="ui.drill-library">Drill Library</span></span>
+            <span class="coach-tools-desc" data-i18n="ui.ct-library-desc">Drills other coaches have published, ready to copy</span>
+          </span>
+        </a>
+      </div>
     </div>
   </div>
   <!-- Mode Selector Dropdown (mobile) -->
@@ -1070,9 +1148,10 @@ try {
             <span class="training-action-go"><span data-i18n="sb.planSession">Plan a session</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h9M8 4l4 4-4 4"/></svg></span>
           </span>
         </button>
-        <!-- Drill Library (beta). Hidden until app.js confirms an admin
-             account — the library reads other coaches' drills, so it stays
-             behind the same gate as the page it opens. -->
+        <!-- Drill Library (beta). The display:none is the pre-auth state
+             only: updateLibraryEntry() in js/app.js shows this to every
+             signed-in coach. It was admin-only once; this comment outlived
+             that and said so for longer than the code did. -->
         <a class="training-action-card training-action-card-lib" id="training-library-card"
            href="/drills-review.html" target="_blank" rel="noopener" style="display:none">
           <span class="training-action-art">
@@ -1120,14 +1199,14 @@ try {
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M11 11l3 3"/></svg>
           <input type="text" id="training-search" placeholder="Search drills and sessions by name, category or objective…" data-i18n-attr="placeholder:sb.searchPlaceholder" oninput="filterTrainingLibrary(this.value)">
         </div>
-        <div class="training-library-section">
+        <div class="training-library-section" id="training-section-drills">
           <div class="training-library-header">
             <h2 class="training-library-title" data-i18n="sb.myDrills">My Drills</h2>
           </div>
           <div class="training-empty" data-i18n-html="sb.noDrills">No drills yet. Click <strong data-i18n="ui.new-drill">New Drill</strong> above to create your first one.</div>
         </div>
 
-        <div class="training-library-section">
+        <div class="training-library-section" id="training-section-sessions">
           <div class="training-library-header">
             <h2 class="training-library-title" data-i18n="sb.mySessions">My Sessions</h2>
           </div>
@@ -1482,6 +1561,20 @@ try {
           <option value="cool-down" data-i18n="cat.cool-down">Cool-down</option>
         </select>
       </div>
+      <!-- Per-drill choice. It starts at whatever the account says and
+           overrides it for this drill only. It lived in the top bar, beside
+           Save, where it read as a toolbar control rather than something
+           true of the drill — and sat above the fold only by accident. -->
+      <label class="drill-share-field" id="drill-share-pill" style="display:none" title="Include this drill in the Drill Library">
+        <input type="checkbox" id="drill-share-toggle" onchange="setDrillShareChoice(this.checked)">
+        <span class="drill-share-box">
+          <svg class="drill-share-tick" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>
+        </span>
+        <span class="drill-share-text">
+          <span class="drill-share-label" data-i18n="ui.share-in-library">Share in library</span>
+          <span class="drill-share-sub" data-i18n="ui.share-in-library-sub">Coaches can add it to their own sessions</span>
+        </span>
+      </label>
       <div class="drill-meta-section" style="margin-top:14px">
         <label class="drill-meta-label"><span data-i18n="form.description">Description</span><span style="opacity:.5" data-i18n="ui.setup-amp-instructions">(setup &amp; instructions)</span></label>
         <textarea id="drill-description" class="drill-meta-textarea" rows="3" placeholder="How the drill is organised and what the players do…"></textarea>
@@ -3301,8 +3394,21 @@ try {
 
 <!-- My Analyses Dashboard (full-screen overlay) -->
 <div id="analyses-dashboard" style="display:none">
+  <!-- The app's own chrome, the same row every other surface wears: account
+       left, wordmark, Coach Tools on the centre line. The account button and
+       Coach Tools are MOVED here when the dashboard opens and moved back when
+       it closes — they are the real elements with their real listeners, and a
+       copy would be a second menu that nobody wires up. -->
+  <div class="analyses-chrome">
+    <div class="analyses-chrome-side" id="analyses-chrome-slot"></div>
+    <div class="analyses-chrome-centre" id="analyses-chrome-centre"></div>
+    <div class="analyses-chrome-side analyses-chrome-end"></div>
+  </div>
   <div class="analyses-header">
     <div class="analyses-header-left">
+      <!-- Coach Tools is the way out of here, so this goes — but only where
+           Coach Tools exists. Without the flag there is no menu in the chrome
+           row, and removing this outright would shut a coach in. -->
       <button class="analyses-back-btn" onclick="closeMyAnalyses()">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -3411,15 +3517,15 @@ try {
   </div>
 </div>
 
-<script type="module" src="/js/i18n.js?v=12"></script>
-<script type="module" src="/js/app.js?v=188"></script>
+<script type="module" src="/js/i18n.js?v=20"></script>
+<script type="module" src="/js/app.js?v=200"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one
   // file and one script tag. It runs after app.js because it is after it in
   // source order and both are modules (deferred, ordered).
   if (document.documentElement.getAttribute('data-bar') === 'float') {
-    const { initFloatBar } = await import('/js/features/float-bar.js?v=39');
+    const { initFloatBar } = await import('/js/features/float-bar.js?v=45');
     const go = () => initFloatBar();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
     else go();

@@ -266,6 +266,24 @@ const STRINGS = {
     'ui.powered-by': "Powered by",
     'ui.press': "Press",
     'ui.free-plan': "Free Plan",
+    'ui.coach-tools': "Coach Tools",
+    'ui.ct-work': "Work on",
+    'ui.ct-yours': "Your work",
+    'ui.ct-here': "You're here",
+    'ui.ct-board-desc': "Formations, movements and coaching points",
+    'ui.ct-image-desc': "Draw lines, zones and highlights over a match photo",
+    'ui.ct-session-desc': "Build a session from your drills, and the shared library",
+    'ui.ct-analyses-desc': "Every board and photo you have saved",
+    'ui.ct-hint': 'Pick where you want to work.',
+    'ui.share-in-library': 'Share in library',
+    'ui.share-in-library-sub': 'Coaches can add it to their own sessions',
+    'ui.ct-drills': 'My Drills',
+    'ui.ct-sessions': 'My Sessions',
+    'ui.ct-drills-desc': 'Every drill you have built',
+    'ui.ct-sessions-desc': 'Full sessions you have planned',
+    'ui.ct-browse': 'Browse',
+    'ui.drill-library': 'Drill Library',
+    'ui.ct-library-desc': 'Drills other coaches have published, ready to copy',
     "ui.ball-plain": "Plain",
     "ui.ball-classic": "Classic",
     "ui.ball-ghost": "Ghost",
@@ -587,7 +605,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=3`)
+  const p = import(`./i18n/${lang}.js?v=10`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

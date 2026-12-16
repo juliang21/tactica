@@ -42,10 +42,15 @@
     background: #121212; color: #e0e0e0;
     min-height: 100vh; padding: 32px;
   }
+  /* Three slots, the outer two of equal width, so Coach Tools sits on the
+     page's centre line rather than wherever the logo leaves it — the same
+     place it sits in the app. */
   .header {
     display: flex; align-items: center; gap: 16px;
     padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1);
   }
+  .header-side { flex: 1 1 0; display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .header-side-end { justify-content: flex-end; }
   .header h1 { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 3px; color: #e2e2e2; }
   .header .badge { font-size: 10px; background: rgba(52,211,153,0.15); color: #34D399; padding: 3px 8px; border-radius: 6px; font-weight: 600; letter-spacing: 1px; }
   .header .spacer { flex: 1; }
@@ -418,6 +423,184 @@
          a glow colour: it is built to sit on near-black, and on cream it
          drops to roughly 1.7:1 — invisible as text and nearly so as a chip. */
 
+  /* Coach Tools. Same shapes as the app's copy in styles.css, written out
+     again because this page shares no stylesheet with it. */
+  .coach-tools { position: relative; }
+  .coach-tools-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 36px; padding: 0 16px;
+    border-radius: 999px; border: 2px solid rgba(255,255,255,.22);
+    background: #1b1b1b; color: #e2e2e2;
+    font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+  }
+  .coach-tools-btn:hover { background: #242424; border-color: rgba(255,255,255,.4); color: #fff; }
+  .coach-tools-btn[aria-expanded="true"] { background: #FFFFFF; color: #06281C; border-color: #FFFFFF; }
+  .coach-tools-chev { transition: transform .18s; }
+  .coach-tools-btn[aria-expanded="true"] .coach-tools-chev { transform: rotate(180deg); }
+
+  .coach-tools-panel {
+    display: none; position: absolute; top: calc(100% + 8px); left: 50%;
+    transform: translateX(-50%);
+    width: 320px; max-height: calc(100vh - 110px); overflow: auto;
+    padding: 16px; text-align: left;
+    background: #242424; border: 1px solid rgba(255,255,255,.12);
+    border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.4);
+    z-index: 120;
+  }
+  .coach-tools-panel.open { display: block; }
+  .coach-tools-title {
+    margin: 0 0 4px;
+    font-size: 11px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: #9a9a9a;
+  }
+  .coach-tools-hint { margin: 0 0 12px; font-size: 11px; line-height: 1.4; color: #8a8a8a; }
+  .coach-tools-divider { height: 1px; background: rgba(255,255,255,.1); margin: 12px 0; }
+  .coach-tools-row {
+    display: flex; gap: 12px; width: 100%; align-items: flex-start;
+    padding: 8px; margin-bottom: 2px;
+    border-radius: 12px; text-decoration: none;
+    transition: background .12s;
+  }
+  a.coach-tools-row:hover { background: rgba(255,255,255,.06); }
+  .coach-tools-row.is-here { background: none; box-shadow: inset 2px 0 0 #34D399; border-radius: 0 12px 12px 0; }
+  .coach-tools-ico {
+    flex: 0 0 auto; width: 24px; height: 24px;
+    display: grid; place-items: center; color: #9a9a9a; margin-top: 1px;
+  }
+  .coach-tools-row.is-here .coach-tools-ico { color: #34D399; }
+  .coach-tools-body { min-width: 0; }
+  .coach-tools-name {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 14px; font-weight: 700; color: #e8e8e8;
+  }
+  .coach-tools-desc {
+    display: block; margin-top: 2px; line-height: 1.4;
+    font-size: 12.5px; font-weight: 500; color: #9a9a9a;
+  }
+  .coach-tools-here { font-size: 11px; font-weight: 700; color: #34D399; }
+
+  /* Account: trigger in the header, drawer from the left — the app's shape. */
+  .acct-btn {
+    width: 36px; height: 36px; display: grid; place-items: center;
+    border-radius: 999px; border: 2px solid rgba(255,255,255,.22);
+    background: #1b1b1b; color: #e2e2e2; cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .acct-btn:hover { background: #242424; border-color: rgba(255,255,255,.4); color: #fff; }
+  .acct-scrim {
+    position: fixed; inset: 0; z-index: 1200;
+    background: rgba(0,0,0,.42); opacity: 0; pointer-events: none;
+    transition: opacity .18s;
+  }
+  .acct-scrim.open { opacity: 1; pointer-events: auto; }
+  .acct-drawer {
+    position: fixed; left: 0; top: 0; bottom: 0; z-index: 1201;
+    width: 288px; display: flex; flex-direction: column; gap: 8px;
+    padding: 12px; text-align: left;
+    background: #1a1a1a; border-right: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 8px 28px rgba(0,0,0,.45);
+    transform: translateX(-100%); transition: transform .22s ease;
+  }
+  .acct-drawer.open { transform: translateX(0); }
+  /* Left, where the hamburger that opened it was: closing is the same
+     gesture in the same place, not a reach across the panel. */
+  .acct-head { display: flex; justify-content: flex-start; }
+  .acct-x {
+    width: 40px; height: 40px; display: grid; place-items: center;
+    background: transparent; border: none; border-radius: 10px;
+    color: #e2e2e2; cursor: pointer;
+  }
+  .acct-x:hover { background: #242424; color: #fff; }
+  .acct-user { display: flex; align-items: center; gap: 10px; padding: 4px 16px 10px; }
+  .acct-avatar, .acct-initials {
+    width: 36px; height: 36px; border-radius: 999px; flex: 0 0 auto;
+    display: grid; place-items: center;
+    background: #2a2a2a; color: #e2e2e2; font-size: 13px; font-weight: 700;
+  }
+  .acct-who { min-width: 0; display: flex; flex-direction: column; }
+  .acct-name { font-size: 13px; font-weight: 700; color: #e8e8e8; }
+  .acct-email {
+    font-size: 11.5px; color: #8a8a8a;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .acct-divider { height: 1px; background: rgba(255,255,255,.1); }
+  .acct-item {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    padding: 12px 16px; background: none; border: none; border-radius: 9px;
+    color: #e2e2e2; font-family: 'Manrope', sans-serif; font-size: 13px;
+    font-weight: 500; text-align: left; text-decoration: none; cursor: pointer;
+    transition: background .1s;
+  }
+  .acct-item:hover { background: rgba(255,255,255,.05); }
+  .acct-item svg { opacity: .5; flex: 0 0 auto; }
+  .acct-item:hover svg { opacity: .8; }
+  .acct-signout { color: #F87171; }
+  .acct-signout:hover { background: rgba(248,113,113,.1); }
+  .acct-theme { position: relative; }
+  .acct-theme-label { display: flex; align-items: center; gap: 7px; flex: 1; }
+  .acct-beta {
+    font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    padding: 2px 5px; border-radius: 5px;
+    background: rgba(52,211,153,.16); color: #34D399;
+  }
+  .acct-theme input { position: absolute; opacity: 0; pointer-events: none; }
+  .acct-switch {
+    width: 34px; height: 20px; border-radius: 999px; flex: 0 0 auto;
+    background: #3a3a3a; position: relative; transition: background .15s;
+  }
+  .acct-switch::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 14px; height: 14px; border-radius: 999px; background: #fff;
+    transition: transform .15s;
+  }
+  .acct-theme input:checked ~ .acct-switch { background: #34D399; }
+  .acct-theme input:checked ~ .acct-switch::after { transform: translateX(14px); }
+
+  html[data-theme="paper"] .acct-btn {
+    background: #FFFDF9; border-color: #C8B99E; color: #1F1A14;
+  }
+  html[data-theme="paper"] .acct-btn:hover { background: #FBF4E6; border-color: #1F1A14; }
+  html[data-theme="paper"] .acct-scrim { background: rgba(31,26,20,.32); }
+  html[data-theme="paper"] .acct-drawer {
+    background: #FFFDF9; border-right: 2px solid #E2D7C3;
+    box-shadow: 0 8px 28px rgba(31,26,20,.14);
+  }
+  html[data-theme="paper"] .acct-x { color: #1F1A14; }
+  html[data-theme="paper"] .acct-x:hover { background: #FBF4E6; color: #1F1A14; }
+  html[data-theme="paper"] .acct-avatar, html[data-theme="paper"] .acct-initials {
+    background: #F0E7D6; color: #1F1A14;
+  }
+  html[data-theme="paper"] .acct-name { color: #1F1A14; }
+  html[data-theme="paper"] .acct-email { color: #6A5C49; }
+  html[data-theme="paper"] .acct-divider { background: #E2D7C3; }
+  html[data-theme="paper"] .acct-item { color: #1F1A14; }
+  html[data-theme="paper"] .acct-item:hover { background: #FBF4E6; }
+  html[data-theme="paper"] .acct-beta { background: rgba(57,124,76,.14); color: #2A5D39; }
+  html[data-theme="paper"] .acct-switch { background: #D9CCB4; }
+  html[data-theme="paper"] .acct-signout { color: #B3261E; }
+
+  html[data-theme="paper"] .coach-tools-btn {
+    background: #FFFDF9; border-color: #C8B99E; color: #1F1A14;
+  }
+  html[data-theme="paper"] .coach-tools-btn:hover { background: #FBF4E6; border-color: #1F1A14; }
+  html[data-theme="paper"] .coach-tools-btn[aria-expanded="true"] {
+    background: #1F1A14; color: #FFFDF9; border-color: #1F1A14;
+  }
+  html[data-theme="paper"] .coach-tools-panel {
+    background: #FFFDF9; border: 1px solid #E2D7C3; box-shadow: 0 8px 28px rgba(31,26,20,.12);
+  }
+  html[data-theme="paper"] .coach-tools-title { color: #6A5C49; }
+  html[data-theme="paper"] .coach-tools-hint { color: #8A7B66; }
+  html[data-theme="paper"] .coach-tools-divider { background: #E2D7C3; }
+  html[data-theme="paper"] a.coach-tools-row:hover { background: #FBF4E6; }
+  html[data-theme="paper"] .coach-tools-row.is-here { background: none; box-shadow: inset 2px 0 0 #397C4C; }
+  html[data-theme="paper"] .coach-tools-ico { color: #6A5C49; }
+  html[data-theme="paper"] .coach-tools-row.is-here .coach-tools-ico { color: #397C4C; }
+  html[data-theme="paper"] .coach-tools-name { color: #1F1A14; }
+  html[data-theme="paper"] .coach-tools-desc { color: #6A5C49; }
+  html[data-theme="paper"] .coach-tools-here { color: #2A5D39; }
+
   html[data-theme="paper"] body {
     background: #F3EDE2;
     color: #1F1A14;
@@ -590,17 +773,115 @@
 <body>
 
 <div class="header">
-  <h1>TÁCTICA</h1>
-  <span class="badge">DRILL LIBRARY</span>
-  <div class="spacer"></div>
-  <!-- The library usually opens in its own tab, so "back" cannot mean the
-       browser's back button. This goes to Session Builder directly, which
-       also works when a coach lands here from a bookmark or a shared link. -->
-  <a class="header-back" href="/app/?mode=training">
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H4M8 4L4 8l4 4"/></svg>
-    Session Builder
-  </a>
+  <div class="header-side">
+    <!-- Before the wordmark, which is where float-bar.js puts it in the app
+         (it inserts the account button ahead of .tool-logo). Same control in
+         the same corner on every page. -->
+    <button class="acct-btn" id="acct-btn" aria-label="Account">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <h1>TÁCTICA</h1>
+    <span class="badge">DRILL LIBRARY</span>
+  </div>
+  <!-- The same Coach Tools menu the app carries, rebuilt here because this
+       page is standalone — it shares no CSS or script with /app/. It replaces
+       the old "back to Session Builder" button: one way out that reaches
+       every surface beats one that reaches a single one, and it works just as
+       well for a coach who landed here from a bookmark or a shared link. -->
+  <div class="coach-tools" id="coach-tools">
+    <button class="coach-tools-btn" id="coach-tools-btn" aria-expanded="false">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+        <rect x="1.6" y="1.6" width="5" height="5" rx="1.4" fill="currentColor"/>
+        <rect x="9.4" y="1.6" width="5" height="5" rx="1.4" fill="currentColor"/>
+        <rect x="1.6" y="9.4" width="5" height="5" rx="1.4" fill="currentColor"/>
+        <rect x="9.4" y="9.4" width="5" height="5" rx="1.4" fill="currentColor"/>
+      </svg>
+      Coach Tools
+      <svg class="coach-tools-chev" width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 6.5L8 10.5l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="coach-tools-panel" id="coach-tools-panel">
+      <p class="coach-tools-title">Coach Tools</p>
+      <p class="coach-tools-hint">Pick where you want to work.</p>
+      <a class="coach-tools-row" href="/app/?mode=pitch">
+        <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/><line x1="8" y1="2" x2="8" y2="14" stroke="currentColor" stroke-width=".9"/><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width=".9"/></svg></span>
+        <span class="coach-tools-body">
+          <span class="coach-tools-name">Tactical Board</span>
+          <span class="coach-tools-desc">Formations, movements and coaching points</span>
+        </span>
+      </a>
+      <a class="coach-tools-row" href="/app/?mode=image">
+        <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M2 4.5V3a1.5 1.5 0 011.5-1.5h9A1.5 1.5 0 0114 3v7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M4 14l3-3 2 2L12 10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 6V2M6 4l2-2 2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="coach-tools-body">
+          <span class="coach-tools-name">Image Analysis</span>
+          <span class="coach-tools-desc">Draw lines, zones and highlights over a match photo</span>
+        </span>
+      </a>
+      <a class="coach-tools-row" href="/app/?mode=training">
+        <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg></span>
+        <span class="coach-tools-body">
+          <span class="coach-tools-name">Session Builder</span>
+          <span class="coach-tools-desc">Build a session from your drills, and the shared library</span>
+        </span>
+      </a>
+      <div class="coach-tools-divider"></div>
+      <span class="coach-tools-row is-here">
+        <span class="coach-tools-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg></span>
+        <span class="coach-tools-body">
+          <span class="coach-tools-name">Drill Library <span class="coach-tools-here">You're here</span></span>
+          <span class="coach-tools-desc">Drills other coaches have published, ready to copy</span>
+        </span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Empty, and deliberately so: it balances the logo slot and keeps Coach
+       Tools on the page's centre line. -->
+  <div class="header-side header-side-end"></div>
 </div>
+
+<div class="acct-scrim" id="acct-scrim"></div>
+<aside class="acct-drawer" id="acct-drawer" aria-label="Account">
+  <div class="acct-head">
+    <button class="acct-x" id="acct-x" aria-label="Close">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="acct-user" id="acct-user" style="display:none">
+    <img class="acct-avatar" id="acct-avatar" alt="" style="display:none">
+    <span class="acct-initials" id="acct-initials" style="display:none"></span>
+    <span class="acct-who">
+      <span class="acct-name" id="acct-name"></span>
+      <span class="acct-email" id="acct-email"></span>
+    </span>
+  </div>
+  <div class="acct-divider" id="acct-user-divider" style="display:none"></div>
+  <label class="acct-item acct-theme">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <span class="acct-theme-label">Light mode<span class="acct-beta">Beta</span></span>
+    <input type="checkbox" id="acct-theme-input">
+    <span class="acct-switch"></span>
+  </label>
+  <div class="acct-divider"></div>
+  <a class="acct-item" href="/app/?open=analyses">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 12V7M8 12V4M13 12V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span>My Analyses</span>
+  </a>
+  <a class="acct-item" href="/app/?mode=training&amp;at=drills">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 6h5M5.5 9h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <span>My Drills</span>
+  </a>
+  <a class="acct-item" href="/app/?mode=training&amp;at=sessions">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg>
+    <span>My Sessions</span>
+  </a>
+  <div class="acct-divider"></div>
+  <a class="acct-item" href="/app/">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    <span>Back to the app</span>
+  </a>
+  <div class="acct-divider" id="acct-signout-divider" style="display:none"></div>
+  <button class="acct-item acct-signout" id="acct-signout" style="display:none">Sign Out</button>
+</aside>
 
 <div class="loading" id="loading">Loading…</div>
 
@@ -636,7 +917,7 @@
 </div>
 
 <script type="module">
-import { GoogleAuthProvider, signInWithPopup, onAuthStateChanged }
+import { GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
   from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import { getFunctions, httpsCallable }
   from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js';
@@ -664,8 +945,37 @@ window.doSignIn = async function () {
   catch (e) { alert('Sign in failed: ' + e.message); }
 };
 
+// The drawer's identity block and Sign Out, filled from the same auth state
+// that decides whether the grid renders at all.
+function paintAccount(user) {
+  const show = (id, on, disp) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = on ? (disp || '') : 'none';
+  };
+  show('acct-user', !!user, 'flex');
+  show('acct-user-divider', !!user);
+  show('acct-signout', !!user, 'flex');
+  show('acct-signout-divider', !!user);
+  if (!user) return;
+  const name = user.displayName || (user.email || '').split('@')[0] || 'Coach';
+  document.getElementById('acct-name').textContent = name;
+  document.getElementById('acct-email').textContent = user.email || '';
+  const img = document.getElementById('acct-avatar');
+  const ini = document.getElementById('acct-initials');
+  if (user.photoURL) {
+    img.src = user.photoURL; img.style.display = 'block'; ini.style.display = 'none';
+  } else {
+    ini.textContent = name.trim().slice(0, 1).toUpperCase();
+    ini.style.display = 'grid'; img.style.display = 'none';
+  }
+}
+document.getElementById('acct-signout').addEventListener('click', () => {
+  signOut(auth).then(() => location.reload()).catch(() => {});
+});
+
 onAuthStateChanged(auth, (user) => {
   document.getElementById('loading').style.display = 'none';
+  paintAccount(user);
   if (user) {
     _me = user;
     document.getElementById('auth-gate').style.display = 'none';
@@ -684,7 +994,7 @@ onAuthStateChanged(auth, (user) => {
 // max-age=600, so "is this the new page?" is a real question — but it is OUR
 // question, not a coach's. It goes to the console and onto <html> as a
 // data attribute, never into anything on screen.
-const BUILD = 'b16';
+const BUILD = 'b21';
 try {
   document.documentElement.dataset.build = BUILD;
   console.info('[drill library] build', BUILD);
@@ -1382,6 +1692,51 @@ function escapeHtml(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+</script>
+
+<!-- Coach Tools: open, close on Escape or an outside click. Deliberately a
+     plain script and not a module — it must work before, and regardless of,
+     the Firebase module below it. -->
+<script>
+(function () {
+  var btn = document.getElementById('coach-tools-btn');
+  var panel = document.getElementById('coach-tools-panel');
+  if (!btn || !panel) return;
+  function close() { panel.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = !panel.classList.contains('open');
+    panel.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.coach-tools')) close();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  // Account drawer. The theme toggle writes the same key the bootstrap at the
+  // top of this file reads and the app writes, so switching here follows the
+  // coach back to the board rather than being local to this page.
+  var drawer = document.getElementById('acct-drawer');
+  var scrim = document.getElementById('acct-scrim');
+  function setDrawer(open) {
+    drawer.classList.toggle('open', open);
+    scrim.classList.toggle('open', open);
+  }
+  document.getElementById('acct-btn').addEventListener('click', function () { setDrawer(true); });
+  document.getElementById('acct-x').addEventListener('click', function () { setDrawer(false); });
+  scrim.addEventListener('click', function () { setDrawer(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
+
+  var themeBox = document.getElementById('acct-theme-input');
+  themeBox.checked = document.documentElement.getAttribute('data-theme') === 'paper';
+  themeBox.addEventListener('change', function () {
+    var paper = themeBox.checked;
+    if (paper) document.documentElement.setAttribute('data-theme', 'paper');
+    else document.documentElement.removeAttribute('data-theme');
+    try { localStorage.setItem('tactica-theme', paper ? 'paper' : 'dark'); } catch (e) {}
+  });
+})();
 </script>
 </body>
 </html>

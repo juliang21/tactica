@@ -44,7 +44,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=12';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=20';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -1709,6 +1709,105 @@ window.applyDiscConeColor = function(swatchEl) {
 // a new rect. The observer could not tell a placed zone from a loaded one,
 // which is why its pick had to be one-shot — and why the second zone in a row
 // always came out a Rondo.
+// ─── Coach Tools (experiment: ?tools=1) ──────────────────────────────────────
+// One button in place of the three mode tabs. The menu lists the places a
+// coach can WORK; the account menu keeps who they are and how the app behaves.
+// My Analyses moves here with the rest of their work rather than sitting in
+// both, which is the whole question this experiment is asking.
+function _coachToolsMark() {
+  // Read the mode off the tab that is already tracking it, rather than keeping
+  // a second copy of "which mode am I in" that can disagree with the first.
+  const active = document.querySelector('.mode-tab.active');
+  const id = active ? (active.id || '').replace('mode-', '').replace('-btn', '') : 'pitch';
+  document.querySelectorAll('.coach-tools-row[data-ct-mode]').forEach(r =>
+    r.classList.toggle('is-here', r.dataset.ctMode === id));
+
+  // The Drill Library is gated; the landing card is where that gate is
+  // decided, so read it rather than keeping a second copy of the rule that
+  // could drift out of step with it.
+  const card = document.getElementById('training-library-card');
+  const allowed = !!card && card.style.display !== 'none';
+  ['coach-tools-library', 'coach-tools-browse-divider']
+    .forEach(cid => {
+      const el = document.getElementById(cid);
+      if (el) el.style.display = allowed ? '' : 'none';
+    });
+}
+
+window.toggleCoachTools = function(e) {
+  if (e) e.stopPropagation();
+  const panel = document.getElementById('coach-tools-panel');
+  const btn = document.getElementById('coach-tools-btn');
+  if (!panel || !btn) return;
+  const open = !panel.classList.contains('open');
+  panel.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) _coachToolsMark();
+};
+
+function _closeCoachTools() {
+  const panel = document.getElementById('coach-tools-panel');
+  const btn = document.getElementById('coach-tools-btn');
+  if (panel) panel.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.coach-tools')) _closeCoachTools();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') _closeCoachTools();
+});
+
+window.coachToolsGo = function(mode) {
+  _closeCoachTools();
+  // Logged here, at the top, because the drill-editor branch below returns
+  // early — with the call at the end, leaving the editor through this menu
+  // recorded nothing at all.
+  const inEditor = document.body.classList.contains('training-drill-mode');
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: mode, from: inEditor ? 'drill-editor' : 'board' }).catch(() => {});
+  // The dashboard covers the board; switching behind it would look like
+  // nothing happened. This is also what replaces its old back button.
+  if (document.body.classList.contains('analyses-open')) closeMyAnalyses();
+  // Same for the drill editor: "Session Builder" has to mean the landing,
+  // not the editor you are already standing in. switchMode('training') from
+  // inside it is a no-op on the mode, so the exit is explicit. This is what
+  // replaces that view's Back button.
+  if (mode === 'training' && inEditor) {
+    try { window.exitDrillEditor(); } catch (e) {}
+    return;
+  }
+  // switchMode may put a confirm in the way (unsaved work); let it, and mark
+  // afterwards so the tick follows where we actually ended up rather than
+  // where we asked to go.
+  try { window.switchMode(mode); } catch (err) {}
+  setTimeout(_coachToolsMark, 400);
+};
+
+// Drills and sessions live on the same page. Land there, then put the half
+// that was asked for at the top, so the row answers its own question rather
+// than dropping the coach at a page and leaving them to scroll.
+window.coachToolsLibrary = function(section) {
+  _closeCoachTools();   // harmless when it runs from the account drawer
+  if (document.body.classList.contains('analyses-open')) closeMyAnalyses();
+  const go = () => {
+    const el = document.getElementById('training-section-' + section);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const alreadyThere = document.body.classList.contains('training-mode');
+  try { if (!alreadyThere) window.switchMode('training'); } catch (err) {}
+  // A mode switch rebuilds the page; scrolling before that lands nowhere.
+  setTimeout(go, alreadyThere ? 60 : 650);
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: section }).catch(() => {});
+};
+
+window.coachToolsLibraryLink = function() {
+  _closeCoachTools();
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'feature_coach_tools', { to: 'library' }).catch(() => {});
+};
+
 window.stampZonePurpose = function(zone) {
   if (!zone || zone.dataset.type !== 'shadow-rect') return;
   const key = S.zonePurpose || 'possession';
@@ -6221,20 +6320,67 @@ function showFeatureAnnounce({ id, anchorEl, img, title, text, cta = 'Got it', o
 window.showFeatureAnnounce = showFeatureAnnounce;
 
 // ─── Analyses Dashboard ──────────────────────────────────────────────────────
+// The dashboard covers the app, so the chrome a coach steers by has to come
+// with it. The account button and Coach Tools are MOVED, not copied — they
+// carry their own listeners, and float-bar.js already moves rather than
+// clones for exactly this reason. Where each came from is remembered so it
+// goes back to the same place.
+let _chromeHome = null;
+function _lendChrome() {
+  // Already lent. The hamburger sits IN this row while the dashboard is open,
+  // so a coach can reach My Analyses from inside My Analyses; lending twice
+  // recorded the chrome's home as the row it is already in, and closing then
+  // put it back there — invisible until a reload.
+  if (_chromeHome) return;
+  const slot = document.getElementById('analyses-chrome-slot');
+  const centre = document.getElementById('analyses-chrome-centre');
+  const acct = document.getElementById('app-menu-btn');
+  const tools = document.getElementById('coach-tools');
+  if (!slot || !centre) return;
+  _chromeHome = {
+    acct: acct && { el: acct, parent: acct.parentNode, next: acct.nextSibling },
+    tools: tools && { el: tools, parent: tools.parentNode, next: tools.nextSibling }
+  };
+  if (acct) slot.appendChild(acct);
+  // A wordmark, not the board's — .tool-logo belongs to a row that is still
+  // live underneath, and lending it would leave a hole to come back to.
+  const brand = document.createElement('span');
+  brand.className = 'analyses-brand';
+  brand.textContent = 'TÁCTICA';
+  slot.appendChild(brand);
+  if (tools) centre.appendChild(tools);
+}
+function _returnChrome() {
+  if (!_chromeHome) return;
+  ['acct', 'tools'].forEach(k => {
+    const h = _chromeHome[k];
+    if (h && h.parent) h.parent.insertBefore(h.el, h.next);
+  });
+  _chromeHome = null;
+  const slot = document.getElementById('analyses-chrome-slot');
+  if (slot) slot.querySelectorAll('.analyses-brand').forEach(b => b.remove());
+}
+
 function openMyAnalyses() {
   closeSaveMenu();
   const dashboard = document.getElementById('analyses-dashboard');
   dashboard.style.display = 'flex';
-  // The library is a full-screen view with its own header and its own back
-  // button — no board under it to draw on. The overlay carried no state
-  // anything else could see, so the floating bar and the corner hamburger
-  // went on floating above it, the hamburger right across "My Analyses".
+  // The library is a full-screen view. The overlay carried no state anything
+  // else could see, so the floating bar and the corner hamburger went on
+  // floating above it, the hamburger right across "My Analyses".
   document.body.classList.add('analyses-open');
+  _lendChrome();
+  // Opening the library was never logged. The Coach Tools row briefly did it
+  // and then moved to the account menu, which calls this directly — so it
+  // belongs here, where every route through it is counted once.
+  const _u = getCurrentUser();
+  if (_u) logAction(_u.uid, _u.email, 'analyses_opened', {}).catch(() => {});
   renderAnalysesGrid();
 }
 window.openMyAnalyses = openMyAnalyses;
 
 function closeMyAnalyses() {
+  _returnChrome();
   document.getElementById('analyses-dashboard').style.display = 'none';
   document.body.classList.remove('analyses-open');
 }
@@ -7756,11 +7902,25 @@ onAuthChange(async (user) => {
   if (user && !_modeParamApplied) {
     _modeParamApplied = true;
     try {
-      const m = new URLSearchParams(location.search).get('mode');
-      if (m === 'training' && getActiveModeId() !== 'training') {
-        switchMode('training');
+      const q = new URLSearchParams(location.search);
+      const m = q.get('mode');
+      // Coach Tools on the Drill Library page is a plain set of links — that
+      // page shares no script with this one — so every destination it offers
+      // has to be reachable from the URL alone.
+      if ((m === 'training' || m === 'image' || m === 'pitch') && getActiveModeId() !== m) {
+        switchMode(m);
+      }
+      const at = q.get('at');
+      if (at === 'drills' || at === 'sessions') {
+        setTimeout(() => {
+          const el = document.getElementById('training-section-' + at);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 700);
+      }
+      if (q.get('open') === 'analyses') setTimeout(() => { try { openMyAnalyses(); } catch (e) {} }, 500);
+      if (m || at || q.get('open')) {
         const url = new URL(location.href);
-        url.searchParams.delete('mode');
+        ['mode', 'at', 'open'].forEach(k => url.searchParams.delete(k));
         history.replaceState(null, '', url.pathname + url.search + url.hash);
       }
     } catch (e) {}
