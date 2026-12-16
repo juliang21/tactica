@@ -1902,7 +1902,11 @@ body.tool-net-zone #pitch-svg { cursor: crosshair; }
 
 /* ── Feedback Widget ─────────────────────────────────────────────────────── */
 #feedback-bubble {
-  position: fixed; bottom: 20px; right: 20px; z-index: 500;
+  /* Logical: the zoom pill is pinned to the canvas's physical right in every
+     direction (the canvas is force-ltr so the pitch is never mirrored), so a
+     physically-right bubble sat on top of it in Arabic. The RTL block up the
+     file mirrors #feedback-btn, which is not this element. */
+  position: fixed; bottom: 20px; inset-inline-end: 20px; z-index: 500;
   padding: var(--space-2) var(--space-4); border-radius: 20px;
   background: var(--panel2); border: 1px solid var(--border);
   color: var(--text-muted); cursor: pointer;
@@ -2497,7 +2501,7 @@ body.image-mode #pitch-wrap::-webkit-scrollbar-thumb:hover { background: rgba(va
 
 /* ── Top-right: Sign-in link + Export CTA ── */
 .topbar-right {
-  position: fixed; top: 10px; right: 16px; z-index: 300;
+  position: fixed; top: 10px; inset-inline-end: 16px; z-index: 300;
   display: flex; align-items: center; gap: 14px;
 }
 .topbar-signin-link {
@@ -3925,7 +3929,7 @@ html[data-tools="menu"] .analyses-back-btn { display: none; }
 
 /* ─── Mobile topbar compaction (appended so it wins the cascade) ─────────── */
 @media (max-width: 768px) {
-  .topbar-right { top: 10px; right: 10px; gap: 6px; }
+  .topbar-right { top: 10px; inset-inline-end: 10px; gap: 6px; }
   .topbar-signin-link { display: none; }
   .topbar-share-btn span,
   .topbar-export-btn span,
@@ -4004,20 +4008,23 @@ html[data-tools="menu"] .analyses-back-btn { display: none; }
    the browser has already flipped. justify-content: flex-start follows the
    direction by itself. Both themes — this is alignment, not colour. */
 .sidebar-lang {
-  /* Column, so the title sits above the picker rather than beside it. */
-  flex: 0 0 auto; display: flex; flex-direction: column;
-  align-items: flex-start; gap: var(--space-2);
+  /* One row: the label names the control from beside it, and the drawer's
+     last strip costs one line instead of two. */
+  flex: 0 0 auto; display: flex; flex-direction: row;
+  align-items: center; gap: var(--space-3);
   justify-content: flex-start;
   padding: var(--space-2) var(--space-2) var(--space-3);
   padding-inline-start: calc(var(--space-3) + var(--space-2) + 1px);
 }
-.sidebar-lang .lang-select { max-width: 100%; }
+.sidebar-lang .lang-select { min-width: 0; max-width: 100%; }
 /* The same heading the right-hand panel uses for every one of its sections
    — 10/700/2px uppercase in dim ink. Borrowed rather than redrawn, so the
    drawer reads as part of the app instead of as its own small design. */
 .sidebar-lang-title {
   font-size: 10px; font-weight: 700; letter-spacing: 2px;
   text-transform: uppercase; color: var(--text-dim);
+  /* Never squeezed by the picker beside it. */
+  flex: 0 0 auto; white-space: nowrap;
 }
 
 /* …except that 21px is measured from the TOOL GROUP's edge, and the language
@@ -5923,7 +5930,10 @@ html[data-bar="float"] #canvas-wrap { padding-left: var(--float-bar-lane); }
 
 html[data-bar="float"] .float-bar {
   position: fixed;
-  left: var(--space-4);
+  /* Logical, not left: in Arabic the side panel moves to the left edge and a
+     physically-left rail lands on top of it. Inline-start puts the rail on
+     the canvas's leading edge in either direction. */
+  inset-inline-start: var(--space-4);
   top: 50%;
   transform: translateY(-50%);
   z-index: 900;
@@ -6194,10 +6204,18 @@ html[data-bar="float"] .float-panel-grid .tool-btn.active .tool-label { color: v
    avatar IS the button, so it cannot be stretched and is centred by
    arithmetic off the same variable instead. */
 html[data-bar="float"] .float-avatar {
-  position: fixed; left: var(--space-3); z-index: 1100;
+  position: fixed; inset-inline-start: var(--space-3); z-index: 1100;
   top: calc((var(--topbar-inner) - 40px) / 2);
 }
-html[data-bar="float"] .tool-logo { left: 60px; top: 0; height: var(--topbar-inner); }
+/* inset-inline-END: auto as well as start. The pre-float RTL block sets
+   .tool-logo { left: auto; right: 25px }, and a float rule that named only
+   `left` left that `right` standing — a fixed box with both edges pinned
+   and width auto stretches, so in Arabic the wordmark spanned 1355px and
+   its text came to rest under the Save and Export pills. */
+html[data-bar="float"] .tool-logo {
+  inset-inline-start: 60px; inset-inline-end: auto;
+  top: 0; height: var(--topbar-inner);
+}
 html[data-bar="float"] .topbar-right { top: 0; height: var(--topbar-inner); }
 
 /* The Beta mark goes. Worth recording what goes with it: that button is the
@@ -6215,7 +6233,7 @@ html[data-bar="float"] .theme-beta { display: none; }
    beside the drawer and raised above it. The drawer closes as it opens, so
    the dialog is never addressing a covered toggle. */
 html[data-bar="float"] #theme-fb {
-  left: calc(288px + var(--space-4));
+  inset-inline-start: calc(288px + var(--space-4)); inset-inline-end: auto;
   top: 64px;
   z-index: 1300;
 }
@@ -6269,20 +6287,55 @@ html[data-bar="float"] .float-scrim {
 html[data-bar="float"] .float-scrim.open { opacity: 1; pointer-events: auto; }
 
 html[data-bar="float"] .float-drawer {
-  position: fixed; left: 0; top: 0; bottom: 0;
+  position: fixed; inset-inline-start: 0; top: 0; bottom: 0;
   z-index: 1201;
   width: 288px;
   display: flex; flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
   background: var(--panel);
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
   box-shadow: var(--float-shadow, 0 8px 28px rgba(0, 0, 0, 0.12));
   transform: translateX(-100%);
   transition: transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
   overflow-y: auto;
 }
 html[data-bar="float"] .float-drawer.open { transform: translateX(0); }
+
+/* ── The float shell, mirrored for Arabic ─────────────────────────────────
+   The RTL block further up this file predates the float bar: it dresses
+   #toolbar and #side-panel and knows nothing about the rail, the drawer or
+   the lane. Everything that COULD be expressed logically now is — see the
+   rules above — and these are the three that cannot.
+
+   1. The drawer slides from the inline-start edge, and a transform has no
+      logical form, so the direction it hides in is written out.
+   2. #canvas-wrap and its descendants are forced `direction: ltr` so the
+      pitch is never mirrored (see the rule in the RTL block). That makes
+      padding-inline-start resolve to the LEFT inside it even in Arabic, so
+      the lane has to be placed physically here.
+   3. #training-shell's inset shorthand is physical by definition. */
+/* :not(.open), because this and the .open rule below carry the same
+   specificity and this one is written later — without it the drawer stayed
+   parked off the right edge while wearing the class that opens it. */
+html[dir="rtl"][data-bar="float"] .float-drawer:not(.open) { transform: translateX(100%); }
+
+html[dir="rtl"][data-bar="float"] #canvas-wrap {
+  padding-left: 20px;
+  padding-right: var(--float-bar-lane);
+}
+
+/* #mode-bar is a CHILD of #canvas-wrap, so it inherits that forced ltr too
+   and its padding-inline-start resolved to the left in Arabic as well —
+   the tabs centred over the wrong column. Physical, for the same reason. */
+html[dir="rtl"][data-bar="float"] #mode-bar {
+  padding-left: var(--panel-w);
+  padding-right: var(--float-bar-lane);
+}
+
+html[dir="rtl"][data-bar="float"] body.training-drill-mode #training-shell {
+  inset: 56px var(--float-bar-lane) 0 var(--panel-w, 320px);
+}
 html[data-bar="float"] .float-drawer-head { display: flex; justify-content: flex-start; }
 html[data-bar="float"] .float-drawer-x {
   width: 40px; height: 40px;
@@ -6461,7 +6514,7 @@ html[data-bar="float"] body.training-mode:not(.training-drill-mode) .float-panel
    float bar replaces the 210px rail with a 94px lane, and the padding stayed
    behind: the tabs sat 58px right of the board they are meant to be centred
    over. Pad by the lane instead. */
-html[data-bar="float"] #mode-bar { padding-left: var(--float-bar-lane); }
+html[data-bar="float"] #mode-bar { padding-inline-start: var(--float-bar-lane); }
 
 /* ── Paper: selected states in the element properties panel ────────────────
    The zone panel borrowed the dark theme's lime (#D8FF3C) for every "this one

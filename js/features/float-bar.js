@@ -7,7 +7,7 @@ import * as S from '../state.js';
 // link-time error, and a returning coach can briefly hold a cached analytics.js
 // that predates suppressEditTracking. This way the bar still loads.
 import * as A from '../analytics.js';
-import { t } from '../i18n.js?v=20';   // same ?v everywhere — i18n is stateful
+import { t } from '../i18n.js?v=21';   // same ?v everywhere — i18n is stateful
 // An experiment, and deliberately a reversible one: the rail's 210px is the
 // single biggest thing standing between the coach and the pitch, and a
 // one-column floating bar of grouped icons hands almost all of it back.
@@ -124,6 +124,10 @@ let _tip = null;
 // that opened it. So the tip stayed up, over the panel's own title.
 function hideTip() { if (_tip) _tip.classList.remove('on'); }
 
+// Asked rather than cached: a coach can change language without a reload,
+// and these two are measured at the moment they are shown anyway.
+function rtl() { return document.documentElement.dir === 'rtl'; }
+
 function closeFlyout() {
   hideTip();
   if (_bar) _bar.classList.remove('has-flyout');
@@ -149,8 +153,14 @@ function openFlyout(g) {
   // rather than absolute: the bar is fixed, and a flyout that scrolls away
   // from its button is worse than one that is occasionally off-centre.
   const r = g.btn.getBoundingClientRect();
-  g.panel.style.left = (r.right + 10) + 'px';
+  // Opens away from the bar, whichever edge the bar is on. In Arabic the
+  // rail sits against the right of the canvas, and a panel pinned to the
+  // button's right edge opened off the side of the window.
+  g.panel.style.left = '0px';
   g.panel.style.top = '0px';
+  g.panel.style.left = rtl()
+    ? Math.max(8, r.left - 10 - g.panel.offsetWidth) + 'px'
+    : Math.min(r.right + 10, window.innerWidth - g.panel.offsetWidth - 8) + 'px';
   const h = g.panel.offsetHeight;
   g.panel.style.top = Math.max(8, Math.min(r.top - 8, window.innerHeight - h - 8)) + 'px';
   _open = { key: g.key, panel: g.panel, btn: g.btn };
@@ -1081,7 +1091,7 @@ function buildTips() {
     tip.textContent = (b.dataset.tipKey && t(b.dataset.tipKey, b.dataset.tip)) || b.dataset.tip;
     tip.classList.add('on');
     const r = b.getBoundingClientRect();
-    tip.style.left = (r.right + 10) + 'px';
+    tip.style.left = (rtl() ? r.left - 10 - tip.offsetWidth : r.right + 10) + 'px';
     tip.style.top = Math.round(r.top + r.height / 2 - tip.offsetHeight / 2) + 'px';
   };
   const hide = () => tip.classList.remove('on');

@@ -1,7 +1,7 @@
 import * as S from './state.js';
 import { trackElementSelected } from './analytics.js';
-import { switchTabForMode, getActiveMode } from './core/mode-registry.js?v=1';
-import { t } from './i18n.js?v=20';   // same ?v everywhere — i18n is stateful
+import { switchTabForMode, getActiveMode } from './core/mode-registry.js?v=2';
+import { t } from './i18n.js?v=21';   // same ?v everywhere — i18n is stateful
 
 // ─── Element icon for selection panel ─────────────────────────────────────────
 function _getElementIcon(type, el) {

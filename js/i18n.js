@@ -262,6 +262,12 @@ const STRINGS = {
     'ui.pitch-type': "Pitch type",
     'ui.plan-your-sessions-and-design-drills': "Plan your sessions and design drills.",
     'ui.players': "Players",
+    'ui.kit-search': 'Search 160+ clubs...',
+    'acc.squad': 'Squad',
+    'ui.arrange': 'Arrange',
+    'ui.pitchAngle': 'Pitch angle',
+    'ui.squad-empty': 'No players yet — place a formation above, or drop players on the pitch.',
+    'ui.squad-hint': 'Tab or Enter moves down the list. Paste a team sheet to fill it in one go.',
     'ui.pointed': "Pointed",
     'ui.powered-by': "Powered by",
     'ui.press': "Press",
@@ -605,7 +611,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=10`)
+  const p = import(`./i18n/${lang}.js?v=11`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);
