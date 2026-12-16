@@ -322,6 +322,7 @@ export default {
   "ui.show-tactica-football-watermark": "Mostra la filigrana tactica.football",
   "ui.sign-in": "Accedi",
   "ui.sign-in-to-keep-your-drills-and-sessions-in-": "Accedi per conservare esercitazioni e sedute nella tua libreria e ritrovarle ovunque.",
+  "ui.settings": 'Impostazioni',
   "ui.sign-out": "Esci",
   "ui.sign-up": "Registrati",
   "ui.sign-up-to-edit": "Registrati per modificare",

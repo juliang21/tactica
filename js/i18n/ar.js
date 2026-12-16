@@ -337,6 +337,7 @@ export default {
     'ui.show-tactica-football-watermark': 'إظهار علامة tactica.football المائية',
     'ui.sign-in': 'تسجيل الدخول',
     'ui.sign-in-to-keep-your-drills-and-sessions-in-': 'سجّل الدخول للاحتفاظ بتمارينك وحصصك في مكتبتك والوصول إليها من أي مكان.',
+    'ui.settings': 'الإعدادات',
     'ui.sign-out': 'تسجيل الخروج',
     'ui.sign-up': 'إنشاء حساب',
     'ui.sign-up-to-edit': 'سجّل للتعديل',

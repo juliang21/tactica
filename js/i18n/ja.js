@@ -333,6 +333,7 @@ export default {
     'ui.show-tactica-football-watermark': 'tactica.football のウォーターマークを表示',
     'ui.sign-in': 'ログイン',
     'ui.sign-in-to-keep-your-drills-and-sessions-in-': 'ログインするとドリルとセッションがライブラリに保存され、どこからでも使えます。',
+    'ui.settings': '設定',
     'ui.sign-out': 'ログアウト',
     'ui.sign-up': '新規登録',
     'ui.sign-up-to-edit': '編集するには登録',

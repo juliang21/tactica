@@ -2707,11 +2707,36 @@ body.tool-select:not(.shared-view) #mp-players-layer [data-type]:active {
 /* Language, as a category of the account menu. Same gutter and rhythm as a
    menu row, but it is a label beside a control rather than a thing to press,
    so it is a div: nothing here should answer a click on its own. */
+/* Language wears the same icon + label as every other row; .app-menu-item
+   carries all of that. What is left here is only what a row holding a SELECT
+   needs that a row holding a toggle does not.
+
+   Every row in this menu is 42px: 12px of padding around an 18px line. The
+   select is 23px, so at the shared padding this row came out 47px and broke
+   the rhythm. The height is therefore set directly and the padding yields —
+   the control centres inside a row of the standard height, exactly as the
+   17px switch does above it, rather than the row growing to fit its control.
+
+   The label takes the slack and the picker sits at its natural width, so the
+   two controls in this menu — the switch and the select — line up on the same
+   right edge instead of one filling the row and the other not. */
 .app-menu-lang {
-  display: flex; align-items: center; gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  padding-top: 0; padding-bottom: 0; min-height: 42px;
 }
-.app-menu-lang .lang-select { min-width: 0; flex: 1 1 auto; }
+.app-menu-lang > span { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+.app-menu-lang .lang-select { flex: 0 0 auto; min-width: 0; }
+
+/* Marks a row that opens another surface rather than acting where it stands.
+   Pushed out with an auto inline margin so it sits at the row's end in both
+   directions, and mirrored in RTL — a chevron is an arrow, and an arrow that
+   still points right on an Arabic page points away from where it leads. */
+.app-menu-chevron {
+  flex: 0 0 auto; margin-inline-start: auto;
+  opacity: 0.4; transition: opacity 0.1s;
+}
+[dir="rtl"] .app-menu-chevron { transform: scaleX(-1); }
+.app-menu-item:hover .app-menu-chevron { opacity: 0.75; }
 .app-menu-signout { color: var(--danger); }
 .app-menu-signout:hover { background: rgba(248,113,113,0.1); }
 
@@ -4065,12 +4090,6 @@ html[data-tools="menu"] .analyses-back-btn { display: none; }
 /* The same heading the right-hand panel uses for every one of its sections
    — 10/700/2px uppercase in dim ink. Borrowed rather than redrawn, so the
    drawer reads as part of the app instead of as its own small design. */
-.app-menu-lang-title {
-  font-size: 10px; font-weight: 700; letter-spacing: 2px;
-  text-transform: uppercase; color: var(--text-dim);
-  /* Never squeezed by the picker beside it. */
-  flex: 0 0 auto; white-space: nowrap;
-}
 
 /* Bottom of the landing page, after the legal links. */
 .landing-legal .lang-select { margin-left: auto; }

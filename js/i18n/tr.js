@@ -322,6 +322,7 @@ export default {
   "ui.show-tactica-football-watermark": "tactica.football filigranını göster",
   "ui.sign-in": "Giriş yap",
   "ui.sign-in-to-keep-your-drills-and-sessions-in-": "Çalışmalarını ve antrenmanlarını kütüphanende tutup her yerden erişmek için giriş yap.",
+  "ui.settings": 'Ayarlar',
   "ui.sign-out": "Çıkış yap",
   "ui.sign-up": "Kaydol",
   "ui.sign-up-to-edit": "Düzenlemek için kaydol",

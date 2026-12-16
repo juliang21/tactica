@@ -322,6 +322,7 @@ export default {
   "ui.show-tactica-football-watermark": "Wasserzeichen tactica.football anzeigen",
   "ui.sign-in": "Anmelden",
   "ui.sign-in-to-keep-your-drills-and-sessions-in-": "Melde dich an, um deine Übungen und Einheiten in deiner Bibliothek zu speichern und überall darauf zuzugreifen.",
+  "ui.settings": 'Einstellungen',
   "ui.sign-out": "Abmelden",
   "ui.sign-up": "Registrieren",
   "ui.sign-up-to-edit": "Zum Bearbeiten registrieren",

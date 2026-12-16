@@ -330,6 +330,7 @@ export default {
     'ui.show-tactica-football-watermark': "Mostrar marca de agua tactica.football",
     'ui.sign-in': "Iniciar sesión",
     'ui.sign-in-to-keep-your-drills-and-sessions-in-': "Inicia sesión para guardar tus ejercicios y sesiones en tu biblioteca y acceder desde cualquier dispositivo.",
+    'ui.settings': 'Ajustes',
     'ui.sign-out': "Cerrar sesión",
     'ui.sign-up': "Registrarse",
     'ui.sign-up-to-edit': "Regístrate para editar",
