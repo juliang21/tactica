@@ -6040,16 +6040,23 @@ html[data-bar="float"] .float-bar-btn .tool-label { display: none; }
    no new string to write and the i18n key rides along with it.
 
    .has-labels is set by sizeRailLabels() and only for a language whose
-   longest label fits the 48px button. Seven of the ten do not — German's
-   Hervorheben is 52.9px, Japanese's アニメーション 59.5 — and those keep the
-   icon-only rail and its tooltips rather than a rail that has to grow to
-   hold them. Nothing below applies until that class is on. */
+   longest label fits the 48px button at one of the sizes in LABEL_SIZES —
+   8.5px down to a 7px floor, the first that fits. Six of the ten make it:
+   English, Arabic and Korean at 8.5, Turkish at 7.5, Spanish and Portuguese
+   at 7. Four do not even at 7 — French by a pixel on Surbrillance, and
+   German's Hervorheben, Italian's Cancella tutto and Japanese's
+   アニメーション by much more — and those keep the icon-only rail and its
+   tooltips rather than a rail that has to grow to hold them, or a word too
+   small to read. Nothing below applies until that class is on. */
 html[data-bar="float"] .fb-label { display: none; }
 html[data-bar="float"] .float-bar.has-labels { gap: var(--space-2); }
 html[data-bar="float"] .float-bar.has-labels .float-bar-btn {
-  /* 44 tall against 28.5 of content — an 18px glyph, a 2px gap and an 8.5px
-     word — so the height IS the padding: 7.75px above the icon and below
-     the label. */
+  /* 44 tall against 28.5 of content at most — an 18px glyph, a 2px gap and a
+     word of 8.5px down to 7 — so the height IS the padding: 7.75px above the
+     icon and below the label, and a shade more where the word is smaller.
+     The button does not resize with the type: eleven buttons of the same
+     height is what keeps the column a column, and 1.5px of extra air split
+     above and below is not a thing the eye finds. */
   flex-direction: column; gap: 2px;
 }
 /* .float-bar in the selector only to clear the paper theme's grouped-rail
@@ -6057,12 +6064,15 @@ html[data-bar="float"] .float-bar.has-labels .float-bar-btn {
    at 20px on cream and 18 on dark. */
 html[data-bar="float"] .float-bar.has-labels .float-bar-btn svg { width: 18px; height: 18px; }
 html[data-bar="float"] .float-bar.has-labels .fb-label {
-  /* 8.5px is the floor at which these stay words you read rather than
-     texture you ignore. The widest English label, Elements, measures 37.9px
-     there, which is what sets the 48px button. */
+  /* 8.5px is what English wears: its widest label, Elements, measures 37.9px
+     there, which is what sets the 48px button. sizeRailLabels() writes
+     --fb-label-fs per language, stepping down to 7px so a language that
+     misses by a few pixels gets a smaller word rather than no word. It is
+     never below 7 — the rail drops its labels instead. The literal here is
+     only the fallback for the frame before the first measurement lands. */
   display: block;
   font-family: 'Manrope', sans-serif;
-  font-size: 8.5px; font-weight: 600; line-height: 1;
+  font-size: var(--fb-label-fs, 8.5px); font-weight: 600; line-height: 1;
   letter-spacing: 0.01em;
   color: inherit; opacity: 0.75;
   white-space: nowrap; pointer-events: none;
