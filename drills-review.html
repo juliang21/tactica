@@ -6,6 +6,34 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Táctica · Drill Library</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Outfit:wght@800;900&display=swap" rel="stylesheet">
+<!-- The app's stylesheet, for the chrome this page shares with it: the Coach
+     Tools menu and the account drawer. It comes BEFORE this page's own <style>
+     so the page can still override layout that is particular to it, and the
+     component rules it does not touch simply win. Everything below .header in
+     this file is still this page's own.
+
+     data-bar="float" is what turns .app-menu-dropdown from a popover into the
+     body of a drawer — see the html[data-bar="float"] .float-drawer block in
+     styles.css. The app sets the same attribute; here it is static because
+     this page has only the one layout. -->
+<link rel="stylesheet" href="/styles.css">
+<script>
+document.documentElement.setAttribute('data-bar', 'float');
+document.documentElement.setAttribute('data-auth', 'out');
+// Coach Tools is hidden by styles.css unless this is set — the same gate the
+// app uses. This page carries the menu, so it opts in exactly as the app does.
+document.documentElement.setAttribute('data-tools', 'menu');
+</script>
+<!-- The app's dictionary, so the drawer's rows and its Language picker are the
+     real thing rather than a dead copy: i18n.js fills every .lang-select on
+     the page and translates every [data-i18n]. The ?v= MUST match the eight
+     sites in the app — two different ?v= for this module are two module
+     instances with separate language state, and the coach's choice here is
+     written to the same tactica_lang key the app reads.
+     NOTE: only this page's shared chrome is translated. Its own content —
+     card labels, filters, the sign-in gate — has no keys yet and stays
+     English in every language. -->
+<script type="module" src="/js/i18n.js?v=29"></script>
 <script>
 /* Theme, read before the first paint — same key the app writes, so a coach who
    switched to light in the board arrives here already light instead of being
@@ -37,10 +65,16 @@
      Delete it once the question is answered.
      ───────────────────────────────────────────────────────────────────────── */
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* styles.css shapes <body> as the board's app shell — a full-height flex row
+     that never scrolls and blocks text selection. This page is a scrolling
+     document, so those four come back here. Everything else in that rule
+     (fonts, colours) is wanted and left alone. */
   body {
     font-family: 'Manrope', sans-serif;
     background: #121212; color: #e0e0e0;
     min-height: 100vh; padding: 32px;
+    display: block; height: auto; overflow: visible;
+    user-select: text; -webkit-user-select: text;
   }
   /* Three slots, the outer two of equal width, so Coach Tools sits on the
      page's centre line rather than wherever the logo leaves it — the same
@@ -423,195 +457,14 @@
          a glow colour: it is built to sit on near-black, and on cream it
          drops to roughly 1.7:1 — invisible as text and nearly so as a chip. */
 
-  /* Coach Tools. Same shapes as the app's copy in styles.css, written out
-     again because this page shares no stylesheet with it. */
-  .coach-tools { position: relative; }
-  .coach-tools-btn {
-    display: inline-flex; align-items: center; gap: 7px;
-    height: 36px; padding: 0 16px;
-    border-radius: 999px; border: 2px solid rgba(255,255,255,.22);
-    background: #1b1b1b; color: #e2e2e2;
-    font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: background .15s, border-color .15s, color .15s;
-  }
-  .coach-tools-btn:hover { background: #242424; border-color: rgba(255,255,255,.4); color: #fff; }
-  .coach-tools-btn[aria-expanded="true"] { background: #FFFFFF; color: #06281C; border-color: #FFFFFF; }
-  .coach-tools-chev { transition: transform .18s; }
-  .coach-tools-btn[aria-expanded="true"] .coach-tools-chev { transform: rotate(180deg); }
-
-  .coach-tools-panel {
-    display: none; position: absolute; top: calc(100% + 8px); left: 50%;
-    transform: translateX(-50%);
-    width: 320px; max-height: calc(100vh - 110px); overflow: auto;
-    padding: 16px; text-align: left;
-    background: #242424; border: 1px solid rgba(255,255,255,.12);
-    border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.4);
-    z-index: 120;
-  }
-  .coach-tools-panel.open { display: block; }
-  .coach-tools-title {
-    margin: 0 0 4px;
-    font-size: 11px; font-weight: 700; letter-spacing: .08em;
-    text-transform: uppercase; color: #9a9a9a;
-  }
-  .coach-tools-hint { margin: 0 0 12px; font-size: 11px; line-height: 1.4; color: #8a8a8a; }
-  .coach-tools-sec {
-    margin: 12px 0 4px; padding: 0;
-    font-size: 11px; font-weight: 700; letter-spacing: .08em;
-    text-transform: uppercase; color: #9a9a9a;
-  }
-  .coach-tools-divider { height: 1px; background: rgba(255,255,255,.1); margin: 12px 0; }
-  .coach-tools-row {
-    display: flex; gap: 12px; width: 100%; align-items: flex-start;
-    padding: 8px; margin-bottom: 2px;
-    border-radius: 12px; text-decoration: none;
-    transition: background .12s;
-  }
-  a.coach-tools-row:hover { background: rgba(255,255,255,.06); }
-  .coach-tools-row.is-here {
-    background: rgba(52,211,153,.12); box-shadow: inset 0 0 0 1px rgba(52,211,153,.32);
-  }
-  .coach-tools-row.is-here:hover { box-shadow: inset 0 0 0 1px rgba(52,211,153,.58); }
-  .coach-tools-ico {
-    flex: 0 0 auto; width: 24px; height: 24px;
-    display: grid; place-items: center; color: #9a9a9a; margin-top: 1px;
-  }
-  .coach-tools-row.is-here .coach-tools-ico { color: #34D399; }
-  .coach-tools-body { min-width: 0; }
-  .coach-tools-name {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    font-size: 14px; font-weight: 700; color: #e8e8e8;
-  }
-  .coach-tools-desc {
-    display: block; margin-top: 2px; line-height: 1.4;
-    font-size: 12.5px; font-weight: 500; color: #9a9a9a;
-  }
-  .coach-tools-here { font-size: 11px; font-weight: 700; color: #34D399; }
-
-  /* Account: trigger in the header, drawer from the left — the app's shape. */
-  .acct-btn {
-    width: 36px; height: 36px; display: grid; place-items: center;
-    border-radius: 999px; border: 2px solid rgba(255,255,255,.22);
-    background: #1b1b1b; color: #e2e2e2; cursor: pointer;
-    transition: background .15s, border-color .15s, color .15s;
-  }
-  .acct-btn:hover { background: #242424; border-color: rgba(255,255,255,.4); color: #fff; }
-  .acct-scrim {
-    position: fixed; inset: 0; z-index: 1200;
-    background: rgba(0,0,0,.42); opacity: 0; pointer-events: none;
-    transition: opacity .18s;
-  }
-  .acct-scrim.open { opacity: 1; pointer-events: auto; }
-  .acct-drawer {
-    position: fixed; left: 0; top: 0; bottom: 0; z-index: 1201;
-    width: 288px; display: flex; flex-direction: column; gap: 8px;
-    padding: 12px; text-align: left;
-    background: #1a1a1a; border-right: 1px solid rgba(255,255,255,.12);
-    box-shadow: 0 8px 28px rgba(0,0,0,.45);
-    transform: translateX(-100%); transition: transform .22s ease;
-  }
-  .acct-drawer.open { transform: translateX(0); }
-  /* Left, where the hamburger that opened it was: closing is the same
-     gesture in the same place, not a reach across the panel. */
-  .acct-head { display: flex; justify-content: flex-start; }
-  .acct-x {
-    width: 40px; height: 40px; display: grid; place-items: center;
-    background: transparent; border: none; border-radius: 10px;
-    color: #e2e2e2; cursor: pointer;
-  }
-  .acct-x:hover { background: #242424; color: #fff; }
-  .acct-user { display: flex; align-items: center; gap: 10px; padding: 4px 16px 10px; }
-  .acct-avatar, .acct-initials {
-    width: 36px; height: 36px; border-radius: 999px; flex: 0 0 auto;
-    display: grid; place-items: center;
-    background: #2a2a2a; color: #e2e2e2; font-size: 13px; font-weight: 700;
-  }
-  .acct-who { min-width: 0; display: flex; flex-direction: column; }
-  .acct-name { font-size: 13px; font-weight: 700; color: #e8e8e8; }
-  .acct-email {
-    font-size: 11.5px; color: #8a8a8a;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .acct-divider { height: 1px; background: rgba(255,255,255,.1); }
-  .acct-item {
-    display: flex; align-items: center; gap: 8px; width: 100%;
-    padding: 12px 16px; background: none; border: none; border-radius: 9px;
-    color: #e2e2e2; font-family: 'Manrope', sans-serif; font-size: 13px;
-    font-weight: 500; text-align: left; text-decoration: none; cursor: pointer;
-    transition: background .1s;
-  }
-  .acct-item:hover { background: rgba(255,255,255,.05); }
-  .acct-item svg { opacity: .5; flex: 0 0 auto; }
-  .acct-item:hover svg { opacity: .8; }
-  .acct-signout { color: #F87171; }
-  .acct-signout:hover { background: rgba(248,113,113,.1); }
-  .acct-theme { position: relative; }
-  .acct-theme-label { display: flex; align-items: center; gap: 7px; flex: 1; }
-  .acct-beta {
-    font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-    padding: 2px 5px; border-radius: 5px;
-    background: rgba(52,211,153,.16); color: #34D399;
-  }
-  .acct-theme input { position: absolute; opacity: 0; pointer-events: none; }
-  .acct-switch {
-    width: 34px; height: 20px; border-radius: 999px; flex: 0 0 auto;
-    background: #3a3a3a; position: relative; transition: background .15s;
-  }
-  .acct-switch::after {
-    content: ''; position: absolute; top: 3px; left: 3px;
-    width: 14px; height: 14px; border-radius: 999px; background: #fff;
-    transition: transform .15s;
-  }
-  .acct-theme input:checked ~ .acct-switch { background: #34D399; }
-  .acct-theme input:checked ~ .acct-switch::after { transform: translateX(14px); }
-
-  html[data-theme="paper"] .acct-btn {
-    background: #FFFDF9; border-color: #C8B99E; color: #1F1A14;
-  }
-  html[data-theme="paper"] .acct-btn:hover { background: #FBF4E6; border-color: #1F1A14; }
-  html[data-theme="paper"] .acct-scrim { background: rgba(31,26,20,.32); }
-  html[data-theme="paper"] .acct-drawer {
-    background: #FFFDF9; border-right: 2px solid #E2D7C3;
-    box-shadow: 0 8px 28px rgba(31,26,20,.14);
-  }
-  html[data-theme="paper"] .acct-x { color: #1F1A14; }
-  html[data-theme="paper"] .acct-x:hover { background: #FBF4E6; color: #1F1A14; }
-  html[data-theme="paper"] .acct-avatar, html[data-theme="paper"] .acct-initials {
-    background: #F0E7D6; color: #1F1A14;
-  }
-  html[data-theme="paper"] .acct-name { color: #1F1A14; }
-  html[data-theme="paper"] .acct-email { color: #6A5C49; }
-  html[data-theme="paper"] .acct-divider { background: #E2D7C3; }
-  html[data-theme="paper"] .acct-item { color: #1F1A14; }
-  html[data-theme="paper"] .acct-item:hover { background: #FBF4E6; }
-  html[data-theme="paper"] .acct-beta { background: rgba(57,124,76,.14); color: #2A5D39; }
-  html[data-theme="paper"] .acct-switch { background: #D9CCB4; }
-  html[data-theme="paper"] .acct-signout { color: #B3261E; }
-
-  html[data-theme="paper"] .coach-tools-btn {
-    background: #FFFDF9; border-color: #C8B99E; color: #1F1A14;
-  }
-  html[data-theme="paper"] .coach-tools-btn:hover { background: #FBF4E6; border-color: #1F1A14; }
-  html[data-theme="paper"] .coach-tools-btn[aria-expanded="true"] {
-    background: #1F1A14; color: #FFFDF9; border-color: #1F1A14;
-  }
-  html[data-theme="paper"] .coach-tools-panel {
-    background: #FFFDF9; border: 1px solid #E2D7C3; box-shadow: 0 8px 28px rgba(31,26,20,.12);
-  }
-  html[data-theme="paper"] .coach-tools-title { color: #6A5C49; }
-  html[data-theme="paper"] .coach-tools-sec { color: #6A5C49; }
-  html[data-theme="paper"] .coach-tools-hint { color: #8A7B66; }
-  html[data-theme="paper"] .coach-tools-divider { background: #E2D7C3; }
-  html[data-theme="paper"] a.coach-tools-row:hover { background: #FBF4E6; }
-  html[data-theme="paper"] .coach-tools-row.is-here {
-    background: rgba(57,124,76,.14); box-shadow: inset 0 0 0 1px rgba(57,124,76,.38);
-  }
-  html[data-theme="paper"] .coach-tools-row.is-here:hover { box-shadow: inset 0 0 0 1px rgba(57,124,76,.62); }
-  html[data-theme="paper"] .coach-tools-ico { color: #6A5C49; }
-  html[data-theme="paper"] .coach-tools-row.is-here .coach-tools-ico { color: #397C4C; }
-  html[data-theme="paper"] .coach-tools-name { color: #1F1A14; }
-  html[data-theme="paper"] .coach-tools-desc { color: #6A5C49; }
-  html[data-theme="paper"] .coach-tools-here { color: #2A5D39; }
+  /* Coach Tools and the account drawer are NOT restyled here. Both are the
+     app's own components, and this page now loads /styles.css, so
+     .coach-tools-* and .app-menu-* come from the one place that defines
+     them — including their light-theme variants. The ~190 lines that used
+     to sit here were a hand copy, and they had already drifted: the account
+     drawer grew its own row order and lost Language entirely. If a rule is
+     missing for this page, fix it in styles.css rather than overriding it
+     here, or the copy starts again. */
 
   html[data-theme="paper"] body {
     background: #F3EDE2;
@@ -853,48 +706,70 @@
   <div class="header-side header-side-end"></div>
 </div>
 
-<div class="acct-scrim" id="acct-scrim"></div>
-<aside class="acct-drawer" id="acct-drawer" aria-label="Account">
-  <div class="acct-head">
-    <button class="acct-x" id="acct-x" aria-label="Close">
+<!-- The account drawer, built from the app's own component rather than a copy
+     of it: .float-drawer is the shell, .app-menu-dropdown its body, and every
+     row is an .app-menu-item. The ids keep their acct- prefix because this
+     page's script reaches for them by id; the CLASSES are what carry the
+     look, and those are now styles.css's.
+
+     The order below mirrors app/index.html exactly — identity, My Analyses,
+     My Drills, My Sessions, Light mode, Language, Sign Out. The old copy had
+     Light mode first and no Language at all, which is the drift Julián saw.
+
+     Two deliberate differences, both because this is not the board:
+       · "Back to the app" exists only here.
+       · Settings is left out. It opens #settings-modal, which this page does
+         not have, and the app honours only ?open=analyses, so deep-linking it
+         would need a new route in js/app.js. A row that does nothing is worse
+         than an absent one — see the report. -->
+<div class="float-scrim" id="acct-scrim"></div>
+<aside class="float-drawer" id="acct-drawer" aria-label="Account">
+  <div class="float-drawer-head">
+    <button class="float-drawer-x" id="acct-x" type="button" aria-label="Close">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
   </div>
-  <div class="acct-user" id="acct-user" style="display:none">
-    <img class="acct-avatar" id="acct-avatar" alt="" style="display:none">
-    <span class="acct-initials" id="acct-initials" style="display:none"></span>
-    <span class="acct-who">
-      <span class="acct-name" id="acct-name"></span>
-      <span class="acct-email" id="acct-email"></span>
-    </span>
+  <div class="app-menu-dropdown" style="display:block">
+    <div class="app-menu-user-info" id="acct-user" style="display:none">
+      <img class="app-menu-avatar-img" id="acct-avatar" alt="" style="display:none">
+      <span class="app-menu-avatar-initials" id="acct-initials" style="display:none"></span>
+      <span class="app-menu-user-name" id="acct-name"></span>
+      <span class="app-menu-user-email" id="acct-email"></span>
+    </div>
+    <div class="app-menu-divider" id="acct-user-divider" style="display:none"></div>
+    <a class="app-menu-item" href="/app/?open=analyses">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 3h5l1 1.5H14v9H2V3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <span data-i18n="ui.my-analyses">My Analyses</span>
+    </a>
+    <a class="app-menu-item" href="/app/?mode=training&amp;at=drills">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 6h5M5.5 9h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <span data-i18n="ui.ct-drills">My Drills</span>
+    </a>
+    <a class="app-menu-item" href="/app/?mode=training&amp;at=sessions">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg>
+      <span data-i18n="ui.ct-sessions">My Sessions</span>
+    </a>
+    <div class="app-menu-divider"></div>
+    <label class="app-menu-item app-menu-theme">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <span class="app-menu-theme-label">Light mode<span class="beta-tag">Beta</span></span>
+      <input type="checkbox" id="acct-theme-input">
+      <span class="app-menu-switch"></span>
+    </label>
+    <div class="app-menu-divider"></div>
+    <label class="app-menu-item app-menu-lang">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span data-i18n="menu.language">Language</span>
+      <select class="lang-select lang-select-quiet" onchange="__tacticaSetLang(this.value)"></select>
+    </label>
+    <div class="app-menu-divider"></div>
+    <a class="app-menu-item" href="/app/">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      <span>Back to the app</span>
+    </a>
+    <div class="app-menu-divider" id="acct-signout-divider" style="display:none"></div>
+    <button class="app-menu-item app-menu-signout" id="acct-signout" type="button" style="display:none" data-i18n="ui.sign-out">Sign Out</button>
   </div>
-  <div class="acct-divider" id="acct-user-divider" style="display:none"></div>
-  <label class="acct-item acct-theme">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-    <span class="acct-theme-label">Light mode<span class="acct-beta">Beta</span></span>
-    <input type="checkbox" id="acct-theme-input">
-    <span class="acct-switch"></span>
-  </label>
-  <div class="acct-divider"></div>
-  <a class="acct-item" href="/app/?open=analyses">
-    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 12V7M8 12V4M13 12V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    <span>My Analyses</span>
-  </a>
-  <a class="acct-item" href="/app/?mode=training&amp;at=drills">
-    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 6h5M5.5 9h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-    <span>My Drills</span>
-  </a>
-  <a class="acct-item" href="/app/?mode=training&amp;at=sessions">
-    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg>
-    <span>My Sessions</span>
-  </a>
-  <div class="acct-divider"></div>
-  <a class="acct-item" href="/app/">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-    <span>Back to the app</span>
-  </a>
-  <div class="acct-divider" id="acct-signout-divider" style="display:none"></div>
-  <button class="acct-item acct-signout" id="acct-signout" style="display:none">Sign Out</button>
 </aside>
 
 <div class="loading" id="loading">Loading…</div>
@@ -966,7 +841,11 @@ function paintAccount(user) {
     const el = document.getElementById(id);
     if (el) el.style.display = on ? (disp || '') : 'none';
   };
-  show('acct-user', !!user, 'flex');
+  // data-auth is what styles.css keys the identity block on
+  // (html[data-bar="float"][data-auth="in"] .app-menu-user-info), so the
+  // block is laid out by the same rule as in the app rather than by a
+  // display value guessed here.
+  document.documentElement.setAttribute('data-auth', user ? 'in' : 'out');
   show('acct-user-divider', !!user);
   show('acct-signout', !!user, 'flex');
   show('acct-signout-divider', !!user);
@@ -980,7 +859,7 @@ function paintAccount(user) {
     img.src = user.photoURL; img.style.display = 'block'; ini.style.display = 'none';
   } else {
     ini.textContent = name.trim().slice(0, 1).toUpperCase();
-    ini.style.display = 'grid'; img.style.display = 'none';
+    ini.style.display = 'flex'; img.style.display = 'none';
   }
 }
 document.getElementById('acct-signout').addEventListener('click', () => {

@@ -2703,7 +2703,11 @@ body.tool-select:not(.shared-view) #mp-players-layer [data-type]:active {
 /* Two of these items are anchors now (the social links leave the app), and
    an anchor arrives underlined and in the link colour. Everything else about
    the row is already right — the colour is var(--text) above, so both themes
-   are covered by the same rule the buttons use. */
+   are covered by the same rule the buttons use.
+   The comment outlived its rule: the declaration below was missing, so every
+   anchor row rendered underlined wherever one was used. The Drill Library's
+   drawer, which is all anchors, is what surfaced it. */
+a.app-menu-item { text-decoration: none; }
 /* Language, as a category of the account menu. Same gutter and rhythm as a
    menu row, but it is a label beside a control rather than a thing to press,
    so it is a div: nothing here should answer a click on its own. */
