@@ -1,6 +1,7 @@
 // ─── Image Mode Configuration ───────────────────────────────────────────────
 // Image Analysis mode — overlay elements on an uploaded image.
-// Same essential tools as pitch, minus connect/pair (no formation context).
+// Same essential tools as pitch, plus Detect Player; connect and pair are
+// both here and both resolve their clicks against the detector.
 // Side panel swaps the Pitch tab pane for the Image Analysis pane.
 // ─────────────────────────────────────────────────────────────────────────────
 

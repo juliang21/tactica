@@ -3146,6 +3146,34 @@ function _snapToDetectedPlayer(pt) {
   };
 }
 
+// Turn a click on a PHOTOGRAPHED player into a real element.
+//
+// Image Analysis has nothing placed to click: the players are pixels in the
+// coach's photo. Tools that join two ELEMENTS therefore have nothing to work
+// with until one exists, and every click falls through to "empty area".
+// This marks the detected player under the click — same snap, same size, same
+// team colour the Chain tool uses — and hands back the circle so the caller
+// can treat it exactly like one the coach had placed earlier.
+//
+// Returns null when the click is not on a detected player, so open grass
+// still means "nothing here" and the caller decides what that means. Pushes
+// undo itself, because it is the click that changed the document.
+function _markDetectedPlayerAt(pt) {
+  if (S.appMode !== 'image') return null;
+  const snap = _snapToDetectedPlayer(pt);
+  if (!snap) return null;
+  S.pushUndo();
+  const m = addMarker(snap.x, snap.y);
+  if (!m) return null;
+  m.dataset.scale = snap.scale.toFixed(2);
+  _applyTeamColorToMarker(m, snap);
+  applyTransform(m);
+  trackElementInserted(m.dataset.type);
+  const u = getCurrentUser();
+  if (u) logAction(u.uid, u.email, 'element_inserted', { element: m.dataset.type }).catch(() => {});
+  return m;
+}
+
 // Tint a snapped circle with the player's team colour (rim + soft fill).
 function _applyTeamColorToMarker(m, snap) {
   if (!snap?.color) return;
@@ -3252,9 +3280,21 @@ S.svg.addEventListener('click', e => {
 
   // ── Link tool handling ────────────────────────────────────────────────────
   if (S.tool === 'link') {
-    const clickedEl = e.target.closest('[data-type="player"]') || e.target.closest('[data-type="referee"]') || e.target.closest('[data-type="marker"]');
+    let clickedEl = e.target.closest('[data-type="player"]') || e.target.closest('[data-type="referee"]') || e.target.closest('[data-type="marker"]');
+    // On a photo there is nothing placed to hit, so without this every click
+    // misses the test above and cancels — Connect looked broken in Image
+    // Analysis while the detections it needed were sitting right there. Mark
+    // the detected player and carry on with a real element, which is what the
+    // Chain tool has always done. A no-op outside image mode.
+    let justMarked = false;
     if (!clickedEl) {
-      // Clicked on empty area — cancel link
+      clickedEl = _markDetectedPlayerAt(S.getSVGPoint(e));
+      justMarked = !!clickedEl;
+    }
+    if (!clickedEl) {
+      // Genuinely empty — no element, and no player the detector found.
+      // Cancels, as it always has; Detect Player is the way to add one the
+      // detector missed.
       _linkStartPlayer = null;
       clearLinkHighlight();
       return;
@@ -3273,7 +3313,11 @@ S.svg.addEventListener('click', e => {
       return;
     }
     // Create the connection and continue chain — second player becomes new start
-    S.pushUndo();
+    // One click, one undo: _markDetectedPlayerAt has already pushed if it just
+    // marked this player, and pushing again here would split a single click
+    // into two steps — the coach would undo once, watch the line vanish, and
+    // find the circle they never asked for on its own still sitting there.
+    if (!justMarked) S.pushUndo();
     const link = addLink(_linkStartPlayer.id, clickedEl.id);
     if (link) {
       trackElementInserted('connect');
