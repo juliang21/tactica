@@ -7,7 +7,7 @@ import * as S from '../state.js';
 // link-time error, and a returning coach can briefly hold a cached analytics.js
 // that predates suppressEditTracking. This way the bar still loads.
 import * as A from '../analytics.js';
-import { t } from '../i18n.js?v=29';   // same ?v everywhere — i18n is stateful
+import { t } from '../i18n.js?v=30';   // same ?v everywhere — i18n is stateful
 // An experiment, and deliberately a reversible one: the rail's 210px is the
 // single biggest thing standing between the coach and the pitch, and a
 // one-column floating bar of grouped icons hands almost all of it back.

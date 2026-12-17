@@ -1,0 +1,19 @@
+<!-- ─── The account trigger ───────────────────────────────────────────────────
+     Generated into every page that carries it by scripts/build-chrome.py.
+     Edit here, not in the pages — see partials/account-menu.html for why this
+     is generated rather than mounted by a shared module. -->
+      <button data-away-class="app-menu-btn-compact" class="app-menu-btn" id="app-menu-btn" onclick="toggleAppMenu()" title="Account">
+        <span class="app-menu-avatar-slot">
+          <!-- Default: hamburger icon (not signed in) -->
+          <span id="app-menu-icon">
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M4 5h10M4 9h10M4 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </span>
+          <!-- Signed in: avatar -->
+          <img id="app-menu-avatar-img" class="app-menu-avatar-img" src="" alt="" style="display:none">
+          <span id="app-menu-avatar-initials" class="app-menu-avatar-initials" style="display:none"></span>
+        </span>
+        <span class="app-menu-labels">
+          <span id="app-menu-label-primary" class="app-menu-label-primary" data-i18n="ui.sign-in">Sign in</span>
+          <span id="app-menu-label-secondary" class="app-menu-label-secondary" style="display:none" data-i18n="ui.analyst-plan">Analyst Plan</span>
+        </span>
+      </button>

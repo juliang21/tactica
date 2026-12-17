@@ -1,0 +1,121 @@
+<!-- ─── The account menu ──────────────────────────────────────────────────────
+     THE source. /app/ and the Drill Library are both generated from this file
+     by scripts/build-chrome.py — editing the markup in either page is futile,
+     the next run overwrites it.
+
+         python3 scripts/build-chrome.py
+
+     Generated rather than mounted by a shared JS module because app/index.html
+     paints the signed-in name during PARSING, from __authHint, to kill the
+     "Sign in" flash on reload. A module mounts after parsing, so the flash
+     would come back. Generating keeps one source AND parse-time markup —
+     the same trick scripts/build-landing.py uses for the ten landing pages.
+
+     Build attributes, all stripped from the output:
+       data-only="app|away"   exists on the board only, or off it only
+       data-away-href="..."   a button on the board; a link to here elsewhere
+       data-away-class="..."  extra classes off the board
+     A comment directly above a dropped row is dropped with it.
+     "away" means any page that is not /app/. -->
+      <div class="app-menu-dropdown" id="app-menu-dropdown" style="display:none">
+        <!-- Signed-in user info (hidden when not signed in) -->
+        <div id="app-menu-user-info" class="app-menu-user-info" style="display:none">
+          <span id="app-menu-user-name" class="app-menu-user-name"></span>
+          <span id="app-menu-user-email" class="app-menu-user-email"></span>
+          <!-- Everyone is on Free for now; the id is here so the day a paid
+               tier exists this reads it rather than being retrofitted. -->
+          <span id="app-menu-user-plan" class="app-menu-user-plan" data-i18n="ui.free-plan">Free Plan</span>
+        </div>
+        <div id="app-menu-user-divider" class="app-menu-divider" style="display:none"></div>
+        <!-- Sign In (hidden when signed in) -->
+        <button data-only="app" id="app-menu-signin" class="app-menu-item" onclick="toggleAppMenu(); openAuthModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <span data-i18n="ui.sign-in">Sign In</span>
+        </button>
+        <!-- Always visible -->
+        <button data-away-href="/app/?open=analyses" class="app-menu-item" id="app-menu-analyses" onclick="toggleAppMenu(); openMyAnalyses()">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 3h5l1 1.5H14v9H2V3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <span data-i18n="ui.my-analyses">My Analyses</span>
+        </button>
+        <!-- Your own work sits with your account rather than in Coach Tools:
+             that menu answers "where do I work", this one "what is mine".
+             Flag-scoped, because without Coach Tools there is no menu for
+             them to have moved out of. -->
+        <button data-away-href="/app/?mode=training&amp;at=drills" class="app-menu-item app-menu-work" id="app-menu-drills" onclick="toggleAppMenu(); coachToolsLibrary('drills')">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 6h5M5.5 9h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <span data-i18n="ui.ct-drills">My Drills</span>
+        </button>
+        <button data-away-href="/app/?mode=training&amp;at=sessions" class="app-menu-item app-menu-work" id="app-menu-sessions" onclick="toggleAppMenu(); coachToolsLibrary('sessions')">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg>
+          <span data-i18n="ui.ct-sessions">My Sessions</span>
+        </button>
+        <!-- Upgrade (shown when free + signed in) -->
+        <button data-only="app" id="app-menu-upgrade" class="app-menu-item app-menu-upgrade" onclick="toggleAppMenu(); startCheckout('month')" style="display:none">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span data-i18n="ui.upgrade-to-analyst">Upgrade to Analyst</span>
+        </button>
+        <!-- Manage Subscription (shown when pro + signed in) -->
+        <button data-only="app" id="app-menu-manage-sub" class="app-menu-item" onclick="toggleAppMenu(); openManageSubscription()" style="display:none">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="ui.manage-subscription">Manage Subscription</span>
+        </button>
+        
+
+        
+
+        
+        
+      
+
+        <!-- Settings live in their own panel. A dropdown is the wrong shape
+             for a growing list of preferences: one toggle already wrapped
+             onto four lines here. -->
+        <div data-only="app" id="app-menu-library-divider" class="app-menu-divider" style="display:none"></div>
+        <button data-only="app" class="app-menu-item" id="app-menu-settings" style="display:none" onclick="toggleAppMenu(); openSettings()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="ui.settings">Settings</span>
+          <!-- Settings is the one row that leads somewhere rather than doing
+               something: it opens #settings-modal. The chevron is the only
+               thing distinguishing it from the rows that act on the spot. -->
+          <svg class="app-menu-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <!-- Light theme — opt-in while it is being tested. It sits in this
+           dropdown rather than in Settings because Settings only appears
+           once you are signed in, and the theme is not an account setting.
+           A real checkbox, so the switch's state can be pure CSS. -->
+        <div class="app-menu-divider"></div>
+        <label class="app-menu-item app-menu-theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span class="app-menu-theme-label">Light mode<span class="beta-tag">Beta</span></span>
+        <input type="checkbox" id="app-menu-theme-input" onchange="toggleAppTheme()">
+        <span class="app-menu-switch"></span>
+        </label>
+
+        <!-- Language used to sit in a strip at the foot of the sidebar. It is
+           a preference, so it belongs with the other one rather than in the
+           furniture — and the foot is now the social links' room. The
+           select keeps the .lang-select class: i18n.js fills every element
+           carrying it, however many there are and wherever they live. -->
+        <div class="app-menu-divider"></div>
+        <!-- Built as a <label>, like the theme row above it, so the whole row
+           is the control: clicking the word focuses the picker, and the
+           visible text becomes the select's accessible name without an
+           aria-label that could drift out of step with it. -->
+        <label class="app-menu-item app-menu-lang">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span data-i18n="menu.language">Language</span>
+        <select class="lang-select lang-select-quiet" onchange="__tacticaSetLang(this.value)"></select>
+        </label>
+
+        <!-- Leaving the board is only a thing you can do off the board. -->
+        <div data-only="away" class="app-menu-divider"></div>
+        <a data-only="away" class="app-menu-item" href="/app/">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <span data-i18n="ui.back-to-app">Back to the app</span>
+        </a>
+        <!-- Sign Out (hidden when not signed in) -->
+        <div id="app-menu-signout-divider" class="app-menu-divider" style="display:none"></div>
+        <button id="app-menu-signout" class="app-menu-item app-menu-signout" onclick="toggleAppMenu(); doSignOut()" style="display:none" data-i18n="ui.sign-out">
+        Sign Out
+        </button></div>

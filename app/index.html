@@ -625,6 +625,7 @@ try {
   <!-- Account (bottom of sidebar) -->
   <div class="tool-group tool-group-account">
     <div class="app-menu-wrapper" id="app-menu-wrapper">
+      <!-- BEGIN account-trigger — generated from partials/account-trigger.html by scripts/build-chrome.py; do not edit here -->
       <button class="app-menu-btn" id="app-menu-btn" onclick="toggleAppMenu()" title="Account">
         <span class="app-menu-avatar-slot">
           <!-- Default: hamburger icon (not signed in) -->
@@ -640,6 +641,8 @@ try {
           <span id="app-menu-label-secondary" class="app-menu-label-secondary" style="display:none" data-i18n="ui.analyst-plan">Analyst Plan</span>
         </span>
       </button>
+      <!-- END account-trigger -->
+      <!-- BEGIN account-menu — generated from partials/account-menu.html by scripts/build-chrome.py; do not edit here -->
       <div class="app-menu-dropdown" id="app-menu-dropdown" style="display:none">
         <!-- Signed-in user info (hidden when not signed in) -->
         <div id="app-menu-user-info" class="app-menu-user-info" style="display:none">
@@ -664,11 +667,11 @@ try {
              that menu answers "where do I work", this one "what is mine".
              Flag-scoped, because without Coach Tools there is no menu for
              them to have moved out of. -->
-        <button class="app-menu-item app-menu-work" onclick="toggleAppMenu(); coachToolsLibrary('drills')">
+        <button class="app-menu-item app-menu-work" id="app-menu-drills" onclick="toggleAppMenu(); coachToolsLibrary('drills')">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 6h5M5.5 9h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
           <span data-i18n="ui.ct-drills">My Drills</span>
         </button>
-        <button class="app-menu-item app-menu-work" onclick="toggleAppMenu(); coachToolsLibrary('sessions')">
+        <button class="app-menu-item app-menu-work" id="app-menu-sessions" onclick="toggleAppMenu(); coachToolsLibrary('sessions')">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg>
           <span data-i18n="ui.ct-sessions">My Sessions</span>
         </button>
@@ -736,6 +739,7 @@ try {
         <button id="app-menu-signout" class="app-menu-item app-menu-signout" onclick="toggleAppMenu(); doSignOut()" style="display:none" data-i18n="ui.sign-out">
         Sign Out
         </button></div>
+      <!-- END account-menu -->
     </div>
   </div>
 
@@ -3558,8 +3562,8 @@ try {
   </div>
 </div>
 
-<script type="module" src="/js/i18n.js?v=29"></script>
-<script type="module" src="/js/app.js?v=209"></script>
+<script type="module" src="/js/i18n.js?v=30"></script>
+<script type="module" src="/js/app.js?v=210"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one

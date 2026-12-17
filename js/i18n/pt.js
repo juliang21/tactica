@@ -329,6 +329,7 @@ export default {
     'ui.sign-in': 'Entrar',
     'ui.sign-in-to-keep-your-drills-and-sessions-in-': 'Entre para guardar seus exercícios e treinos na sua biblioteca e acessá-los de qualquer lugar.',
     'ui.settings': 'Configurações',
+    'ui.back-to-app': 'Voltar ao app',
     'ui.sign-out': 'Sair',
     'ui.sign-up': 'Criar conta',
     'ui.sign-up-to-edit': 'Crie uma conta para editar',

@@ -33,7 +33,7 @@ document.documentElement.setAttribute('data-tools', 'menu');
      NOTE: only this page's shared chrome is translated. Its own content —
      card labels, filters, the sign-in gate — has no keys yet and stays
      English in every language. -->
-<script type="module" src="/js/i18n.js?v=29"></script>
+<script type="module" src="/js/i18n.js?v=30"></script>
 <script>
 /* Theme, read before the first paint — same key the app writes, so a coach who
    switched to light in the board arrives here already light instead of being
@@ -642,23 +642,23 @@ document.documentElement.setAttribute('data-tools', 'menu');
     <!-- Before the wordmark, which is where float-bar.js puts it in the app
          (it inserts the account button ahead of .tool-logo). Same control in
          the same corner on every page. -->
-    <!-- The app's own trigger, not a lookalike: .app-menu-btn is the shared
-         component and .app-menu-btn-compact is its in-flow form, so the
-         shape, the hover, the focus ring and the hamburger-to-avatar swap on
-         [data-auth] all come from styles.css. The previous button here was
-         hand-written, and when its hand-written CSS went it was left bare. -->
-    <button class="app-menu-btn app-menu-btn-compact" id="app-menu-btn" aria-label="Account">
-      <!-- A hamburger and nothing else, which is what the app shows too:
-           html[data-bar="float"] #app-menu-icon pins it visible, and
-           float-bar.js moves the coach's face out of the trigger and into
-           the top of the drawer it opens. This page's drawer already carries
-           that face, so the trigger needs no avatar of its own. -->
+    <!-- BEGIN account-trigger — generated from partials/account-trigger.html by scripts/build-chrome.py; do not edit here -->
+    <button class="app-menu-btn app-menu-btn-compact" id="app-menu-btn" onclick="toggleAppMenu()" title="Account">
       <span class="app-menu-avatar-slot">
+        <!-- Default: hamburger icon (not signed in) -->
         <span id="app-menu-icon">
           <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M4 5h10M4 9h10M4 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         </span>
+        <!-- Signed in: avatar -->
+        <img id="app-menu-avatar-img" class="app-menu-avatar-img" src="" alt="" style="display:none">
+        <span id="app-menu-avatar-initials" class="app-menu-avatar-initials" style="display:none"></span>
+      </span>
+      <span class="app-menu-labels">
+        <span id="app-menu-label-primary" class="app-menu-label-primary" data-i18n="ui.sign-in">Sign in</span>
+        <span id="app-menu-label-secondary" class="app-menu-label-secondary" style="display:none" data-i18n="ui.analyst-plan">Analyst Plan</span>
       </span>
     </button>
+    <!-- END account-trigger -->
     <h1>TÁCTICA</h1>
     <span class="badge">DRILL LIBRARY</span>
   </div>
@@ -722,9 +722,9 @@ document.documentElement.setAttribute('data-tools', 'menu');
 
 <!-- The account drawer, built from the app's own component rather than a copy
      of it: .float-drawer is the shell, .app-menu-dropdown its body, and every
-     row is an .app-menu-item. The ids keep their acct- prefix because this
-     page's script reaches for them by id; the CLASSES are what carry the
-     look, and those are now styles.css's.
+     row is an .app-menu-item, and the markup itself is generated from
+     partials/account-menu.html — ids included, so this page's script now
+     speaks the same vocabulary as the app's.
 
      The order below mirrors app/index.html exactly — identity, My Analyses,
      My Drills, My Sessions, Light mode, Language, Sign Out. The old copy had
@@ -743,47 +743,85 @@ document.documentElement.setAttribute('data-tools', 'menu');
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
   </div>
-  <div class="app-menu-dropdown" style="display:block">
-    <div class="app-menu-user-info" id="acct-user" style="display:none">
-      <img class="app-menu-avatar-img" id="acct-avatar" alt="" style="display:none">
-      <span class="app-menu-avatar-initials" id="acct-initials" style="display:none"></span>
-      <span class="app-menu-user-name" id="acct-name"></span>
-      <span class="app-menu-user-email" id="acct-email"></span>
+  <!-- BEGIN account-menu — generated from partials/account-menu.html by scripts/build-chrome.py; do not edit here -->
+  <div class="app-menu-dropdown" id="app-menu-dropdown" style="display:none">
+    <!-- Signed-in user info (hidden when not signed in) -->
+    <div id="app-menu-user-info" class="app-menu-user-info" style="display:none">
+      <span id="app-menu-user-name" class="app-menu-user-name"></span>
+      <span id="app-menu-user-email" class="app-menu-user-email"></span>
+      <!-- Everyone is on Free for now; the id is here so the day a paid
+           tier exists this reads it rather than being retrofitted. -->
+      <span id="app-menu-user-plan" class="app-menu-user-plan" data-i18n="ui.free-plan">Free Plan</span>
     </div>
-    <div class="app-menu-divider" id="acct-user-divider" style="display:none"></div>
-    <a class="app-menu-item" href="/app/?open=analyses">
+    <div id="app-menu-user-divider" class="app-menu-divider" style="display:none"></div>
+    <!-- Always visible -->
+    <a href="/app/?open=analyses" class="app-menu-item" id="app-menu-analyses">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 3h5l1 1.5H14v9H2V3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
       <span data-i18n="ui.my-analyses">My Analyses</span>
     </a>
-    <a class="app-menu-item" href="/app/?mode=training&amp;at=drills">
+    <!-- Your own work sits with your account rather than in Coach Tools:
+         that menu answers "where do I work", this one "what is mine".
+         Flag-scoped, because without Coach Tools there is no menu for
+         them to have moved out of. -->
+    <a href="/app/?mode=training&amp;at=drills" class="app-menu-item app-menu-work" id="app-menu-drills">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 6h5M5.5 9h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
       <span data-i18n="ui.ct-drills">My Drills</span>
     </a>
-    <a class="app-menu-item" href="/app/?mode=training&amp;at=sessions">
+    <a href="/app/?mode=training&amp;at=sessions" class="app-menu-item app-menu-work" id="app-menu-sessions">
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="13" cy="12" r="1.5" fill="currentColor"/></svg>
       <span data-i18n="ui.ct-sessions">My Sessions</span>
     </a>
+        
+
+        
+
+        
+        
+      
+
+    <!-- Settings live in their own panel. A dropdown is the wrong shape
+         for a growing list of preferences: one toggle already wrapped
+
+    <!-- Light theme — opt-in while it is being tested. It sits in this
+       dropdown rather than in Settings because Settings only appears
+       once you are signed in, and the theme is not an account setting.
+       A real checkbox, so the switch's state can be pure CSS. -->
     <div class="app-menu-divider"></div>
     <label class="app-menu-item app-menu-theme">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      <span class="app-menu-theme-label">Light mode<span class="beta-tag">Beta</span></span>
-      <input type="checkbox" id="acct-theme-input">
-      <span class="app-menu-switch"></span>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <span class="app-menu-theme-label">Light mode<span class="beta-tag">Beta</span></span>
+    <input type="checkbox" id="app-menu-theme-input" onchange="toggleAppTheme()">
+    <span class="app-menu-switch"></span>
     </label>
+
+    <!-- Language used to sit in a strip at the foot of the sidebar. It is
+       a preference, so it belongs with the other one rather than in the
+       furniture — and the foot is now the social links' room. The
+       select keeps the .lang-select class: i18n.js fills every element
+       carrying it, however many there are and wherever they live. -->
     <div class="app-menu-divider"></div>
+    <!-- Built as a <label>, like the theme row above it, so the whole row
+       is the control: clicking the word focuses the picker, and the
+       visible text becomes the select's accessible name without an
+       aria-label that could drift out of step with it. -->
     <label class="app-menu-item app-menu-lang">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-      <span data-i18n="menu.language">Language</span>
-      <select class="lang-select lang-select-quiet" onchange="__tacticaSetLang(this.value)"></select>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    <span data-i18n="menu.language">Language</span>
+    <select class="lang-select lang-select-quiet" onchange="__tacticaSetLang(this.value)"></select>
     </label>
+
+    <!-- Leaving the board is only a thing you can do off the board. -->
     <div class="app-menu-divider"></div>
     <a class="app-menu-item" href="/app/">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-      <span>Back to the app</span>
+      <span data-i18n="ui.back-to-app">Back to the app</span>
     </a>
-    <div class="app-menu-divider" id="acct-signout-divider" style="display:none"></div>
-    <button class="app-menu-item app-menu-signout" id="acct-signout" type="button" style="display:none" data-i18n="ui.sign-out">Sign Out</button>
-  </div>
+    <!-- Sign Out (hidden when not signed in) -->
+    <div id="app-menu-signout-divider" class="app-menu-divider" style="display:none"></div>
+    <button id="app-menu-signout" class="app-menu-item app-menu-signout" onclick="toggleAppMenu(); doSignOut()" style="display:none" data-i18n="ui.sign-out">
+    Sign Out
+    </button></div>
+  <!-- END account-menu -->
 </aside>
 
 <div class="loading" id="loading">Loading…</div>
@@ -860,15 +898,15 @@ function paintAccount(user) {
   // block is laid out by the same rule as in the app rather than by a
   // display value guessed here.
   document.documentElement.setAttribute('data-auth', user ? 'in' : 'out');
-  show('acct-user-divider', !!user);
-  show('acct-signout', !!user, 'flex');
-  show('acct-signout-divider', !!user);
+  show('app-menu-user-divider', !!user);
+  show('app-menu-signout', !!user, 'flex');
+  show('app-menu-signout-divider', !!user);
   if (!user) return;
   const name = user.displayName || (user.email || '').split('@')[0] || 'Coach';
-  document.getElementById('acct-name').textContent = name;
-  document.getElementById('acct-email').textContent = user.email || '';
-  const img = document.getElementById('acct-avatar');
-  const ini = document.getElementById('acct-initials');
+  document.getElementById('app-menu-user-name').textContent = name;
+  document.getElementById('app-menu-user-email').textContent = user.email || '';
+  const img = document.getElementById('app-menu-avatar-img');
+  const ini = document.getElementById('app-menu-avatar-initials');
   if (user.photoURL) {
     img.src = user.photoURL; img.style.display = 'block'; ini.style.display = 'none';
   } else {
@@ -876,7 +914,7 @@ function paintAccount(user) {
     ini.style.display = 'flex'; img.style.display = 'none';
   }
 }
-document.getElementById('acct-signout').addEventListener('click', () => {
+document.getElementById('app-menu-signout').addEventListener('click', () => {
   signOut(auth).then(() => location.reload()).catch(() => {});
 });
 
@@ -1630,12 +1668,26 @@ function escapeHtml(s) {
     drawer.classList.toggle('open', open);
     scrim.classList.toggle('open', open);
   }
-  document.getElementById('app-menu-btn').addEventListener('click', function () { setDrawer(true); });
+  // The generated trigger calls toggleAppMenu(), which on the board is
+  // float-bar.js's. Defining it here means the same markup drives the same
+  // action on both pages instead of each wiring its own listener.
+  window.toggleAppMenu = function () { setDrawer(!drawer.classList.contains('open')); };
+
+  // float-bar.js does both of these on the board: it reveals the dropdown
+  // once it is inside the drawer, and lifts the coach's face out of the
+  // trigger into the top of the menu. The markup arrives the same here, so
+  // it needs the same two moves.
+  var dd = document.getElementById('app-menu-dropdown');
+  if (dd) dd.style.display = 'block';
+  var info = document.getElementById('app-menu-user-info');
+  var face = document.getElementById('app-menu-avatar-img');
+  var faceIni = document.getElementById('app-menu-avatar-initials');
+  if (info && face && faceIni) { info.insertBefore(faceIni, info.firstChild); info.insertBefore(face, info.firstChild); }
   document.getElementById('acct-x').addEventListener('click', function () { setDrawer(false); });
   scrim.addEventListener('click', function () { setDrawer(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
 
-  var themeBox = document.getElementById('acct-theme-input');
+  var themeBox = document.getElementById('app-menu-theme-input');
   themeBox.checked = document.documentElement.getAttribute('data-theme') === 'paper';
   themeBox.addEventListener('change', function () {
     var paper = themeBox.checked;

@@ -323,6 +323,7 @@ export default {
   "ui.sign-in": "Anmelden",
   "ui.sign-in-to-keep-your-drills-and-sessions-in-": "Melde dich an, um deine Übungen und Einheiten in deiner Bibliothek zu speichern und überall darauf zuzugreifen.",
   "ui.settings": 'Einstellungen',
+  "ui.back-to-app": 'Zurück zur App',
   "ui.sign-out": "Abmelden",
   "ui.sign-up": "Registrieren",
   "ui.sign-up-to-edit": "Zum Bearbeiten registrieren",
