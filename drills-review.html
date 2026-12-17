@@ -16,7 +16,7 @@
      body of a drawer — see the html[data-bar="float"] .float-drawer block in
      styles.css. The app sets the same attribute; here it is static because
      this page has only the one layout. -->
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles.css?v=229">
 <script>
 document.documentElement.setAttribute('data-bar', 'float');
 document.documentElement.setAttribute('data-auth', 'out');
@@ -642,8 +642,22 @@ document.documentElement.setAttribute('data-tools', 'menu');
     <!-- Before the wordmark, which is where float-bar.js puts it in the app
          (it inserts the account button ahead of .tool-logo). Same control in
          the same corner on every page. -->
-    <button class="acct-btn" id="acct-btn" aria-label="Account">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    <!-- The app's own trigger, not a lookalike: .app-menu-btn is the shared
+         component and .app-menu-btn-compact is its in-flow form, so the
+         shape, the hover, the focus ring and the hamburger-to-avatar swap on
+         [data-auth] all come from styles.css. The previous button here was
+         hand-written, and when its hand-written CSS went it was left bare. -->
+    <button class="app-menu-btn app-menu-btn-compact" id="app-menu-btn" aria-label="Account">
+      <!-- A hamburger and nothing else, which is what the app shows too:
+           html[data-bar="float"] #app-menu-icon pins it visible, and
+           float-bar.js moves the coach's face out of the trigger and into
+           the top of the drawer it opens. This page's drawer already carries
+           that face, so the trigger needs no avatar of its own. -->
+      <span class="app-menu-avatar-slot">
+        <span id="app-menu-icon">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M4 5h10M4 9h10M4 13h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </span>
+      </span>
     </button>
     <h1>TÁCTICA</h1>
     <span class="badge">DRILL LIBRARY</span>
@@ -1616,7 +1630,7 @@ function escapeHtml(s) {
     drawer.classList.toggle('open', open);
     scrim.classList.toggle('open', open);
   }
-  document.getElementById('acct-btn').addEventListener('click', function () { setDrawer(true); });
+  document.getElementById('app-menu-btn').addEventListener('click', function () { setDrawer(true); });
   document.getElementById('acct-x').addEventListener('click', function () { setDrawer(false); });
   scrim.addEventListener('click', function () { setDrawer(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
