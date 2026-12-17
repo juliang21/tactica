@@ -286,8 +286,9 @@ function _maybeShowIntroModal() {
       '<div class="modal-title" style="text-align:center">Players recognized automatically</div>' +
       '<div style="font-size:12.5px;color:var(--text-muted);line-height:1.65;text-align:center">' +
         'Táctica now spots the players in your image — and their team colours. With ' +
-        '<strong style="color:var(--text)">Chain</strong>, <strong style="color:var(--text)">Unit</strong>, ' +
-        '<strong style="color:var(--text)">Callout</strong> or <strong style="color:var(--text)">Highlight</strong> active, ' +
+        '<strong style="color:var(--text)">Chain</strong>, <strong style="color:var(--text)">Connect</strong>, ' +
+        '<strong style="color:var(--text)">Unit</strong>, <strong style="color:var(--text)">Callout</strong> ' +
+        'or <strong style="color:var(--text)">Highlight</strong> active, ' +
         'hover a player to see them highlighted — click and the element attaches at their feet, ' +
         'sized and coloured to match. Clicking open grass still places freely.' +
       '</div>' +
@@ -751,7 +752,12 @@ export function findPlayerAt(x, y) {
 // their feet (where a circle would land). Lives directly on the SVG root —
 // NOT in objects-layer — so it never enters undo snapshots, saves or exports.
 
-const HIGHLIGHT_TOOLS = new Set(['marker', 'net-zone', 'spotlight', 'tag', 'pair', 'mark-player', 'detect-player']);
+// Every tool that resolves a click against a detection belongs here, or the
+// coach gets no sign that the player under the cursor is the one they are
+// about to attach to. 'link' (Connect) was the odd one out: it joins two
+// players like 'pair' beside it, but hovered silently, so there was no way
+// to tell a click that would connect from one that would do nothing.
+const HIGHLIGHT_TOOLS = new Set(['marker', 'net-zone', 'spotlight', 'tag', 'pair', 'link', 'mark-player', 'detect-player']);
 let _hl = null;
 
 function _bracketPath(d) {
