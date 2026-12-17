@@ -1072,68 +1072,116 @@ function addRailLabels() {
 const LABEL_BTN = 48;   // button width once a word sits under the icon
 const BARE_BTN = 44;    // the icon-only rail, unchanged
 
-// The type sizes a label may wear, widest first. 8.5 is what English gets and
+// The type sizes the RAIL may wear, widest first. 8.5 is what English gets and
 // what the rail was designed around; each step down is a language that would
-// otherwise have gone wordless. 7 is the floor — below it Manrope's counters
-// start to close at 600 weight and the column turns into texture you skim
-// past, which is worse than the icon-only rail, because an unreadable word
-// still takes the tooltip away.
+// otherwise have gone wordless. 7 is the floor for a whole column — below it
+// Manrope's counters start to close at 600 weight, and eleven words you skim
+// past are worse than the icon-only rail, because having a label takes the
+// tooltip away.
 const LABEL_SIZES = [8.5, 8, 7.5, 7];
+
+// What a SINGLE label may drop to when it is the only thing standing between
+// its language and a rail with words on it. 6.5 is smaller than any size the
+// whole column is allowed, and that is the trade: one or two long words set
+// small, against eleven icons with no names at all. It stops at 6.5 because
+// below that the word stops being readable, and an unreadable label is worse
+// than none for the same reason as above.
+const OUTLIER_SIZES = [8.5, 8, 7.5, 7, 6.5];
 let _measure = null;
 
-// Labels only where they fit the rail — shrinking the type before giving up.
+// Labels where they fit the rail — shrinking the type, then the odd word out,
+// before giving up on them.
 //
 // English fits the 48px button at 8.5px with Elements, its widest, at 37.9.
-// Seven of the ten languages do not, several by a lot: Hervorheben is 52.9px,
-// アニメーション 59.5, Cancella tutto 57.7. Rather than one pass/fail at one
-// size, this walks LABEL_SIZES down and takes the first that fits, so a
-// language that misses by a few pixels gets a smaller word instead of none.
-// Turkish comes in at 7.5 (Animasyon), Spanish and Portuguese at 7
-// (Seleccionar, Limpar tudo). Four still do not fit at the 7px floor —
-// French by a single pixel on Surbrillance, German, Italian and Japanese by
-// much more — and those keep the icon-only rail and its tooltips, which say
-// the same words with no wait and at a size you can read.
+// Seven of the ten languages do not, so this tries two things in order.
 //
-// Why not just widen the rail: that takes board away from exactly the
-// coaches whose language is longest, which is backwards. Wrapping costs
-// ~130px of column height the rail has not got, breaking mid-word is
-// unreadable, and clipping defeats the label.
+// First, one size for the whole column: walk LABEL_SIZES down and take the
+// first at which EVERY label fits. That is how nine of the ten get their
+// words — English, Arabic and Korean at 8.5, Turkish at 7.5 (Animasyon),
+// Spanish and Portuguese at 7 (Seleccionar, Limpar tudo). A uniform column is
+// always preferred: eleven words at mixed sizes is a ransom note, and the
+// ragged baseline says "these belong to different things" about buttons that
+// do not.
+//
+// Second, and only when no single size fits them all, let the overflowing
+// labels shrink on their own while the rest keep full size. French is the
+// case this exists for: nine of its eleven labels fit at 8.5px, and the whole
+// rail went wordless because of Surbrillance and Tout effacer — which are the
+// same width to the pixel, 57 against a 48px button, and still 49 at the 7px
+// floor. Those two drop to 6.5 and French gets its rail. The mismatch is
+// visible, but it reads as "longer word, set smaller" rather than as a
+// mistake, because the small ones ARE the long ones.
+//
+// German, Italian and Japanese fail even this: Alles löschen is 49 at 6.5,
+// Cancella tutto 53, アニメーション 54. They keep the icon-only rail and its
+// tooltips, which say the same words with no wait and at a size you can read.
+//
+// Why not just widen the rail: that takes board away from exactly the coaches
+// whose language is longest, which is backwards. Wrapping costs ~130px of
+// column height the rail has not got, breaking mid-word is unreadable, and
+// clipping defeats the label.
 //
 // Canvas rather than scrollWidth: these spans are flex items in a fixed
 // button, so once the text is too long scrollWidth reports the box, not the
-// string. The +8 covers 4px of air a side and the letter-spacing canvas
-// does not model, and it does not shrink with the type — the air either
-// side of a word is what keeps eleven of them from reading as one stripe,
-// and it is the same air at every size.
+// string. The +8 covers 4px of air a side and the letter-spacing canvas does
+// not model, and it does not shrink with the type — the air either side of a
+// word is what keeps eleven of them from reading as one stripe, and it is the
+// same air at every size.
 function sizeRailLabels() {
   if (!_bar) return;
-  const labels = _bar.querySelectorAll('.fb-label');
+  const labels = [..._bar.querySelectorAll('.fb-label')];
   if (!labels.length) return;
-  const cs = getComputedStyle(labels[0]);
-  _measure = _measure || document.createElement('canvas').getContext('2d');
   // The family the LABEL rule asks for, which is not what a hidden span
-  // computes to while .has-labels is off — read it from the rule's own
-  // values so the measurement does not depend on the state it decides.
-  // The SIZE comes from the ladder, not from the span, for the same reason:
-  // the span is already wearing whatever the last run chose.
-  let size = 0;
+  // computes to while .has-labels is off — read it from the rule's own values
+  // so the measurement does not depend on the state it decides. The SIZE
+  // comes from the ladders, not from the span, for the same reason: the span
+  // is already wearing whatever the last run chose.
+  const family = getComputedStyle(labels[0]).fontFamily;
+  _measure = _measure || document.createElement('canvas').getContext('2d');
+  const fits = (text, fs) => {
+    _measure.font = `600 ${fs}px ${family}`;
+    return Math.ceil(_measure.measureText(text).width) + 8 <= LABEL_BTN;
+  };
+
+  let base = 0;
   for (const fs of LABEL_SIZES) {
-    _measure.font = `600 ${fs}px ${cs.fontFamily}`;
-    let max = 0;
-    labels.forEach(l => { max = Math.max(max, _measure.measureText(l.textContent).width); });
-    if (Math.ceil(max) + 8 <= LABEL_BTN) { size = fs; break; }
+    if (labels.every(l => fits(l.textContent, fs))) { base = fs; break; }
   }
-  const fits = size > 0;
-  _bar.classList.toggle('has-labels', fits);
-  // One size for the whole column, never one per button: eleven words at
-  // four different sizes is a ransom note, and the ragged baseline would say
-  // "these belong to different things" about buttons that do not.
-  // Written even when nothing fits, so the rule has a value to fall back on
-  // the moment a language switch brings labels back.
-  document.documentElement.style.setProperty('--fb-label-fs', (fits ? size : LABEL_SIZES[0]) + 'px');
+
+  // Per-label sizes, worked out only if no uniform size fits. The rail goes
+  // back to full size here: the point is that the long words shrink and the
+  // other nine do NOT, so holding the column at 7 as well would shrink
+  // everything for the sake of two.
+  let per = null;
+  if (!base) {
+    const sizes = labels.map(l => OUTLIER_SIZES.find(fs => fits(l.textContent, fs)) || 0);
+    // Every label has to land somewhere, or the rail is wordless anyway and
+    // the ones that did fit would be sitting next to clipped neighbours.
+    if (sizes.every(Boolean)) { base = LABEL_SIZES[0]; per = sizes; }
+  }
+
+  const on = base > 0;
+  _bar.classList.toggle('has-labels', on);
+  // Written straight onto the span, which beats the rule's var(). Cleared
+  // rather than left at base, so a language that needs no exception carries
+  // no inline styling and the rule alone decides — including the languages
+  // that have no labels at all, whose spans must not keep a size from the
+  // language the coach just left.
+  //
+  // Setting a style attribute does not wake the MutationObserver above: it
+  // watches childList and characterData, not attributes. Nothing here loops.
+  labels.forEach((l, i) => {
+    const fs = (on && per) ? per[i] : 0;
+    if (fs && fs !== base) l.style.fontSize = fs + 'px';
+    else l.style.removeProperty('font-size');
+  });
+  // One value for the column, the exceptions aside. Written even when nothing
+  // fits, so the rule has something to fall back on the moment a language
+  // switch brings labels back.
+  document.documentElement.style.setProperty('--fb-label-fs', (on ? base : LABEL_SIZES[0]) + 'px');
   // The lane follows the button, so one property moves the rail, the pitch's
   // clearance, the top bar's inset and the two training rules together.
-  document.documentElement.style.setProperty('--fb-btn-w', (fits ? LABEL_BTN : BARE_BTN) + 'px');
+  document.documentElement.style.setProperty('--fb-btn-w', (on ? LABEL_BTN : BARE_BTN) + 'px');
   placeRail();   // a narrower bar has further to walk
 }
 
