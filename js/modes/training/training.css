@@ -158,7 +158,9 @@
 
 /* ── Action cards ──────────────────────────────────────────────────────── */
 .training-actions {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  /* Three signed-out (Drill, Rondo, Session); the library card makes four and
+     takes it to 2x2 — see .has-lib below. */
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
 }
 /* ── Pitch cards: each action shows a real drill / session illustration ── */
 .training-action-card {
@@ -1001,24 +1003,30 @@ body.training-session-mode #topbar-session-save-btn { display: inline-flex !impo
 }
 
 /* ── Drill Library card (beta) ─────────────────────────────────────────────
-   A third action alongside New Drill and New Session. The row is a two-up
-   grid; with the library card present it becomes three-up, and the existing
-   720px query still collapses all of them to one column. */
-.training-actions.has-lib { grid-template-columns: repeat(3, 1fr); }
+   A fourth action alongside New Drill, New Rondo and New Session.
+
+   Three cards sit in a three-up row. The library card makes four, and four
+   across is worse than four in a block: each card carries a 16:8 illustration
+   that stops reading at about 230px, which is what a quarter of this column
+   comes to on a laptop. So the row the library joins is 2x2, not four-up.
+   Below 1100px everything is two-up, and the existing 720px query still
+   collapses all of them to one column. */
+.training-actions.has-lib { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 1100px) {
-  .training-actions.has-lib { grid-template-columns: 1fr 1fr; }
+  .training-actions { grid-template-columns: 1fr 1fr; }
 }
 
 /* The other two cards are <button>; this one is an <a> because it opens a
    page, so it needs the text-level defaults knocked back. */
 a.training-action-card-lib { text-decoration: none; color: inherit; display: block; }
 
-.training-beta-tag {
-  display: inline-block; vertical-align: 2px; margin-left: 7px;
-  font-size: 9px; font-weight: 800; letter-spacing: 0.08em;
-  color: #0d1a12; background: var(--accent);
-  padding: 2px 6px; border-radius: 4px;
-}
+/* Shape and colour come from .tag-new in styles.css; only the gap to the
+   title it follows is local. */
+.training-beta-tag { margin-left: 7px; }
+/* Same pill, pushed to the far end of the library link's flex row.
+   .drill-lib-text does not grow, so without margin-left:auto the pill sits
+   straight up against the subtitle instead of at the edge. */
+.drill-lib-new { flex: 0 0 auto; margin-left: auto; }
 
 /* ── Drill Library promo ──────────────────────────────────────────────── */
 .library-promo-card { max-width: 440px; }
@@ -1044,6 +1052,29 @@ a.training-action-card-lib { text-decoration: none; color: inherit; display: blo
    out a drill is exactly who wants to see how someone else built the same
    one. Permanent, because the promo is capped at three showings and this is
    what remains after it. */
+.drill-lib-link {
+  display: flex; align-items: center; gap: 10px;
+  margin: 12px 12px 0; padding: 10px 12px;
+  border-radius: 10px; text-decoration: none; color: var(--text);
+  background: linear-gradient(135deg, rgba(52,211,153,0.15), rgba(52,211,153,0.05));
+  border: 1px solid rgba(52,211,153,0.4);
+  transition: all .15s;
+}
+.drill-lib-link:hover {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(52,211,153,0.24), rgba(52,211,153,0.09));
+}
+.drill-lib-ico {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(52,211,153,0.18); color: var(--accent);
+}
+.drill-lib-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.drill-lib-text strong { font-size: 12.5px; font-weight: 700; }
+.drill-lib-text span {
+  font-size: 10.5px; color: var(--text-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 
 /* Signed out there is nothing to share, so the pill goes — this beats the
    mode rules above because it is both later and more specific. */
@@ -1184,7 +1215,7 @@ html[data-theme="paper"] .drill-insert-btn-danger .drill-insert-icon { color: in
 /* Near-black type on the dark theme's bright emerald is right; on the paper
    green it lands under AA. --on-accent is the token for type that sits ON the
    accent, and it is what every other green button in the theme already uses. */
-html[data-theme="paper"] .topbar-drill-save-btn,
+html[data-theme="paper"] .topbar-drill-save-btn { color: var(--on-accent); }
 
 /* ── Session builder ─────────────────────────────────────────────────────── */
 html[data-theme="paper"] .session-drill-card,
@@ -1208,8 +1239,180 @@ html[data-theme="paper"] .library-promo-chip {
   background: var(--accent-subtle);
   border-color: rgba(57, 124, 76, 0.30);
 }
+html[data-theme="paper"] .drill-lib-link {
+  background: linear-gradient(135deg, rgba(57, 124, 76, 0.14), rgba(57, 124, 76, 0.05));
+  border-color: rgba(57, 124, 76, 0.38);
+}
+html[data-theme="paper"] .drill-lib-link:hover {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(57, 124, 76, 0.22), rgba(57, 124, 76, 0.09));
+}
+html[data-theme="paper"] .drill-lib-ico {
+  background: rgba(57, 124, 76, 0.16);
+  color: var(--accent-ink);
+}
 /* The equipment readout reused the emerald wash for the same reason as the
    chips above. */
 html[data-theme="paper"] .drill-equipment-readout {
   border-color: rgba(57, 124, 76, 0.30);
 }
+
+
+/* ── Rondo setup dialog ───────────────────────────────────────────────────
+   Borrows the drill picker's overlay and card so there is one modal shape in
+   this shell rather than two that nearly match. Everything below is the
+   inside of that card. */
+/* Above the feedback bubble (z 500), which is fixed to the bottom-right and
+   otherwise sits on top of the Create button — on a narrow screen the two
+   land in the same corner and the bubble covers it. Raising the overlay puts
+   the bubble behind the dim backdrop, where anything outside a modal belongs
+   while the modal is up. */
+.rondo-overlay {
+  /* Meaningful now that the dialog sits at body level — nested in
+     #training-shell (z-index 50, a stacking context) this did nothing. */
+  z-index: 600;
+}
+.rondo-overlay .rondo-card { max-width: 620px; }
+.rondo-card:focus { outline: none; }
+
+.rondo-body {
+  display: grid; grid-template-columns: 196px 1fr; gap: var(--space-5);
+  padding: var(--space-5); align-items: start;
+  /* The scrolling part of the modal. min-height:0 is what lets a flex child
+     actually shrink below its content and hand the overflow to this box
+     rather than pushing the footer off the card. */
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+}
+
+/* The preview is the point of the dialog, so it gets the left column to
+   itself and holds its square whatever the fields do on the right. */
+.rondo-preview-wrap {
+  display: flex; flex-direction: column; gap: var(--space-2); align-items: center;
+  /* width:100% because the SVG inside no longer has an intrinsic size — it
+     sizes itself to the frame. Without this the wrap shrink-to-fits around a
+     box that is itself sizing off the wrap, and the whole preview collapsed
+     to 59px in the single-column layout. */
+  width: 100%;
+}
+/* A frame, not a surface: the SVG inside paints its own grass at the chosen
+   pitch's real proportions and letterboxes within this square. The square is
+   fixed on purpose — letting the frame follow each pitch's aspect ratio made
+   the whole dialog jump in height on every tap of a pitch chip. */
+.rondo-preview {
+  width: 100%; aspect-ratio: 1; border-radius: 12px;
+  background: transparent; border: 1px solid rgba(255,255,255,0.07);
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.rondo-preview svg {
+  display: block; max-width: 100%; max-height: 100%;
+  width: auto; height: auto; border-radius: 6px;
+}
+.rondo-score {
+  font-size: 19px; font-weight: 800; color: var(--text);
+  letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
+}
+
+/* One vertical rhythm, two steps.
+   --space-5 separates BLOCKS (the counts, each labelled chip group, the
+   toggle); --space-3 separates the rows inside the counts block; --space-2
+   separates a group's label from its own chips. Before this the gaps were
+   12px everywhere, so a label sat as far from its chips as one group sat
+   from the next, and nothing read as belonging to anything. */
+.rondo-fields { display: flex; flex-direction: column; gap: var(--space-5); }
+.rondo-counts { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.rondo-field {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+}
+.rondo-field-label { font-size: 13px; font-weight: 600; color: var(--text); }
+
+/* One pill holding both buttons and the number, so a stepper reads as a
+   single control rather than three things that happen to be adjacent. */
+.rondo-stepper {
+  display: inline-flex; align-items: center;
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 9px;
+}
+.rondo-stepper button {
+  width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  background: none; border: none; cursor: pointer; padding: 0;
+  color: var(--text-muted); font-size: 15px; font-weight: 700; font-family: inherit;
+  transition: color 0.14s;
+}
+.rondo-stepper button:hover:not(:disabled) { color: var(--accent); }
+.rondo-stepper button:disabled { opacity: 0.3; cursor: default; }
+.rondo-stepper output {
+  min-width: 26px; text-align: center;
+  font-size: 14px; font-weight: 800; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.rondo-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.rondo-group-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.rondo-choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.rondo-choice {
+  padding: 7px 11px; border-radius: 8px;
+  background: var(--panel2); border: 1px solid var(--border);
+  color: var(--text-muted); font-family: inherit; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: color 0.14s, border-color 0.14s, background 0.14s;
+}
+.rondo-choice:hover { color: var(--text); border-color: var(--text-dim); }
+.rondo-choice.on {
+  /* Selected in this app is ink, not a hue — same as .pitch-opt.active and
+     .kit-tab.active. Inverts with the theme because both ends are tokens. */
+  background: var(--text); color: var(--bg); border-color: var(--text);
+  font-weight: 700;
+}
+
+.rondo-footer {
+  display: flex; justify-content: flex-end; gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  /* Never shrinks and never scrolls away: .drill-picker-card caps at 80vh
+     with overflow:hidden, so on a short or narrow window the two buttons were
+     not below a scroll — they were CLIPPED OFF the card, and the dialog's
+     primary action could not be reached at all. The body scrolls instead. */
+  flex: 0 0 auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rondo-stepper button, .rondo-choice { transition: none; }
+}
+
+/* Stacked on a phone: 196px of preview beside the fields leaves neither
+   enough room, and the preview is worth more at full width than half. */
+@media (max-width: 560px) {
+  .rondo-body { grid-template-columns: 1fr; }
+  .rondo-preview-wrap { max-width: 220px; margin: 0 auto; }
+}
+
+/* Paper keeps the same shapes; only the borrowed greys need restating, the
+   way the drill picker does immediately above. */
+html[data-theme="paper"] .rondo-preview { border-color: var(--border); }
+html[data-theme="paper"] .rondo-stepper,
+html[data-theme="paper"] .rondo-choice { border-color: var(--border); }
+
+/* The numbers toggle uses the system's .toggle-row / .toggle-switch (see
+   styles.css). Only the row spacing is local: inside the dialog it sits in
+   the same column as the chip groups, not in a panel field list. */
+.rondo-toggle-row { /* a block in the same rhythm — no nudge needed */ }
+
+
+/* Colour chips carry a dot of the grass they set — the name alone makes you
+   read before you can choose. */
+.rondo-swatch-choice { display: inline-flex; align-items: center; gap: var(--space-2); }
+.rondo-swatch {
+  width: 11px; height: 11px; border-radius: 50%; flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), 0.28);
+}
+
+/* The pitch chip carries the Pitch panel's own thumbnail, so the choice is
+   made on the shape rather than on the words. currentColor means the glyph
+   inherits the chip's text colour and inverts with it when selected. */
+.rondo-pitch-choice { display: inline-flex; align-items: center; gap: var(--space-2); }
+.rondo-pitch-thumb {
+  width: 20px; height: 15px; flex: 0 0 auto;
+  color: currentColor; opacity: 0.85;
+}
+.rondo-choice.on .rondo-pitch-thumb { opacity: 1; }

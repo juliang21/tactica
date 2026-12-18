@@ -1624,6 +1624,42 @@ const FEATURE_CONFIGS_TRAINING = [
     { label: 'Picked in flyout', action: 'feature_ball_style', metaKey: 'style', filterFn: a => inMode('training')(a) && a.meta && a.meta.source === 'flyout' },
     { label: 'Restyled in panel', action: 'feature_ball_style', metaKey: 'style', filterFn: a => inMode('training')(a) && a.meta && a.meta.restyled === true },
   ]},
+  // ── Quick Rondo Creator ──────────────────────────────────────────────────
+  // Opened vs Created is the whole point of the first two rows: the dialog
+  // asks six questions before it builds anything, so the gap between them is
+  // the cost of asking. Everything below breaks the created rondos down by
+  // what was actually picked — which is how we find out whether an option
+  // earned its place (the same test the Ghost ball is under above).
+  //
+  // metaKey is NOT used here: renderFeatureCard ignores it and only prints
+  // sessions/coaches/events, so a breakdown has to be one filterFn per value.
+  // Counts start at zero on ship day — there is no backfill.
+  { label: 'Quick Rondo Creator', isGroup: true, children: [
+    { label: 'Setup Opened', action: 'training_rondo_opened', metaKey: null },
+    { label: 'Rondo Created', action: 'training_rondo_created', metaKey: null },
+    // Pitch. 'plain' is the default, so rows that never move off it say the
+    // other three are decoration.
+    { label: 'Pitch \u2014 Plain', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && (a.meta.pitch || 'plain') === 'plain' },
+    { label: 'Pitch \u2014 Middle third', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.pitch === 'middle' },
+    { label: 'Pitch \u2014 Half pitch', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.pitch === 'half' },
+    { label: 'Pitch \u2014 Full pitch', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.pitch === 'full' },
+    // Area
+    { label: 'Area \u2014 Square', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && (a.meta.area || 'square') === 'square' },
+    { label: 'Area \u2014 Two sides', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.area === 'halves' },
+    { label: 'Area \u2014 Four quadrants', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.area === 'quadrants' },
+    // Jokers. 'none' is written by training.js when the count is 0, so these
+    // four partition every created rondo and should sum to Rondo Created.
+    { label: 'Jokers \u2014 None', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.jokerRule === 'none' },
+    { label: 'Jokers \u2014 Inside', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.jokerRule === 'inside' },
+    { label: 'Jokers \u2014 On the edges', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.jokerRule === 'edges' },
+    { label: 'Jokers \u2014 In the corners', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.jokerRule === 'corners' },
+    // Colour
+    { label: 'Colour \u2014 Default', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && (a.meta.colour || 'default') === 'default' },
+    { label: 'Colour \u2014 Black', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.colour === 'black' },
+    { label: 'Colour \u2014 White', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.colour === 'white' },
+    // numbers is logged as 1/0, not true/false.
+    { label: 'Numbered players \u2014 off', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.numbers === 0 },
+  ]},
   { label: 'Animation', isGroup: true, children: [
     { label: 'Add Step', action: 'feature_animation', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.trigger === 'add_step' },
     { label: 'Play', action: 'feature_animation', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.trigger === 'play' },

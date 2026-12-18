@@ -7,7 +7,7 @@ import * as S from '../state.js';
 // link-time error, and a returning coach can briefly hold a cached analytics.js
 // that predates suppressEditTracking. This way the bar still loads.
 import * as A from '../analytics.js';
-import { t } from '../i18n.js?v=30';   // same ?v everywhere — i18n is stateful
+import { t } from '../i18n.js?v=37';   // same ?v everywhere — i18n is stateful
 // An experiment, and deliberately a reversible one: the rail's 210px is the
 // single biggest thing standing between the coach and the pitch, and a
 // one-column floating bar of grouped icons hands almost all of it back.
@@ -1036,17 +1036,23 @@ function addRailLabels() {
     if (!txt) return;
     const s = document.createElement('span');
     s.className = 'fb-label';
-    // Resolved through t(), not just tagged for applyI18n. The bar is built
-    // from a dynamic import, which lands AFTER the language pack has loaded
-    // and applyI18n has already swept the document — so a span tagged and
-    // left at its English default never gets a second pass. On a cold load
-    // in Japanese that showed nine English labels under Japanese tooltips,
-    // with only Undo and Clear All right, because those two read their text
-    // from markup applyI18n had already translated in place.
+    // Resolved here, and never tagged data-i18n. The bar is built from a
+    // dynamic import, which lands AFTER the language pack has loaded and
+    // applyI18n has already swept the document — so a span tagged and left
+    // at its English default never gets a second pass. On a cold load in
+    // Japanese that showed nine English labels under Japanese tooltips, with
+    // only Undo and Clear All right, because those two read their text from
+    // markup applyI18n had already translated in place.
     //
-    // The data-i18n attribute still goes on, for every LATER switch.
-    s.textContent = (b.dataset.tipKey && t(b.dataset.tipKey, txt)) || txt;
-    if (b.dataset.tipKey) s.setAttribute('data-i18n', b.dataset.tipKey);
+    // Later switches are paintRailLabels()' job rather than applyI18n's,
+    // because the rail does not always want the string the rest of the app
+    // uses — see railText. Two writers on one span would mean the longer
+    // word landing back on top of the short one on every switch.
+    // dataset.fbFallback keeps the English the button was built with, so a
+    // repaint never has to go back to the button to find it.
+    s.dataset.fbKey = b.dataset.tipKey || '';
+    s.dataset.fbFallback = txt;
+    s.textContent = railText(b.dataset.tipKey, txt);
     b.appendChild(s);
   });
   sizeRailLabels();
@@ -1066,7 +1072,42 @@ function addRailLabels() {
   // The pack for a non-English language lands after the bar is built, and
   // on some paths applyI18n runs before the span it wants is in the DOM.
   // This is the belt to the observer's braces.
-  window.addEventListener('tactica:langchange', sizeRailLabels);
+  window.addEventListener('tactica:langchange', () => { paintRailLabels(); sizeRailLabels(); });
+}
+
+// The word under an icon, which is not always the word the rest of the app
+// uses for the same thing.
+//
+// A 48px button is a harder constraint than any other place a string lands,
+// and three of the rail's eleven names are shared with screens that have
+// room: ui.highlight also labels the Highlight toggle in the marker panel,
+// and tool.clear-all also labels the mobile toolbar's button. Shortening the
+// translation itself to fit the rail would shrink the word on those screens
+// too, where nothing is wrong with the long one — and German's "Fokus" would
+// be plainly WRONG on a toggle that means hervorheben.
+//
+// So a language may add "<key>.rail" with a short form, and the rail prefers
+// it. Nothing else reads those keys. A language that needs no exception adds
+// nothing and gets the ordinary string, which is every key in English,
+// Spanish, Portuguese, French, Turkish, Arabic and Korean.
+//
+// fb.group.* keys are not in this scheme: they belong to the rail alone, so
+// where one is too long it is shortened in place rather than shadowed.
+function railText(key, fallback) {
+  if (!key) return fallback;
+  return t(key + '.rail', '') || t(key, fallback);
+}
+
+// Re-resolve every label against the language now in force. Runs on switches,
+// where applyI18n used to do it; see addRailLabels for why it cannot.
+function paintRailLabels() {
+  if (!_bar) return;
+  _bar.querySelectorAll('.fb-label').forEach(s => {
+    const txt = railText(s.dataset.fbKey, s.dataset.fbFallback || s.textContent);
+    // Guarded because every write here wakes the MutationObserver that calls
+    // sizeRailLabels, and a switch that changes nothing should cost nothing.
+    if (txt && txt !== s.textContent) s.textContent = txt;
+  });
 }
 
 const LABEL_BTN = 48;   // button width once a word sits under the icon

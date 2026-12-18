@@ -3,7 +3,7 @@ import { rebuildPitch, fitPitchToViewport } from './pitch.js';
 import { deselect, switchTab, select, makeDraggable, applyTransform } from './interaction.js';
 import { trackModeSwitch, trackElementInserted } from './analytics.js';
 import { addPlayer, addBall, addCone, addReferee, addArrow, addShadow, addSpotlight, addVision, addTextBox, addHeadline, addTag } from './elements.js';
-import { activateMode } from './core/mode-registry.js?v=3';
+import { activateMode } from './core/mode-registry.js?v=4';
 import { initPlayerDetection, clearDetections } from './detect.js?v=16';
 
 // ─── Trigger file picker ──────────────────────────────────────────────────────

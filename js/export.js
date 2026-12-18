@@ -2,7 +2,8 @@ import * as S from './state.js';
 import { deselectVisual, select } from './interaction.js';
 import { trackExportClicked, trackExportCompleted } from './analytics.js';
 import { canAccess } from './subscription.js';
-import { t } from './i18n.js?v=30';   // same ?v everywhere — i18n is stateful
+import { t } from './i18n.js?v=37';   // same ?v everywhere — i18n is stateful
+import { arrowWidthOf } from './arrow-style.js';
 
 // Helper: word-wrap text for canvas rendering
 function wrapCanvasText(ctx, content, maxW) {
@@ -607,7 +608,7 @@ function renderOverlays(ctx, W, H, SCALE, canvas, prevSelected, onDone) {
     const line = g.querySelector('.arrow-line');
     const col = line?.getAttribute('stroke') || S.ARROW_STYLES[aType]?.color || '#f9a84f';
     const lineDash = line?.getAttribute('stroke-dasharray') || '';
-    const lineW = parseFloat(g.dataset.arrowWidth || '2.5');
+    const lineW = arrowWidthOf(g);
     const headScale = parseFloat(g.dataset.arrowHeadScale || '1') || 1;
     const hasMarker = aType !== 'line' && line?.getAttribute('marker-end') !== '';
 

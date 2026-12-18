@@ -1,6 +1,6 @@
 import * as S from './state.js';
 import { deselect, deleteSelected, switchTab, select, applyTransform, updateArrowVisual, arrowControlPoint, registerDeselect, showFreeformHandles, registerRewrap, registerHeadlineRewrap, registerVisionUpdate, registerMarkerRimUpdate, registerFreeformUpdate, registerMotionUpdate, registerTagReposition, registerLinkUpdate, registerShadowLabelUpdate, registerZonePanelSync, registerDragEnd, makeDraggable, registerSelectTracker, registerSelectTeamContext, startMarquee, updateMarquee, endMarquee, cleanupMarquee, forEachSelected, isPointInSelectionBounds, beginGroupDrag } from './interaction.js';
-import { addPlayer, addReferee, addBall, setBallStyle as paintBall, addCone, addSmallGoal, addDiscCone, addArrow, addShadow, addMarker, updateMarkerRim, addSpotlight, addTextBox, updateTextBoxBg, rewrapTextBox, addHeadline, rewrapHeadline, openHeadlineEdit, addVision, updateVisionPolygon, addFreeformZone, updateFreeformPath, addMotion, updateMotionVisual, updatePlayerArms, addTag, openTagEdit, repositionTag, addLink, updateLink, updateAllLinks, addPair, addFreePair, updatePair, updateAllPairs, addNetZone, addFreeNetZone, updateNetZone, updateAllNetZones, updateShadowLabel, addImage, addZoom, addLadder, updateLadder, addPole, addHoop, addMannequin, updatePoleColor, updateHoopColor, updateMannequinColor } from './elements.js';
+import { spawnRatio, addPlayer, addReferee, addBall, setBallStyle as paintBall, addCone, addSmallGoal, addDiscCone, addArrow, addShadow, addMarker, updateMarkerRim, addSpotlight, addTextBox, updateTextBoxBg, rewrapTextBox, addHeadline, rewrapHeadline, openHeadlineEdit, addVision, updateVisionPolygon, addFreeformZone, updateFreeformPath, addMotion, updateMotionVisual, updatePlayerArms, addTag, openTagEdit, repositionTag, addLink, updateLink, updateAllLinks, addPair, addFreePair, updatePair, updateAllPairs, addNetZone, addFreeNetZone, updateNetZone, updateAllNetZones, updateShadowLabel, addImage, addZoom, addLadder, updateLadder, addPole, addHoop, addMannequin, updatePoleColor, updateHoopColor, updateMannequinColor } from './elements.js';
 import { setTool, setArrowType, selectTeamContext, applyKit, applyColor, placeFormation,
          liveUpdateNumber, confirmNumber, adjustPlayerNumber, liveUpdateName, confirmName,
          applyNameSize, applyNameColor, applyNameBg, updatePlayerNameBg,
@@ -19,13 +19,14 @@ import { setTool, setArrowType, selectTeamContext, applyKit, applyColor, placeFo
          applyImageCrop, applyImageOpacity,
          applyZoomFactor, applyZoomSize, applyZoomRing,
          applyLadderRungs, applyLadderColor, applyPoleColor, applyHoopColor, applyMannequinColor,
-         applySize, applyRotation, clearAll, getOrCreateMarker } from './ui.js';
+         applySize, applyRotation, clearAll } from './ui.js';
+import { getOrCreateMarker, arrowWidthOf } from './arrow-style.js';
 import { setPitch, setPitchColor, setPitchOpt, setPitchVisual, togglePitchFlip, updatePitchFromToggles, setPitchLineColor, toggleStripes, rebuildPitch, fitPitchToViewport } from './pitch.js';
-import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=32';
+import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=33';
 import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=19';
 import { findPlayerAt, detectAt, flashDetection, isDetectionReady, getDetections } from './detect.js?v=16';
 import { trackElementInserted, trackModeSwitch, trackElementEdited, trackElementDragged, trackToolActivated, trackSignIn, registerAnalysisTracker, suppressEditTracking } from './analytics.js';
-import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAnalysis, listAnalyses, getCurrentId, clearCurrentId, formatDate, quickSave, migrateLocalToCloud, captureState, generateThumbnail, listFolders, createFolder, renameFolder, deleteFolder, moveAnalysisToFolder } from './storage.js?v=1';
+import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAnalysis, listAnalyses, getCurrentId, clearCurrentId, formatDate, quickSave, migrateLocalToCloud, captureState, generateThumbnail, listFolders, createFolder, renameFolder, deleteFolder, moveAnalysisToFolder } from './storage.js?v=2';
 import { onAuthChange, getCurrentUser } from './auth.js';
 // access-check.js kept for future reactivation (Turkey/email blocking disabled)
 // import { shouldBlockUser, shouldBlockAnonymous, showMaintenanceOverlay, isBlockedEmail } from './access-check.js';
@@ -37,14 +38,14 @@ import './features/zoom.js?v=20';
 import './features/notes.js';
 import './features/theme-feedback.js';
 import { maybeInviteNewUX } from './features/newux-invite.js?v=6';
-import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=7';
+import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=8';
 import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
-import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=3';
+import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=4';
 import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
-import { trainingMode } from './modes/training/config.js';
+import { trainingMode } from './modes/training/config.js?v=1';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=30';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=37';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -3690,13 +3691,18 @@ window.setArrowAsDefault = function() {
   const el = S.selectedEl;
   if (!el || el.dataset.type !== 'arrow') return;
   const line = el.querySelector('.arrow-line');
+  const k = spawnRatio('arrow') || 1;
   const def = {
     type: el.dataset.arrowType || 'run',
     color: el.dataset.arrowColor || line?.getAttribute('stroke') || '#FFFFFF',
     dashStyle: el.dataset.arrowDashStyle || 'solid',
-    width: el.dataset.arrowWidth || line?.getAttribute('stroke-width') || '2.5',
+    // Sizes are stored in BOARD units. An arrow set as the default inside a
+    // drill is already shrunk by the training ratio; saving that number raw
+    // would carry the drill's scale onto the Board the next time, and the
+    // round trip would shrink it again every visit.
+    width: String(+(arrowWidthOf(el, line) / k).toFixed(3)),
     opacity: el.dataset.arrowOpacity || line?.getAttribute('opacity') || '0.95',
-    headScale: el.dataset.arrowHeadScale || '1',
+    headScale: String(+(parseFloat(el.dataset.arrowHeadScale || '1') / k).toFixed(3)),
   };
   try { localStorage.setItem(DEFAULT_ARROW_KEY, JSON.stringify(def)); } catch (e) {}
   S.setArrowType(def.type);   // so the next arrow also starts from this type
@@ -3715,11 +3721,29 @@ function _applyDefaultArrowStyle(arrow) {
   const prev = S.selectedEl;
   S.setSelectedEl(arrow);
   try {
-    if (def.color) applyArrowColor({ dataset: { color: def.color } });
-    if (def.dashStyle) applyArrowStyle(def.dashStyle);
-    if (def.width) applyArrowWidth(def.width);
+    // Colour and dash are NOT touched here. They ARE the arrow type — a Run
+    // is a white dashed line, a Pass a solid amber one — and ARROW_STYLES is
+    // the only thing that gets to say so. Letting a saved default repaint
+    // them made the Arrows group decorative: whatever you picked, you got
+    // red and dashed, because that is what had once been saved.
+    //
+    // Scoping it to the matching type was not enough either: save a red Run
+    // once and every Run is red for good, with no way back short of clearing
+    // storage. "Set as default arrow" now carries size and opacity, which
+    // are taste, and leaves identity to the type.
+    //
+    // float-bar.js has a MutationObserver that re-applies the flyout's pick
+    // after this runs, put there for the same bug. It is now redundant —
+    // nothing here contradicts the type any more — and it never worked, as
+    // applyArrowType only repaints an arrow that is SELECTED, which a
+    // freshly drawn one is not. Left in place rather than removed blind.
+    // Size is taste and does carry across types, but it is stored in board
+    // units, so it takes the current mode's ratio on the way out — exactly
+    // what a fresh spawn gets.
+    const k = spawnRatio('arrow') || 1;
+    if (def.width) applyArrowWidth(String(+(parseFloat(def.width) * k).toFixed(2)));
     if (def.opacity) applyArrowOpacity(def.opacity);
-    if (def.headScale) applyArrowHeadScale(def.headScale);
+    if (def.headScale) applyArrowHeadScale(String(+(parseFloat(def.headScale) * k).toFixed(3)));
   } catch (e) {}
   S.setSelectedEl(prev);
 }
@@ -5585,7 +5609,7 @@ function _copyElementData(el) {
     const line = el.querySelector('.arrow-line');
     data.arrowType = el.dataset.arrowType;
     data.color = line?.getAttribute('stroke'); data.dash = line?.getAttribute('stroke-dasharray') || '';
-    data.width = el.dataset.arrowWidth || '2.5'; data.marker = line?.getAttribute('marker-end') || '';
+    data.width = String(arrowWidthOf(el)); data.marker = line?.getAttribute('marker-end') || '';
     data.dx1 = el.dataset.dx1; data.dy1 = el.dataset.dy1;
     data.dx2 = el.dataset.dx2; data.dy2 = el.dataset.dy2;
     data.curve = el.dataset.curve || '0';
@@ -7668,10 +7692,11 @@ function updateLibraryEntry(user) {
     const row = card.parentElement;
     if (row) row.classList.toggle('has-lib', show);
   }
-  // The builder's right panel used to carry a standing entry too. It is gone
-  // — the panel is for the drill being written, not for browsing someone
-  // else's — so the card above is now the only thing that knows who has the
-  // library. maybeShowLibraryPromo() reads the card for that reason.
+  // The standing entry inside the drill builder. maybeShowLibraryPromo()
+  // reads the session card rather than this, so the two cannot drift apart
+  // if the entry is ever pulled again.
+  const link = document.getElementById('drill-lib-link');
+  if (link) link.style.display = show ? '' : 'none';
 }
 
 onAuthChange(async (user) => {

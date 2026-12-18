@@ -3,6 +3,11 @@ import { deselect, select, switchTab, applyTransform, updateArrowVisual, showArr
 import { addPlayer, rewrapTextBox, rewrapHeadline, updatePlayerArms, repositionTag, applyJerseyStyle, updateAllLinks, updateLadder, updatePoleColor, updateHoopColor, updateMannequinColor } from './elements.js';
 import { trackElementEdited } from './analytics.js';
 import { rebuildPitch } from './pitch.js';
+// Arrow drawing rules live in their own module so the SPAWN path
+// (elements.js) can share them; ui.js is only the EDIT path.
+import { ARROW_BASE_WIDTH, arrowWidthOf, computeArrowDash, getOrCreateMarker } from './arrow-style.js';
+// Re-exported because storage.js and app.js already import it from here.
+export { getOrCreateMarker };
 
 // ─── Tool Selection ───────────────────────────────────────────────────────────
 export function setTool(t) {
@@ -822,35 +827,6 @@ export function confirmColorPicker() {
 }
 
 // ─── Arrow Editing ───────────────────────────────────────────────────────────
-export function getOrCreateMarker(color, scale, ownerSvgArg) {
-  const s = parseFloat(scale);
-  const sFinal = (Number.isFinite(s) && s > 0) ? s : 1;
-  const safeId = 'marker-' + color.replace('#', '') + (sFinal === 1 ? '' : '-s' + Math.round(sFinal * 100));
-  // Add the marker to the SAME SVG the arrow lives in. In image mode the arrow
-  // is on the mini-pitch SVG, not the main one, and url(#…) only resolves
-  // within the same SVG document.
-  const ownerSvg = ownerSvgArg || S.selectedEl?.ownerSVGElement || S.svg;
-  const ownerDefs = ownerSvg.querySelector('defs');
-  if (!ownerDefs) return 'url(#' + safeId + ')';
-  let marker = ownerDefs.querySelector('#' + safeId);
-  if (!marker) {
-    marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
-    marker.setAttribute('id', safeId);
-    marker.setAttribute('viewBox', '0 0 7 6');
-    marker.setAttribute('markerWidth', String(7 * sFinal));
-    marker.setAttribute('markerHeight', String(6 * sFinal));
-    marker.setAttribute('refX', '5.5');
-    marker.setAttribute('refY', '3');
-    marker.setAttribute('orient', 'auto');
-    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-    poly.setAttribute('points', '0 0, 7 3, 0 6');
-    poly.setAttribute('fill', color);
-    marker.appendChild(poly);
-    ownerDefs.appendChild(marker);
-  }
-  return 'url(#' + safeId + ')';
-}
-
 function applyArrowColorValue(color) {
   if (!S.selectedEl || S.selectedEl.dataset.type !== 'arrow') return;
   const line = S.selectedEl.querySelector('.arrow-line');
@@ -871,17 +847,6 @@ export function applyArrowColor(swatchEl) {
   applyArrowColorValue(swatchEl.dataset.color);
 }
 
-// Compute a stroke-dasharray that scales with line width so the pattern stays
-// visible on thick arrows. Ratios match the legacy '6,4' / '2,5' values at
-// stroke=2.5 (the original default width).
-function computeArrowDash(style, width) {
-  const W = parseFloat(width);
-  const w = (Number.isFinite(W) && W > 0) ? W : 2.5;
-  if (style === 'dashed') return (2.4 * w).toFixed(2) + ',' + (1.6 * w).toFixed(2);
-  if (style === 'dotted') return (0.8 * w).toFixed(2) + ',' + (2.0 * w).toFixed(2);
-  return '';
-}
-
 export function applyArrowStyle(style) {
   document.querySelectorAll('.style-btn').forEach(b => b.classList.toggle('active', b.dataset.style === style));
   if (!S.selectedEl || S.selectedEl.dataset.type !== 'arrow') return;
@@ -889,7 +854,7 @@ export function applyArrowStyle(style) {
   const line = S.selectedEl.querySelector('.arrow-line');
   if (!line) return;
   S.selectedEl.dataset.arrowDashStyle = style;
-  const width = S.selectedEl.dataset.arrowWidth || line.getAttribute('stroke-width') || '2.5';
+  const width = arrowWidthOf(S.selectedEl, line);
   const dash = computeArrowDash(style, width);
   if (dash) line.setAttribute('stroke-dasharray', dash);
   else line.removeAttribute('stroke-dasharray');

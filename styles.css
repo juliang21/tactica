@@ -1575,6 +1575,70 @@ input[type=range]::-webkit-slider-thumb {
   text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px;
 }
 
+/* ── Tag: the inline "NEW" pill ──────────────────────────────────────────────
+   Was two copies (.training-beta-tag, .drill-lib-new), both pinned to a
+   literal #0d1a12 ink. That ink was picked against the dark theme's bright
+   --accent; on paper, where --accent drops to #397C4C, it left near-black
+   text on dark green. --on-accent is the token that already means "type that
+   sits ON the accent" and it flips with the theme, so the pair reads in both.
+
+   NOT .badge-new — that name is taken further up this file (line ~266) by the
+   pink corner badge that pins itself to a .tool-btn with position:absolute.
+   Reusing it inherited the absolute positioning and threw this pill into the
+   card's top-right corner. Different job, different name. */
+.tag-new {
+  display: inline-block; vertical-align: 2px;
+  font-size: 9px; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-accent); background: var(--accent);
+  padding: 2px 6px; border-radius: var(--radius-sm);
+}
+
+/* ── Buttons: the two CTA shapes every dialog uses ───────────────────────────
+   Primary is ink: white on dark, black on cream. That falls out of the tokens
+   — --text and --bg swap with the theme — rather than from a hue, which is
+   why the topbar's Save and Export wear the same pair. It is written once
+   here so a new dialog reaches for .btn-primary instead of inventing a green
+   one, which is how the Rondo dialog first shipped.
+
+   The topbar CTAs predate this class and still carry their own copies of
+   these declarations further down the file; they should move onto .btn-primary
+   the next time that area is opened. */
+.btn-primary, .btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: var(--space-2);
+  height: 36px; padding: 0 var(--space-4);
+  border-radius: 999px;
+  font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn-primary {
+  background: var(--text); color: var(--bg);
+  border: 2.5px solid var(--text);
+}
+.btn-primary:hover { background: var(--text-muted); border-color: var(--text-muted); }
+.btn-ghost {
+  background: transparent; color: var(--text-muted);
+  border: 2px solid var(--border);
+  font-weight: 600;
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+.btn-primary:focus-visible, .btn-ghost:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+html[data-theme="paper"] .btn-primary {
+  background: var(--border-strong); color: var(--on-accent);
+  border-color: var(--border-strong);
+}
+html[data-theme="paper"] .btn-primary:hover {
+  background: var(--text-muted); border-color: var(--text-muted);
+}
+html[data-theme="paper"] .btn-ghost { border-color: var(--border-strong); }
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary, .btn-ghost { transition: none; }
+}
+
 /* ── Pitch Toggle Buttons ── */
 .pitch-toggle-row {
   display: flex; gap: 4px;
@@ -6041,14 +6105,17 @@ html[data-bar="float"] .float-bar-btn .tool-label { display: none; }
 
    .has-labels is set by sizeRailLabels(), which sizes the column to fit the
    48px button: 8.5px down to a 7px floor, the first size at which every
-   label fits. Six of the ten get a uniform column that way — English,
-   Arabic and Korean at 8.5, Turkish at 7.5, Spanish and Portuguese at 7.
-   French gets a seventh by exception: nine of its labels sit at 8.5 and the
-   two that do not, Surbrillance and Tout effacer, are written down to 6.5px
-   inline. German, Italian and Japanese do not fit even that and keep the
-   icon-only rail and its tooltips, rather than a rail that has to grow to
-   hold them or a word too small to read. Nothing below applies until the
-   class is on. */
+   label fits. All ten languages now carry words. Nine get a uniform column
+   — English, Arabic, Korean, Italian and Japanese at 8.5, Turkish at 7.5,
+   Spanish, Portuguese and German at 7. French is the exception: nine of its
+   labels sit at 8.5 and the two that do not, Surbrillance and Tout effacer,
+   are written down to 6.5px inline.
+
+   German, Italian and Japanese got there on shorter words rather than
+   smaller ones — see railText() in float-bar.js, which lets a language give
+   the rail its own short form without shrinking the same string on the
+   screens that have room for it. Nothing below applies until the class is
+   on. */
 html[data-bar="float"] .fb-label { display: none; }
 html[data-bar="float"] .float-bar.has-labels { gap: var(--space-2); }
 html[data-bar="float"] .float-bar.has-labels .float-bar-btn {

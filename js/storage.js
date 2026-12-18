@@ -2,7 +2,7 @@
 import * as S from './state.js';
 import { getCurrentUser } from './auth.js';
 import { deselectVisual } from './interaction.js';
-import { getOrCreateMarker } from './ui.js';
+import { getOrCreateMarker, arrowWidthOf } from './arrow-style.js';
 import {
   saveAnalysisToCloud, loadAnalysisFromCloud, listAnalysesFromCloud,
   deleteAnalysisFromCloud, duplicateAnalysisInCloud, migrateLocalToCloud,
@@ -253,7 +253,7 @@ export async function loadAnalysis(id, onReady) {
     const line = g.querySelector('.arrow-line');
     if (!line || aType === 'line') return;
     // Also restore original stroke-width in case arrow was saved while selected
-    const w = g.dataset.arrowWidth || '2.5';
+    const w = arrowWidthOf(g, line);
     line.setAttribute('stroke-width', w);
     const customColor = g.dataset.arrowColor;
     const headScale = g.dataset.arrowHeadScale || '1';

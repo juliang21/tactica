@@ -3,10 +3,10 @@
 // All training state is kept here so the feature stays decoupled.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { captureState } from '../../storage.js?v=1';
+import { captureState } from '../../storage.js?v=2';
 import * as S from '../../state.js';
 import { getCurrentUser } from '../../auth.js';
-import { t, tf } from '../../i18n.js?v=30';   // same ?v as index.html — a different URL would be a SECOND module instance with its own language state
+import { t, tf } from '../../i18n.js?v=37';   // same ?v as index.html — a different URL would be a SECOND module instance with its own language state
 // Same ?v= as app.js so we share ONE firestore.js module instance — otherwise
 // this is a separate instance whose _sessionId is never set, and every training
 // event gets logged with sessionId: null (breaking session-level analytics).
@@ -15,6 +15,11 @@ import {
   saveDrillCloudOrLocal, listDrills, loadDrill, deleteDrill,
   saveSessionCloudOrLocal, listSessions, loadSession, deleteSession,
 } from './training-storage.js';
+import {
+  openRondoSetup, closeRondoSetup, rondoStep, setRondoJokerRule, setRondoArea,
+  setRondoNumbers, setRondoPitch, setRondoColour,
+  rondoLayoutId, applyRondoColour, getRondoConfig, buildRondoBoard,
+} from './rondo.js?v=8';
 
 // ─── Tracking helper ────────────────────────────────────────────────────────
 // Centralises all Training analytics. Force mode='training' so admin always
@@ -121,9 +126,16 @@ async function maybeShowLibraryPromo() {
   try {
     const { getLandingStats } = await import('../../firestore.js?v=11');
     const stats = await getLandingStats();
-    const { label } = promoCountLabel(stats && stats.libraryDrills);
+    const { n: floored, label } = promoCountLabel(stats && stats.libraryDrills);
     const el = document.getElementById('library-promo-count');
     if (el) el.textContent = label;
+    const entryCount = document.querySelector('#drill-lib-link .drill-lib-text span');
+    // One key for the whole sentence rather than a count glued to a phrase —
+    // the two do not sit in the same order in every language.
+    if (entryCount && floored) {
+      entryCount.textContent = tf('lib.panelSubCount', { n: floored }, '{n}+ drills from other coaches');
+      entryCount.removeAttribute('data-i18n');   // the count outranks the plain line
+    }
   } catch (e) {}
 }
 
@@ -311,7 +323,7 @@ async function applyBoardState(state) {
 }
 
 // ─── New Drill ──────────────────────────────────────────────────────────────
-export function startNewDrill() {
+export function startNewDrill(opts = {}) {
   _currentDrill = blankDrill();
   _editingDrillId = null;
   applyDrillToForm(_currentDrill);
@@ -326,10 +338,58 @@ export function startNewDrill() {
     relocatePitchToCanvas();
     // Dynamic import to match applyBoardState and avoid a static cycle.
     const { setPitch } = await import('../../pitch.js');
-    setPitch(DRILL_DEFAULT_LAYOUT, false);
+    setPitch(opts.layout || DRILL_DEFAULT_LAYOUT, false);
     window.switchTab?.('drill');
+    // Anything that wants to PUT something on this board has to wait for the
+    // two lines above: relocating the pitch and switching the layout both
+    // resize the svg, and a rondo laid out against the old width lands
+    // off-centre or off-screen entirely.
+    opts.onReady?.();
   });
   setTimeout(() => drillNameEl()?.focus(), 50);
+}
+
+// ─── Rondo ──────────────────────────────────────────────────────────────────
+// A rondo is a drill, so this is New Drill with the board already laid out:
+// same editor, same save, same library. The only thing the setup dialog adds
+// is the first thirty seconds of clicking.
+export function createRondoFromSetup() {
+  const cfg = getRondoConfig();
+  closeRondoSetup();
+  startNewDrill({
+    // The pitch is chosen before the board exists, so it goes in with the
+    // layout rather than being switched afterwards — setPitch resizes the
+    // svg, and a rondo laid out against the old width lands off-centre.
+    layout: rondoLayoutId(cfg),
+    onReady: () => {
+      applyRondoColour(cfg);
+      const built = buildRondoBoard(cfg);
+      if (!built) return;
+      // The drill's own Players field is what the library card and the
+      // session's running total read, so it has to agree with the board.
+      // Left at blankDrill()'s 10 it would say ten for a 4v2 — a number
+      // nobody typed, contradicting the circles right next to it.
+      const total = cfg.keep + cfg.press + cfg.jokers;
+      const numEl = document.getElementById('drill-num-players');
+      if (numEl) numEl.value = String(total);
+      if (_currentDrill) _currentDrill.numPlayers = total;
+      // A rondo is a small-sided game by definition, so the category is not
+      // a guess — leaving it on Uncategorised made every rondo need the same
+      // correction, and an uncategorised drill is invisible to the library's
+      // filters. Still a plain select: a coach who disagrees changes it.
+      const catEl = document.getElementById('drill-category');
+      if (catEl) { catEl.value = 'ssg'; catEl.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (_currentDrill) _currentDrill.category = 'ssg';
+      // Named for what the coach chose, not what landed: the counts are the
+      // interesting part, and they are what a later "which rondos do coaches
+      // actually build" question will want.
+      track('training_rondo_created', {
+        keep: cfg.keep, press: cfg.press, jokers: cfg.jokers,
+        jokerRule: cfg.jokers > 0 ? cfg.jokerRule : 'none', area: cfg.area,
+        pitch: cfg.pitch, colour: cfg.colour, numbers: cfg.numbers ? 1 : 0,
+      });
+    },
+  });
 }
 
 export function exitDrillEditor() {
@@ -1423,6 +1483,21 @@ window.printSession = printSession;
 
 window.startNewDrill = startNewDrill;
 window.startNewSession = startNewSession;
+// The rondo dialog is driven by inline handlers in the markup, same as every
+// other control in this shell.
+// Wrapped rather than exported straight through: rondo.js is presentation and
+// has no firestore import, and without an open event "created" is a bare count
+// with no denominator — opened minus created is the abandonment, which is the
+// number that says whether the dialog asks too much.
+window.openRondoSetup = () => { track('training_rondo_opened'); openRondoSetup(); };
+window.closeRondoSetup = closeRondoSetup;
+window.rondoStep = rondoStep;
+window.setRondoJokerRule = setRondoJokerRule;
+window.setRondoArea = setRondoArea;
+window.setRondoNumbers = setRondoNumbers;
+window.setRondoPitch = setRondoPitch;
+window.setRondoColour = setRondoColour;
+window.createRondoFromSetup = createRondoFromSetup;
 window.exitDrillEditor = exitDrillEditor;
 window.exitSessionEditor = exitSessionEditor;
 window.saveDrill = saveDrill;

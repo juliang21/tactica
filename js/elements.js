@@ -1,19 +1,66 @@
 import * as S from './state.js';
 import { makeDraggable, select, updateArrowVisual } from './interaction.js';
+import { ARROW_BASE_WIDTH, computeArrowDash, getOrCreateMarker } from './arrow-style.js';
 
-// Session Builder draws a DRILL — a 12x12 rondo square, a third of a pitch —
-// on the same SVG the Tactical Board uses for a full 11v11. Elements sized for
-// eleven-a-side read as giants in a drill, so training spawns them smaller.
-// A size the coach saved as their own default still wins over both.
-const TRAINING_SPAWN_SCALE = { player: 0.62, referee: 0.7, ball: 0.62 };
+// ─── Spawn sizing ────────────────────────────────────────────────────────────
+// Session Builder draws a DRILL — a rondo square, a third of a pitch — on the
+// same SVG the Tactical Board uses for a full 11v11. The drill layout
+// ('plain-h') is 420x280 user units against a full pitch's 700x480, so
+// anything sized for eleven-a-side arrives too big here: a caption becomes a
+// headline, and an arrowhead becomes a dart.
+//
+// ONE ratio, applied to per-type board baselines. Players and referees have
+// shipped at this ratio since training mode existed (0.8 -> 0.62 and
+// 0.9 -> 0.7); it is now written down once instead of being carried in the
+// results.
+//
+// EVERY spawn goes through spawnScale(). A call site that reads
+// getPreferredScale() for itself silently opts out of the correction, which
+// is how arrows, text and the whole equipment rack came to be the only
+// things still spawning at board size inside a drill. New element type? Add
+// a baseline here — not a fresh literal at the call site.
+const TRAINING_RATIO = 0.775;
+
+const BOARD_SPAWN = {
+  player: 0.8, ball: 0.8, referee: 0.9,
+  cone: 1, 'disc-cone': 1, pole: 1, hoop: 1, mannequin: 1,
+  ladder: 1, 'small-goal': 1, textbox: 1, arrow: 1,
+};
+
+// Exceptions to TRAINING_RATIO. Each one needs a reason.
+const TRAINING_SCALE = {
+  // Every ball style is drawn at r=10 against a player's r=12, so at the
+  // common ratio a ball comes out 83% of a player. On a full pitch that
+  // passes as a stylised marker; in a rondo square, where the ball sits
+  // inches from the players, it reads as a second player. 0.42 puts it at
+  // about half a player — what a coach draws by hand. (The honest fix is
+  // the art radius, but that would resize every ball on every saved board.)
+  ball: 0.42,
+};
+
 function isTrainingMode() {
   try { return window.getActiveModeId?.() === 'training'; } catch (e) { return false; }
 }
+
+// What a spawn in the CURRENT mode is multiplied by, relative to the board.
+// Exported because app.js needs it for the saved arrow default, which is
+// captured on one pitch and replayed on another.
+export function spawnRatio(type) {
+  if (!isTrainingMode() || BOARD_SPAWN[type] == null) return 1;
+  if (TRAINING_SCALE[type] != null) return TRAINING_SCALE[type] / BOARD_SPAWN[type];
+  return TRAINING_RATIO;
+}
+
 function spawnScale(type, fallback) {
+  const board = BOARD_SPAWN[type] != null ? BOARD_SPAWN[type] : fallback;
   const saved = window.getPreferredScale?.(type);
-  if (saved != null) return saved;
-  if (isTrainingMode() && TRAINING_SPAWN_SCALE[type] != null) return TRAINING_SPAWN_SCALE[type];
-  return fallback;
+  // A saved size is the coach's taste, captured wherever they set it — almost
+  // always the Board. Taken literally in a drill it reimports the board's
+  // scale and cancels the correction, which is how a ball nudged up on the
+  // Board arrived in a rondo the size of a player. Multiplying keeps the
+  // taste and drops the pitch size.
+  const base = (saved != null) ? saved : board;
+  return +(base * spawnRatio(type)).toFixed(3);
 }
 
 let _refCount = 0;
@@ -353,7 +400,7 @@ export function addDiscCone(x, y, color = 'yellow') {
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.setAttribute('id', id);
   g.dataset.type = 'disc-cone';
-  const _discScale = window.getPreferredScale?.('disc-cone') ?? 1;
+  const _discScale = spawnScale('disc-cone', 1);
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = String(_discScale);
   g.dataset.discColor = color;
   const ns = 'http://www.w3.org/2000/svg';
@@ -417,7 +464,7 @@ export function addPole(x, y, color = 'red') {
   const g = document.createElementNS(ns, 'g');
   g.setAttribute('id', id);
   g.dataset.type = 'pole';
-  const _sc = window.getPreferredScale?.('pole') ?? 1;
+  const _sc = spawnScale('pole', 1);
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = String(_sc);
   g.dataset.rotation = '0'; g.dataset.poleColor = color;
 
@@ -472,7 +519,7 @@ export function addHoop(x, y, color = 'yellow') {
   const g = document.createElementNS(ns, 'g');
   g.setAttribute('id', id);
   g.dataset.type = 'hoop';
-  const _sc = window.getPreferredScale?.('hoop') ?? 1;
+  const _sc = spawnScale('hoop', 1);
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = String(_sc);
   g.dataset.rotation = '0'; g.dataset.hoopColor = color;
 
@@ -529,7 +576,7 @@ export function addMannequin(x, y, color = 'red') {
   const g = document.createElementNS(ns, 'g');
   g.setAttribute('id', id);
   g.dataset.type = 'mannequin';
-  const _sc = window.getPreferredScale?.('mannequin') ?? 1;
+  const _sc = spawnScale('mannequin', 1);
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = String(_sc);
   g.dataset.rotation = '0'; g.dataset.mannequinColor = color;
 
@@ -597,7 +644,7 @@ export function addLadder(x, y) {
   const g = document.createElementNS(ns, 'g');
   g.setAttribute('id', id);
   g.dataset.type = 'ladder';
-  const _ladderScale = window.getPreferredScale?.('ladder') ?? 1;
+  const _ladderScale = spawnScale('ladder', 1);
   g.dataset.cx = x; g.dataset.cy = y;
   g.dataset.scale = String(_ladderScale);
   g.dataset.rotation = '0';
@@ -684,7 +731,7 @@ export function addSmallGoal(x, y) {
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.setAttribute('id', id);
   g.dataset.type = 'small-goal';
-  const _goalScale = window.getPreferredScale?.('small-goal') ?? 1;
+  const _goalScale = spawnScale('small-goal', 1);
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = String(_goalScale);
   const ns = 'http://www.w3.org/2000/svg';
 
@@ -760,7 +807,7 @@ export function addCone(x, y) {
   const id = 'cone-' + S.nextObjectId();
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.setAttribute('id', id); g.dataset.type = 'cone';
-  const _coneScale = window.getPreferredScale?.('cone') ?? 1;
+  const _coneScale = spawnScale('cone', 1);
   g.dataset.cx = x; g.dataset.cy = y; g.dataset.scale = String(_coneScale);
   const ns = 'http://www.w3.org/2000/svg';
 
@@ -807,15 +854,33 @@ export function addArrow(x1, y1, x2, y2, type) {
   g.dataset.curve = '0';
 
   const st = S.ARROW_STYLES[type];
+
+  // Width, dash and head all come from the same number, so an arrow drawn in
+  // a drill is a smaller arrow rather than a board arrow with a dart on the
+  // end. Stored on the element too: the edit panel, the save file and the
+  // PNG exporter all read dataset.arrowWidth, and an arrow that left it
+  // unset was read back as board-width by every one of them.
+  const aScale = spawnScale('arrow', 1);
+  const aWidth = +(ARROW_BASE_WIDTH * aScale).toFixed(2);
+  g.dataset.arrowWidth = String(aWidth);
+  g.dataset.arrowHeadScale = String(aScale);
+
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   line.classList.add('arrow-line');
-  line.setAttribute('stroke', st.color); line.setAttribute('stroke-width','2.5');
+  line.setAttribute('stroke', st.color); line.setAttribute('stroke-width', String(aWidth));
   line.setAttribute('stroke-linecap','round'); line.setAttribute('fill', 'none');
-  if (st.dash) line.setAttribute('stroke-dasharray', st.dash);
   // Track the dash style by name so width changes can re-scale the pattern.
   // Map the legacy presets: '6,4' was always 'dashed', and only 'run' uses one.
   g.dataset.arrowDashStyle = st.dash ? 'dashed' : 'solid';
-  if (st.marker !== 'none') line.setAttribute('marker-end', st.marker);
+  const dash = st.dash ? computeArrowDash('dashed', aWidth) : '';
+  if (dash) { line.setAttribute('stroke-dasharray', dash); g.dataset.arrowDash = dash; }
+  if (st.marker !== 'none') {
+    // At full size the shared markers in the page's own <defs> still serve;
+    // scaled down, the arrow needs a head built to match.
+    line.setAttribute('marker-end', aScale === 1
+      ? st.marker
+      : getOrCreateMarker(st.color, aScale, S.svg));
+  }
   line.setAttribute('opacity','0.95');
   g.dataset.arrowOpacity = '0.95';
 
@@ -841,10 +906,13 @@ export function addTextBox(x, y, text) {
   g.setAttribute('id', id);
   g.dataset.type = 'textbox';
   g.dataset.cx = x; g.dataset.cy = y;
+  // A text box has no scale slider of its own — its size IS the font size, so
+  // the training factor is applied to that rather than to dataset.scale.
+  const _txtScale = spawnScale('textbox', 1);
   g.dataset.scale = '1'; g.dataset.rotation = '0';
-  g.dataset.hw = '60'; g.dataset.hh = '20';
+  g.dataset.hw = String(60 * _txtScale); g.dataset.hh = String(20 * _txtScale);
   g.dataset.textContent = text;
-  g.dataset.textSize = '14';
+  g.dataset.textSize = String(+(14 * _txtScale).toFixed(1));
   g.dataset.textColor = 'rgba(255,255,255,0.9)';
   g.dataset.textBg = 'rgba(0,0,0,0.5)';
   g.dataset.textAlign = 'center';
@@ -856,7 +924,7 @@ export function addTextBox(x, y, text) {
 
   const txt = document.createElementNS(ns, 'text');
   txt.setAttribute('font-family', 'Poppins, sans-serif');
-  txt.setAttribute('font-size', '14');
+  txt.setAttribute('font-size', g.dataset.textSize);
   txt.setAttribute('font-weight', '400');
   txt.setAttribute('fill', 'rgba(255,255,255,0.9)');
   txt.setAttribute('pointer-events', 'none');

@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=231">
+<link rel="stylesheet" href="/styles.css?v=234">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -254,7 +254,7 @@ try {
   document.addEventListener('DOMContentLoaded', window.__syncThemeSwitch);
 })();
 </script>
-<link rel="stylesheet" href="/js/modes/training/training.css?v=31">
+<link rel="stylesheet" href="/js/modes/training/training.css?v=43">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -1161,6 +1161,10 @@ try {
       </div>
     </div>
 
+    <!-- ── RONDO SETUP ──
+         Three questions and a preview. The preview is drawn by rondoLayout(),
+         the same function that lays out the board, so it cannot drift from
+         what pressing Create produces. -->
     <!-- ── LANDING VIEW ── -->
     <div class="training-container" data-training-view="landing">
       <div class="training-hero">
@@ -1179,6 +1183,36 @@ try {
             <span class="training-action-title" data-i18n="sb.newDrill">New Drill</span>
             <span class="training-action-desc" data-i18n="sb.newDrillDesc">Lay out players, cones, ladders and arrows on the pitch. Add objectives and step-by-step animation.</span>
             <span class="training-action-go"><span data-i18n="sb.startDrill">Start a drill</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h9M8 4l4 4-4 4"/></svg></span>
+          </span>
+        </button>
+
+        <!-- A rondo is a drill, so this card sits with New Drill rather than
+             anywhere special: it is the same destination reached with the
+             square already drawn. The art is the 4v2 it builds by default. -->
+        <button class="training-action-card" onclick="openRondoSetup()">
+          <span class="training-action-art">
+            <svg class="ta-pitch" viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A 4v2 rondo: four players round a square, two inside, one joker">
+              <defs><pattern id="tr-r-turf" width="40" height="180" patternUnits="userSpaceOnUse"><rect width="20" height="180" fill="#3a7a38"/><rect x="20" width="20" height="180" fill="#347032"/></pattern></defs>
+              <rect width="360" height="180" fill="url(#tr-r-turf)"/>
+              <rect x="124" y="22" width="112" height="112" rx="3" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.55)" stroke-width="1.6" stroke-dasharray="5,3"/>
+              <text x="128" y="148" font-family="Manrope,system-ui" font-size="15" font-weight="800" fill="rgba(255,255,255,.92)">4v2 +1</text>
+              <circle cx="180" cy="22" r="8" fill="#8B5CF6" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
+              <circle cx="236" cy="78" r="8" fill="#8B5CF6" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
+              <circle cx="180" cy="134" r="8" fill="#8B5CF6" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
+              <circle cx="124" cy="78" r="8" fill="#8B5CF6" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
+              <circle cx="180" cy="62" r="8" fill="#FBBF24" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
+              <circle cx="180" cy="94" r="8" fill="#FBBF24" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
+              <circle cx="212" cy="46" r="8" fill="#EF4444" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
+              <circle cx="180" cy="34" r="4" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="1"/>
+            </svg>
+          </span>
+          <span class="training-action-body">
+            <span class="training-action-chip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="training-action-title"><span data-i18n="rondo.cardTitle">Quick Rondo Creator</span> <span class="tag-new training-beta-tag" data-i18n="lib.new">NEW</span></span>
+            <span class="training-action-desc" data-i18n="rondo.cardDesc">Pick the numbers, where the jokers play and how the area is divided. The square and the players land on the board ready to adjust.</span>
+            <span class="training-action-go"><span data-i18n="rondo.cardGo">Build a Rondo</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h9M8 4l4 4-4 4"/></svg></span>
           </span>
         </button>
 
@@ -1232,7 +1266,7 @@ try {
             <span class="training-action-chip">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>
             </span>
-            <span class="training-action-title"><span data-i18n="ui.drill-library">Drill Library</span> <span class="training-beta-tag" data-i18n="lib.new">NEW</span></span>
+            <span class="training-action-title"><span data-i18n="ui.drill-library">Drill Library</span> <span class="tag-new training-beta-tag" data-i18n="lib.new">NEW</span></span>
             <span class="training-action-desc" data-i18n="lib.cardDesc">Browse drills other coaches have built, watch the animation, and add the ones you like to your own drills.</span>
             <span class="training-action-go"><span data-i18n="lib.browse">Browse the library</span> <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h9M8 4l4 4-4 4"/></svg></span>
           </span>
@@ -1560,6 +1594,24 @@ try {
 
   <!-- ══ TAB: DRILL (Training drill metadata) ══ -->
   <div id="pane-drill" class="tab-pane" style="display:none">
+    <!-- Standing entry to the library, in the builder itself: the moment a
+         coach is laying out a drill is the moment another coach's version of
+         it is worth a look. Hidden until app.js confirms access.
+
+         The NEW pill wears .tag-new now (styles.css) rather than the local
+         copy it used to carry — that copy pinned its ink to a literal #0d1a12,
+         which went near-black-on-dark-green the moment the paper theme dropped
+         --accent to #397C4C. .drill-lib-new is only the position. -->
+    <a class="drill-lib-link" id="drill-lib-link" href="/drills-review.html" target="_blank" rel="noopener" style="display:none">
+      <span class="drill-lib-ico">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>
+      </span>
+      <span class="drill-lib-text">
+        <strong data-i18n="ui.drill-library">Drill Library</strong>
+        <span data-i18n="lib.panelSub">Browse drills from other coaches</span>
+      </span>
+      <span class="tag-new drill-lib-new" data-i18n="lib.new">NEW</span>
+    </a>
     <div class="panel-section">
       <div class="drill-meta-section">
         <label class="drill-meta-label"><span data-i18n="form.drill-name">Drill name</span></label>
@@ -3549,20 +3601,126 @@ try {
   </div>
 </div>
 
-<script type="module" src="/js/i18n.js?v=30"></script>
-<script type="module" src="/js/app.js?v=210"></script>
+<script type="module" src="/js/i18n.js?v=37"></script>
+<script type="module" src="/js/app.js?v=213"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one
   // file and one script tag. It runs after app.js because it is after it in
   // source order and both are modules (deferred, ordered).
   if (document.documentElement.getAttribute('data-bar') === 'float') {
-    const { initFloatBar } = await import('/js/features/float-bar.js?v=53');
+    const { initFloatBar } = await import('/js/features/float-bar.js?v=54');
     const go = () => initFloatBar();
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
     else go();
   }
 </script>
+    <!-- At body level, beside #auth-modal, NOT inside #training-shell. The
+         shell is position:fixed with z-index:50, which makes it a stacking
+         context: anything inside it tops out at 50 against the rest of the
+         page however high its own z-index goes. Nested, this dialog's z-index
+         of 600 was measured against its siblings only, and the feedback
+         bubble (z-index 500, pinned to the body) painted straight over the
+         Create Rondo button at narrow widths — unclickable. -->
+    <div id="rondo-modal" class="drill-picker-overlay rondo-overlay" style="display:none" onclick="if(event.target===this)closeRondoSetup()">
+      <div class="drill-picker-card rondo-card" role="dialog" aria-modal="true" aria-labelledby="rondo-title" tabindex="-1">
+        <header class="drill-picker-header">
+          <h3 id="rondo-title" data-i18n="rondo.title">Set up a Rondo</h3>
+          <button class="drill-picker-close" onclick="closeRondoSetup()" aria-label="Close">&times;</button>
+        </header>
+
+        <div class="rondo-body">
+          <div class="rondo-preview-wrap">
+            <div id="rondo-preview" class="rondo-preview"></div>
+            <div class="rondo-score" id="rondo-score">4v2 +1</div>
+          </div>
+
+          <div class="rondo-fields">
+            <div class="rondo-counts">
+            <div class="rondo-field">
+              <span class="rondo-field-label" data-i18n="rondo.possession">In possession</span>
+              <span class="rondo-stepper">
+                <button type="button" data-rondo-step="keep:-1" onclick="rondoStep('keep',-1)" aria-label="One fewer in possession">&minus;</button>
+                <output data-rondo-value="keep">4</output>
+                <button type="button" data-rondo-step="keep:1" onclick="rondoStep('keep',1)" aria-label="One more in possession">+</button>
+              </span>
+            </div>
+            <div class="rondo-field">
+              <span class="rondo-field-label" data-i18n="rondo.pressing">Pressing</span>
+              <span class="rondo-stepper">
+                <button type="button" data-rondo-step="press:-1" onclick="rondoStep('press',-1)" aria-label="One fewer pressing">&minus;</button>
+                <output data-rondo-value="press">2</output>
+                <button type="button" data-rondo-step="press:1" onclick="rondoStep('press',1)" aria-label="One more pressing">+</button>
+              </span>
+            </div>
+            <div class="rondo-field">
+              <span class="rondo-field-label" data-i18n="rondo.jokers">Jokers</span>
+              <span class="rondo-stepper">
+                <button type="button" data-rondo-step="jokers:-1" onclick="rondoStep('jokers',-1)" aria-label="One fewer joker">&minus;</button>
+                <output data-rondo-value="jokers">1</output>
+                <button type="button" data-rondo-step="jokers:1" onclick="rondoStep('jokers',1)" aria-label="One more joker">+</button>
+              </span>
+            </div>
+            </div>
+
+            <div class="rondo-group" id="rondo-joker-row">
+              <span class="rondo-group-label" data-i18n="rondo.jokersPlay">Jokers play</span>
+              <div class="rondo-choices">
+                <button type="button" class="rondo-choice" data-rondo-joker-rule="inside" onclick="setRondoJokerRule('inside')" data-i18n="rondo.inside">Inside</button>
+                <button type="button" class="rondo-choice" data-rondo-joker-rule="edges" onclick="setRondoJokerRule('edges')" data-i18n="rondo.edges">On the edges</button>
+                <button type="button" class="rondo-choice" data-rondo-joker-rule="corners" onclick="setRondoJokerRule('corners')" data-i18n="rondo.corners">In the corners</button>
+              </div>
+            </div>
+
+            <div class="rondo-group">
+              <span class="rondo-group-label" data-i18n="rondo.area">Area</span>
+              <div class="rondo-choices">
+                <button type="button" class="rondo-choice" data-rondo-area="square" onclick="setRondoArea('square')" data-i18n="rondo.square">Square</button>
+                <button type="button" class="rondo-choice" data-rondo-area="halves" onclick="setRondoArea('halves')" data-i18n="rondo.halves">Two sides</button>
+                <button type="button" class="rondo-choice" data-rondo-area="quadrants" onclick="setRondoArea('quadrants')" data-i18n="rondo.quadrants">Four quadrants</button>
+              </div>
+            </div>
+
+            <div class="rondo-group">
+              <span class="rondo-group-label" data-i18n="rondo.pitch">Pitch</span>
+              <div class="rondo-choices">
+                <button type="button" class="rondo-choice rondo-pitch-choice" data-rondo-pitch="plain" onclick="setRondoPitch('plain')"><span data-i18n="rondo.pitchPlain">Plain</span></button>
+                <button type="button" class="rondo-choice rondo-pitch-choice" data-rondo-pitch="middle" onclick="setRondoPitch('middle')"><span data-i18n="rondo.pitchMiddle">Middle third</span></button>
+                <button type="button" class="rondo-choice rondo-pitch-choice" data-rondo-pitch="half" onclick="setRondoPitch('half')"><span data-i18n="rondo.pitchHalf">Half pitch</span></button>
+                <button type="button" class="rondo-choice rondo-pitch-choice" data-rondo-pitch="full" onclick="setRondoPitch('full')"><span data-i18n="rondo.pitchFull">Full pitch</span></button>
+              </div>
+            </div>
+
+            <div class="rondo-group">
+              <span class="rondo-group-label" data-i18n="rondo.colour">Colour</span>
+              <div class="rondo-choices">
+                <button type="button" class="rondo-choice rondo-swatch-choice" data-rondo-colour="default" onclick="setRondoColour('default')">
+                  <span class="rondo-swatch" style="background:#3a7a38"></span><span data-i18n="rondo.colourDefault">Default</span>
+                </button>
+                <button type="button" class="rondo-choice rondo-swatch-choice" data-rondo-colour="black" onclick="setRondoColour('black')">
+                  <span class="rondo-swatch" style="background:#111111"></span><span data-i18n="rondo.colourBlack">Black</span>
+                </button>
+                <button type="button" class="rondo-choice rondo-swatch-choice" data-rondo-colour="white" onclick="setRondoColour('white')">
+                  <span class="rondo-swatch" style="background:#f5f5f5"></span><span data-i18n="rondo.colourWhite">White</span>
+                </button>
+              </div>
+            </div>
+
+            <label class="toggle-row rondo-toggle-row">
+              <span class="toggle-label" data-i18n="rondo.numbers">Numbered players</span>
+              <input type="checkbox" id="rondo-numbers" checked onchange="setRondoNumbers(this.checked)">
+              <span class="toggle-switch"></span>
+            </label>
+          </div>
+        </div>
+
+        <footer class="rondo-footer">
+          <button type="button" class="btn-ghost" onclick="closeRondoSetup()" data-i18n="ui.cancel">Cancel</button>
+          <button type="button" class="btn-primary" onclick="createRondoFromSetup()" data-i18n="rondo.create">Create Rondo</button>
+        </footer>
+      </div>
+    </div>
+
 </body>
 </html>
 

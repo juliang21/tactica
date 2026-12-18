@@ -96,6 +96,37 @@ const STRINGS = {
     'sb.newSessionDesc': 'Chain several drills into a full session. Warm-up to cool-down, with objectives and player counts.',
     'sb.planSession': 'Plan a session',
     'sb.searchPlaceholder': 'Search drills and sessions by name, category or objective…',
+    // ── Rondo builder ──
+    // "In possession" / "Pressing" rather than Team A / Team B: a coach says
+    // "four keeping it, two pressing", and the dialog should say what they say.
+    'rondo.cardTitle': 'Quick Rondo Creator',
+    'rondo.cardDesc': 'Pick the numbers, where the jokers play and how the area is divided. The square and the players land on the board ready to adjust.',
+    'rondo.cardGo': 'Build a Rondo',
+    'rondo.title': 'Set up a Rondo',
+    'rondo.possession': 'In possession',
+    'rondo.pressing': 'Pressing',
+    'rondo.jokers': 'Jokers',
+    'rondo.jokersPlay': 'Jokers play',
+    'rondo.inside': 'Inside',
+    'rondo.edges': 'On the edges',
+    'rondo.corners': 'In the corners',
+    'rondo.area': 'Area',
+    'rondo.square': 'Square',
+    'rondo.halves': 'Two sides',
+    'rondo.quadrants': 'Four quadrants',
+    'rondo.create': 'Create Rondo',
+    'rondo.numbers': "Numbered players",
+    // Rondo: pitch + grass.
+    'rondo.pitch': 'Pitch',
+    'rondo.pitchPlain': 'Plain',
+    'rondo.pitchMiddle': 'Middle third',
+    'rondo.pitchHalf': 'Half pitch',
+    'rondo.pitchFull': 'Full pitch',
+    'rondo.colour': 'Colour',
+    'rondo.colourDefault': 'Default',
+    'rondo.colourBlack': 'Black',
+    'rondo.colourWhite': 'White',
+
     'sb.myDrills': 'MY DRILLS',
     'sb.mySessions': 'MY SESSIONS',
     'sb.noDrills': 'No drills yet. Click <strong>New Drill</strong> above to create your first one.',
@@ -638,7 +669,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=30`)
+  const p = import(`./i18n/${lang}.js?v=37`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

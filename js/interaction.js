@@ -1,7 +1,8 @@
 import * as S from './state.js';
 import { trackElementSelected } from './analytics.js';
-import { switchTabForMode, getActiveMode } from './core/mode-registry.js?v=3';
-import { t } from './i18n.js?v=30';   // same ?v everywhere — i18n is stateful
+import { switchTabForMode, getActiveMode } from './core/mode-registry.js?v=4';
+import { t } from './i18n.js?v=37';   // same ?v everywhere — i18n is stateful
+import { arrowWidthOf } from './arrow-style.js';
 
 // ─── Element icon for selection panel ─────────────────────────────────────────
 function _getElementIcon(type, el) {
@@ -399,17 +400,57 @@ let _marqueeOrigin = null; // { x, y } in SVG coords
 // Ctrl/Cmd+click multi-select silently loses elements. `_mdSelectEl` remembers
 // the element the mousedown just selected so the echo click can be swallowed.
 let _mdSelectEl = null;
+// Whether the element under a mousedown was already the selection when the
+// press landed — see select(). Only meaningful between that mousedown and
+// the click it produces.
+let _wasSelectedBeforeDown = false;
+
+// The big fills — the ones that cover the bare pitch a click would otherwise
+// land on. Zones (shadow-*), vision cones and freeform shapes all tile space;
+// players, arrows, cones and text do not.
+function isAreaShape(el) {
+  const t = el?.dataset?.type || '';
+  return t.startsWith('shadow') || t === 'vision' || t === 'freeform';
+}
 
 export function select(el, opts = {}) {
   const additive = opts.additive || false;
 
   if (opts._fromDown) {
+    // Was this already the selection BEFORE the press? Every click is
+    // preceded by a mousedown on the same element, and that mousedown
+    // selects it — so by the time the click arrives the element is always
+    // "already selected" and the echo cannot be told apart from a genuine
+    // second click by looking at the selection alone. This is the one moment
+    // where the difference is still visible, so it is recorded here.
+    _wasSelectedBeforeDown = (el === S.selectedEl && S.selectedEls.size <= 1);
     _mdSelectEl = el;                       // remember for the echo click
   } else if (additive && el === _mdSelectEl) {
     _mdSelectEl = null;                      // this click is that echo — ignore it
     return;
   } else {
     _mdSelectEl = null;
+  }
+
+  // Clicking an area shape that is already selected lets it go.
+  //
+  // Everywhere else the gesture for "nothing selected" is a click on bare
+  // pitch, and that is enough — a player covers a circle of it, so there is
+  // always somewhere to click. An area shape is the exception: it IS the
+  // ground. Four quadrants tile the whole square, so inside the drill every
+  // click lands on a zone and the selection cannot be put down. Escape
+  // worked, but a coach dragging players around with a mouse should not have
+  // to reach for the keyboard to stop editing a zone.
+  //
+  // Only on the echo click, never on the mousedown that may open a drag, and
+  // never when the pointer actually moved — finishing a drag on top of the
+  // zone you were dragging must not drop it. dragMoved survives this click:
+  // onDragEnd clears it in a timeout, after the event.
+  if (!additive && !opts._fromDown && !S.dragMoved && _wasSelectedBeforeDown &&
+      el === S.selectedEl && S.selectedEls.size <= 1 && isAreaShape(el)) {
+    _wasSelectedBeforeDown = false;
+    deselect();
+    return;
   }
 
   if (additive) {
@@ -550,7 +591,7 @@ export function select(el, opts = {}) {
     showZoneHandles(el);
   }
   if (type === 'arrow') {
-    const w = parseFloat(el.dataset.arrowWidth || '2.5');
+    const w = arrowWidthOf(el);
     el.querySelector('.arrow-line')?.setAttribute('stroke-width', w + 1.5);
     showArrowHandles(el);
   }
@@ -864,7 +905,7 @@ export function select(el, opts = {}) {
     const aType = el.dataset.arrowType || 'run';
     document.querySelectorAll('#arrow-edit-section .shape-card[data-atype]').forEach(c =>
       c.classList.toggle('active', c.dataset.atype === aType));
-    const w = el.dataset.arrowWidth || '2.5';
+    const w = arrowWidthOf(el);
     document.getElementById('arrow-width-slider').value = w;
     document.getElementById('arrow-width-val').textContent = w;
     const curveVal = el.dataset.curve || '0';
@@ -1075,7 +1116,7 @@ export function deselectVisual(el) {
     if (bg) { bg.removeAttribute('stroke'); bg.removeAttribute('stroke-width'); }
   }
   if (t === 'arrow') {
-    const w = el.dataset.arrowWidth || '2.5';
+    const w = arrowWidthOf(el);
     el.querySelector('.arrow-line')?.setAttribute('stroke-width', w);
   }
   if (t.startsWith('shadow') || t === 'pair') {
@@ -2733,7 +2774,7 @@ function _applySelectHighlight(el) {
     if (type === 'player' || type === 'referee') el.querySelector('circle:not(.hit-area):not(.player-shadow)')?.setAttribute('stroke', 'rgba(79,156,249,0.8)');
   }
   if (type === 'arrow') {
-    const w = parseFloat(el.dataset.arrowWidth || '2.5');
+    const w = arrowWidthOf(el);
     el.querySelector('.arrow-line')?.setAttribute('stroke-width', w + 1.5);
   }
   if (type?.startsWith('shadow')) {
