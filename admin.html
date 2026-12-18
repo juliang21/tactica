@@ -1892,16 +1892,24 @@ function classifyFirstTouch(ft) {
 function renderLanguages(sessions, actions) {
   const el = document.getElementById('language-breakdown');
   if (!el) return;
-  // All ten the app ships, each in its own script, matching the picker in
-  // the app itself. This list had six: pt, ar, ja and ko fell through to the
-  // `|| code` fallback and showed as a bare "pt" / "ko", which reads as a bug
-  // rather than as a language. An unknown code now upper-cases, so a future
-  // locale that lands here still looks deliberate until it gets a name.
+  // All ten the app ships. Latin-script languages keep their own name, the
+  // way the app's own picker writes them — Español, Türkçe — because that is
+  // what a coach recognises and it costs an English reader nothing.
+  //
+  // Non-Latin scripts get their English name instead. A row labelled 한국어
+  // is unreadable to whoever is reading this dashboard, and an unreadable
+  // label is not a label: it cannot be scanned, sorted by eye or said out
+  // loud. The endonym is not thrown away — it moves to the row's tooltip.
+  //
+  // An unknown code upper-cases, so a future locale that lands here still
+  // looks deliberate until someone gives it a name.
   const NAMES = {
     en: 'English', es: 'Español', pt: 'Português', de: 'Deutsch',
-    fr: 'Français', it: 'Italiano', tr: 'Türkçe', ar: 'العربية',
-    ja: '日本語', ko: '한국어',
+    fr: 'Français', it: 'Italiano', tr: 'Türkçe',
+    ar: 'Arabic', ja: 'Japanese', ko: 'Korean',
   };
+  // Shown on hover, so the native name is still one gesture away.
+  const ENDONYM = { ar: 'العربية', ja: '日本語', ko: '한국어' };
   const sess = sessions || [];
   const stamped = sess.filter(s => s.lang);
   const unstamped = sess.length - stamped.length;
@@ -1943,7 +1951,7 @@ function renderLanguages(sessions, actions) {
     const pctBar = Math.round((r.sessions / maxSess) * 100);
     const picked = r.chosen > 0 ? ` &middot; ${r.chosen} picked it` : '';
     html += `<div class="breakdown-bar">
-      <span class="breakdown-label" title="${r.name} (${r.code})">${r.name}</span>
+      <span class="breakdown-label" title="${r.name}${ENDONYM[r.code] ? ' \u2014 ' + ENDONYM[r.code] : ''} (${r.code})">${r.name}</span>
       <div class="breakdown-track"><div class="breakdown-fill" style="width:${pctBar}%"></div></div>
       <span class="breakdown-count">${r.coaches} coach${r.coaches === 1 ? '' : 'es'}</span>
       <span class="breakdown-sessions">${r.sessions} sess &middot; ${share}%${picked}</span>
