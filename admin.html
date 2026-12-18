@@ -213,6 +213,11 @@
     transition: transform 0.1s;
   }
   .ke-slot:hover .ke-dot { transform: translate(-50%, -50%) scale(1.45); }
+  /* Sign-ups per Day wears this same plot in orange. A modifier on the plot
+     rather than a second copy of the .ke-* block: one chart, two colours.
+     The line and area colours are passed to linePlotHTML; only the dot is
+     painted in CSS, so only the dot needs overriding here. */
+  .ke-plot.is-signups .ke-dot { background: #F59E0B; }
   /* Legend that is also the filter. One row above the plot, so identity is
      never carried by colour alone and turning a series off is where you were
      already looking to find out what the colours mean. */
@@ -521,6 +526,10 @@
         <div class="chart-labels" id="ke-labels"></div>
       </div>
     </div>
+    <div class="section" data-sec="languages">
+      <div class="section-header"><span class="icon">&#127760;</span> Languages: What coaches read Táctica in</div>
+      <div id="language-breakdown"></div>
+    </div>
     <div class="section" data-sec="all-coaches">
       <h2 id="users-table-title">All Coaches</h2>
       <div class="table-wrap">
@@ -547,8 +556,12 @@
          range is widened. The caveat is stated in the foot line, not implied. -->
     <div class="section" data-sec="signups-daily">
       <div class="section-header"><span class="icon">&#128197;</span> Sign-ups per Day: New coaches, last 14 days</div>
+      <!-- Same line plot as Key Event Trend on the Overview tab, in orange:
+           sign-ups are a trend, and a trend is a line. The .is-signups
+           modifier only recolours the dot; everything else is the .ke-*
+           chrome, reused rather than redrawn. -->
       <div class="chart-container">
-        <div class="chart-bars" id="signup-day-bars"></div>
+        <div class="ke-plot is-signups" id="signup-day-plot"></div>
         <div class="chart-labels" id="signup-day-labels"></div>
         <div id="signup-day-foot" style="color:#888;font-size:11px;margin-top:10px"></div>
       </div>
@@ -564,10 +577,6 @@
     <div class="section" data-sec="traffic">
       <div class="section-header"><span class="icon">&#128268;</span> Site Traffic (GA4): New-visitor channel mix</div>
       <div id="traffic-sources"></div>
-    </div>
-    <div class="section" data-sec="languages">
-      <div class="section-header"><span class="icon">&#127760;</span> Languages: What coaches read Táctica in</div>
-      <div id="language-breakdown"></div>
     </div>
   </div>
 
@@ -1883,7 +1892,16 @@ function classifyFirstTouch(ft) {
 function renderLanguages(sessions, actions) {
   const el = document.getElementById('language-breakdown');
   if (!el) return;
-  const NAMES = { en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français', it: 'Italiano', tr: 'Türkçe' };
+  // All ten the app ships, each in its own script, matching the picker in
+  // the app itself. This list had six: pt, ar, ja and ko fell through to the
+  // `|| code` fallback and showed as a bare "pt" / "ko", which reads as a bug
+  // rather than as a language. An unknown code now upper-cases, so a future
+  // locale that lands here still looks deliberate until it gets a name.
+  const NAMES = {
+    en: 'English', es: 'Español', pt: 'Português', de: 'Deutsch',
+    fr: 'Français', it: 'Italiano', tr: 'Türkçe', ar: 'العربية',
+    ja: '日本語', ko: '한국어',
+  };
   const sess = sessions || [];
   const stamped = sess.filter(s => s.lang);
   const unstamped = sess.length - stamped.length;
@@ -1906,7 +1924,7 @@ function renderLanguages(sessions, actions) {
     if (s.langSource && s.langSource !== 'detected') e.chosen++;
   });
   const rows = [...byLang.entries()]
-    .map(([code, e]) => ({ code, name: NAMES[code] || code, sessions: e.sessions, coaches: e.coaches.size, chosen: e.chosen }))
+    .map(([code, e]) => ({ code, name: NAMES[code] || String(code).toUpperCase(), sessions: e.sessions, coaches: e.coaches.size, chosen: e.chosen }))
     .sort((a, b) => b.sessions - a.sessions);
 
   const totalSess = stamped.length;
@@ -3052,10 +3070,10 @@ function renderChart(sessions, startStr, endStr) {
 const SIGNUP_DAYS = 14;
 
 function renderSignupsPerDay() {
-  const barsEl = document.getElementById('signup-day-bars');
+  const plotEl = document.getElementById('signup-day-plot');
   const labelsEl = document.getElementById('signup-day-labels');
   const footEl = document.getElementById('signup-day-foot');
-  if (!barsEl || !labelsEl || !footEl) return;
+  if (!plotEl || !labelsEl || !footEl) return;
 
   const excludeMe = document.getElementById('exclude-me')?.checked;
   const adminUids = excludeMe
@@ -3080,14 +3098,17 @@ function renderSignupsPerDay() {
     if (b) b.count++;
   });
 
-  const maxCount = Math.max(1, ...buckets.map(b => b.count));
-  barsEl.innerHTML = buckets.map(b => {
-    const pct = (b.count / maxCount) * 100;
-    const weekday = new Date(b.key + 'T12:00:00').toLocaleDateString('en', { weekday: 'short' });
-    return `<div class="chart-bar${b.count ? '' : ' is-zero'}" style="height:${Math.max(pct, 2)}%">` +
-           `<div class="tooltip">${weekday} ${b.key.slice(5)}: ${b.count} sign-up${b.count === 1 ? '' : 's'}</div>` +
-           `</div>`;
-  }).join('');
+  // A line, like the Key Event Trend it sits across the tabs from: sign-ups
+  // per day is a trend, and the shape between the days is the thing being
+  // read. Bars also had to floor every column at 2% to stay hoverable, which
+  // needed a separate grey for zero so a no-sign-up day did not read as one;
+  // on a line a zero is just a point on the axis and needs no special case.
+  const weekdayOf = k => new Date(k + 'T12:00:00').toLocaleDateString('en', { weekday: 'short' });
+  plotEl.innerHTML = linePlotHTML(buckets.map(b => b.count), {
+    color: '#F59E0B', fill: 'rgba(245,158,11,0.10)',
+    tipFor: (i, v) => `${weekdayOf(buckets[i].key)} ${buckets[i].key.slice(5)}: ` +
+                      `${v} sign-up${v === 1 ? '' : 's'}`,
+  });
   labelsEl.innerHTML = buckets.map(b => `<span>${b.key.slice(8)}</span>`).join('');
 
   const total = buckets.reduce((acc, b) => acc + b.count, 0);
@@ -3398,6 +3419,36 @@ function monotonePath(pts) {
   return d;
 }
 
+// One line plot, two callers. Key Event Trend drew this inline; Sign-ups per
+// Day needed the same picture in a different colour, and a second copy of the
+// svg would have been two charts to keep in step for ever.
+//
+// Geometry sits in a fixed viewBox that stretches to the container, with a
+// non-scaling stroke so the line stays 2px however wide the card gets. Dots
+// and tooltips are HTML in per-day slots rather than svg marks: they do not
+// distort with the stretch, and the hit target becomes the whole column
+// instead of a 7px circle.
+function linePlotHTML(values, { color, fill, tipFor }) {
+  const n = values.length;
+  if (!n) return '';
+  const W = 720, H = 120, PAD_T = 12;
+  const maxCount = Math.max(1, ...values);
+  const xFor = i => (i + 0.5) * (W / n);          // slot centres — matches labels
+  const yFor = c => H - (c / maxCount) * (H - PAD_T);
+  const pts = values.map((v, i) => [xFor(i), yFor(v)]);
+  const line = monotonePath(pts);
+  const area = `${line} L ${pts[n - 1][0].toFixed(1)} ${H} L ${pts[0][0].toFixed(1)} ${H} Z`;
+  const slots = values.map((v, i) =>
+    `<div class="ke-slot"><span class="ke-dot" style="top:${((yFor(v) / H) * 100).toFixed(2)}%"></span>` +
+    `<div class="tooltip">${tipFor(i, v)}</div></div>`).join('');
+  return `
+    <svg class="ke-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <path d="${area}" fill="${fill}"/>
+      <path d="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
+    </svg>
+    <div class="ke-slots">${slots}</div>`;
+}
+
 function renderKeyEventChart(action, days, timestamps, truncated) {
   const label = document.querySelector(`#ke-event option[value="${action}"]`)?.textContent || action;
   const start = new Date(); start.setHours(0, 0, 0, 0);
@@ -3413,37 +3464,16 @@ function renderKeyEventChart(action, days, timestamps, truncated) {
     if (key in buckets) { buckets[key]++; total++; }
   });
   const keys = Object.keys(buckets);
-  const maxCount = Math.max(1, ...keys.map(k => buckets[k]));
-
-  // Geometry in a fixed viewBox; the line svg stretches to the container
-  // (non-scaling stroke keeps it 2px). Dots + tooltips are HTML in per-day
-  // slots so they don't distort and hit-targets stay bigger than the marks.
-  const W = 720, H = 120, PAD_T = 12;
-  const n = keys.length;
-  const xFor = i => (i + 0.5) * (W / n);          // slot centers — matches labels
-  const yFor = c => H - (c / maxCount) * (H - PAD_T);
-  const pts = keys.map((k, i) => [xFor(i), yFor(buckets[k])]);
-  const line = monotonePath(pts);
-  const area = `${line} L ${pts[n - 1][0].toFixed(1)} ${H} L ${pts[0][0].toFixed(1)} ${H} Z`;
 
   const showEvery = days > 14 ? 2 : 1;
-  let slots = '', labels = '';
-  keys.forEach((key, i) => {
-    const count = buckets[key];
-    const dayLabel = key.slice(5);
-    const weekday = new Date(key + 'T12:00:00').toLocaleDateString('en', { weekday: 'short' });
-    const topPct = (yFor(count) / H) * 100;
-    slots += `<div class="ke-slot"><span class="ke-dot" style="top:${topPct.toFixed(2)}%"></span><div class="tooltip">${weekday} ${dayLabel}: ${count} × ${label}</div></div>`;
-    labels += `<span>${i % showEvery === 0 ? dayLabel.slice(3) : ''}</span>`;
-  });
+  const dayName = k => new Date(k + 'T12:00:00').toLocaleDateString('en', { weekday: 'short' });
 
-  document.getElementById('ke-plot').innerHTML = `
-    <svg class="ke-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <path d="${area}" fill="rgba(52,211,153,0.10)"/>
-      <path d="${line}" fill="none" stroke="#34D399" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
-    </svg>
-    <div class="ke-slots">${slots}</div>`;
-  document.getElementById('ke-labels').innerHTML = labels;
+  document.getElementById('ke-plot').innerHTML = linePlotHTML(keys.map(k => buckets[k]), {
+    color: '#34D399', fill: 'rgba(52,211,153,0.10)',
+    tipFor: (i, v) => `${dayName(keys[i])} ${keys[i].slice(5)}: ${v} × ${label}`,
+  });
+  document.getElementById('ke-labels').innerHTML = keys
+    .map((k, i) => `<span>${i % showEvery === 0 ? k.slice(8) : ''}</span>`).join('');
   document.getElementById('ke-total').textContent =
     `${total} in ${days} days${truncated ? ' (truncated at 30k — narrow the range)' : ''}`;
 }
