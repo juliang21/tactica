@@ -7668,11 +7668,10 @@ function updateLibraryEntry(user) {
     const row = card.parentElement;
     if (row) row.classList.toggle('has-lib', show);
   }
-  // The standing entry inside the drill builder. maybeShowLibraryPromo()
-  // reads this to decide whether the promo applies at all, so the two can
-  // never disagree about who has the library.
-  const link = document.getElementById('drill-lib-link');
-  if (link) link.style.display = show ? '' : 'none';
+  // The builder's right panel used to carry a standing entry too. It is gone
+  // — the panel is for the drill being written, not for browsing someone
+  // else's — so the card above is now the only thing that knows who has the
+  // library. maybeShowLibraryPromo() reads the card for that reason.
 }
 
 onAuthChange(async (user) => {

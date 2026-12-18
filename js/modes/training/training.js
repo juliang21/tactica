@@ -95,9 +95,11 @@ function maybeShowWelcome() {
 }
 
 async function maybeShowLibraryPromo() {
-  // The promo only exists where the library does — same element app.js
-  // reveals for the standing entry in the builder.
-  const entry = document.getElementById('drill-lib-link');
+  // The promo only exists where the library does. That used to be read off
+  // the builder's standing entry; with the entry gone it reads the library
+  // card on the session view, which updateLibraryEntry() shows and hides by
+  // the same rule. Without this the promo would never fire again.
+  const entry = document.getElementById('training-library-card');
   if (!entry || entry.style.display === 'none') return;
 
   // Never two modals at once: the first-run welcome owns the first visit.
@@ -119,16 +121,9 @@ async function maybeShowLibraryPromo() {
   try {
     const { getLandingStats } = await import('../../firestore.js?v=11');
     const stats = await getLandingStats();
-    const { n: floored, label } = promoCountLabel(stats && stats.libraryDrills);
+    const { label } = promoCountLabel(stats && stats.libraryDrills);
     const el = document.getElementById('library-promo-count');
     if (el) el.textContent = label;
-    const entryCount = document.querySelector('#drill-lib-link .drill-lib-text span');
-    // One key for the whole sentence rather than a count glued to a phrase —
-    // the two do not sit in the same order in every language.
-    if (entryCount && floored) {
-      entryCount.textContent = tf('lib.panelSubCount', { n: floored }, '{n}+ drills from other coaches');
-      entryCount.removeAttribute('data-i18n');   // the count outranks the plain line
-    }
   } catch (e) {}
 }
 

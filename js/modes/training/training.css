@@ -1044,35 +1044,6 @@ a.training-action-card-lib { text-decoration: none; color: inherit; display: blo
    out a drill is exactly who wants to see how someone else built the same
    one. Permanent, because the promo is capped at three showings and this is
    what remains after it. */
-.drill-lib-link {
-  display: flex; align-items: center; gap: 10px;
-  margin: 12px 12px 0; padding: 10px 12px;
-  border-radius: 10px; text-decoration: none; color: var(--text);
-  background: linear-gradient(135deg, rgba(52,211,153,0.15), rgba(52,211,153,0.05));
-  border: 1px solid rgba(52,211,153,0.4);
-  transition: all .15s;
-}
-.drill-lib-link:hover {
-  border-color: var(--accent);
-  background: linear-gradient(135deg, rgba(52,211,153,0.24), rgba(52,211,153,0.09));
-}
-.drill-lib-ico {
-  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(52,211,153,0.18); color: var(--accent);
-}
-.drill-lib-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.drill-lib-text strong { font-size: 12.5px; font-weight: 700; }
-.drill-lib-text span {
-  font-size: 10.5px; color: var(--text-dim);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.drill-lib-new {
-  flex: 0 0 auto; margin-left: auto;
-  font-size: 9px; font-weight: 800; letter-spacing: .08em;
-  color: #0d1a12; background: var(--accent);
-  padding: 2px 6px; border-radius: 4px;
-}
 
 /* Signed out there is nothing to share, so the pill goes — this beats the
    mode rules above because it is both later and more specific. */
@@ -1214,7 +1185,6 @@ html[data-theme="paper"] .drill-insert-btn-danger .drill-insert-icon { color: in
    green it lands under AA. --on-accent is the token for type that sits ON the
    accent, and it is what every other green button in the theme already uses. */
 html[data-theme="paper"] .topbar-drill-save-btn,
-html[data-theme="paper"] .drill-lib-new { color: var(--on-accent); }
 
 /* ── Session builder ─────────────────────────────────────────────────────── */
 html[data-theme="paper"] .session-drill-card,
@@ -1237,18 +1207,6 @@ html[data-theme="paper"] .library-promo-chip {
   color: var(--accent-ink);
   background: var(--accent-subtle);
   border-color: rgba(57, 124, 76, 0.30);
-}
-html[data-theme="paper"] .drill-lib-link {
-  background: linear-gradient(135deg, rgba(57, 124, 76, 0.14), rgba(57, 124, 76, 0.05));
-  border-color: rgba(57, 124, 76, 0.38);
-}
-html[data-theme="paper"] .drill-lib-link:hover {
-  border-color: var(--accent);
-  background: linear-gradient(135deg, rgba(57, 124, 76, 0.22), rgba(57, 124, 76, 0.09));
-}
-html[data-theme="paper"] .drill-lib-ico {
-  background: rgba(57, 124, 76, 0.16);
-  color: var(--accent-ink);
 }
 /* The equipment readout reused the emerald wash for the same reason as the
    chips above. */
