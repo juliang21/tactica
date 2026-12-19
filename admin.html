@@ -651,6 +651,10 @@
       <div class="section-header"><span class="icon">⭐</span> Review Funnel</div>
       <div class="stats-grid" id="review-funnel-stats"></div>
     </div>
+    <div class="section" data-sec="whatsnew-card">
+      <div class="section-header"><span class="icon">📣</span> What's New Card</div>
+      <div class="stats-grid" id="whatsnew-stats"></div>
+    </div>
     <div class="section" data-sec="rating-dist">
       <div class="section-header"><span class="icon">📊</span> Rating Distribution</div>
       <div id="review-distribution"></div>
@@ -1704,42 +1708,6 @@ const FEATURE_CONFIGS_TRAINING = [
       out += ' Drills saved before this shipped carry no origin and are counted as neither;'
            + ' whether the creator raises total drills is a before/after on the Drills card above, not a number here.';
       return out;
-    },
-  },
-  // ── What's new ───────────────────────────────────────────────────────────
-  // Whether announcing the work is worth doing again. Shown is the
-  // denominator; Continue against the × says whether the card was read or
-  // swatted; the star rows say whether putting the ask here beats waiting
-  // for the 5-session review prompt to come round.
-  //
-  // Lives on the Training tab only because that is where the rondo rows are
-  // and this release led on the rondo. It is an app-wide card, so if a second
-  // release note ships it belongs on Overview instead.
-  { label: "What's new card", isGroup: true, children: [
-    { label: 'Shown', action: 'whatsnew_shown', metaKey: null },
-    { label: 'Continue', action: 'whatsnew_dismissed', metaKey: null, filterFn: a => a.meta && a.meta.how === 'continue' },
-    { label: 'Closed with the X button', action: 'whatsnew_dismissed', metaKey: null, filterFn: a => a.meta && a.meta.how === 'close' },
-    { label: 'Closed with Escape', action: 'whatsnew_dismissed', metaKey: null, filterFn: a => a.meta && a.meta.how === 'escape' },
-    { label: 'Rating started, 4 to 5 stars', action: 'whatsnew_rate_opened', metaKey: null, filterFn: a => a.meta && a.meta.rating >= 4 },
-    { label: 'Rating started, 1 to 3 stars', action: 'whatsnew_rate_opened', metaKey: null, filterFn: a => a.meta && a.meta.rating >= 1 && a.meta.rating <= 3 },
-  ],
-    foot: acts => {
-      const shown = acts.filter(a => a.action === 'whatsnew_shown').length;
-      const rated = acts.filter(a => a.action === 'whatsnew_rate_opened').length;
-      const cont  = acts.filter(a => a.action === 'whatsnew_dismissed' && a.meta && a.meta.how === 'continue').length;
-      if (!shown) return 'Not shown to anyone in this range yet.';
-      // d is always `shown`, and the guard above returns when that is 0,
-      // so the zero branch is unreachable; it is kept so a future caller
-      // cannot divide by zero into the card.
-      const pct = (n, d) => d ? Math.round((n / d) * 100) + '%' : '0%';
-      // Started a rating, NOT submitted one: the stars hand the coach to the
-      // review modal with a rating pre-set, and they can still abandon it
-      // there. review_submitted is the number that counts, on the Reviews tab.
-      return `<strong style="color:#ccc">${shown} shown \u00b7 ${cont} pressed Continue (${pct(cont, shown)})`
-           + ` \u00b7 ${rated} started a rating (${pct(rated, shown)})</strong>.`
-           + ' "Started a rating" means they tapped a star and the review modal opened with it set,'
-           + ' not that they submitted. Submissions are review_submitted, on the Reviews tab.'
-           + ' Once per coach per release: the card is shown once and never again for the same release id.';
     },
   },
   { label: 'Animation', isGroup: true, children: [
@@ -3054,6 +3022,78 @@ function renderReviewsTab(actions) {
   </div>`;
 
   document.getElementById('review-funnel-stats').innerHTML = funnelHTML;
+
+  // ── What's new card ────────────────────────────────────────────
+  // On this tab rather than with the feature rows, because the card is not a
+  // feature of any one mode: it announces the whole release, and the thing it
+  // is ultimately judged on is whether being told produces a review.
+  //
+  // Which is a question only this tab can answer. review_submitted lives here,
+  // and logAction stamps every row with the page load's sessionId, so a review
+  // submitted in the same session as a star tap is a review the card produced.
+  // That join is the entire reason this section is worth more here than it was
+  // as six counters on the Training tab.
+  const wnShown   = (actions || []).filter(a => a.action === 'whatsnew_shown');
+  const wnRated   = (actions || []).filter(a => a.action === 'whatsnew_rate_opened');
+  const wnClosed  = (actions || []).filter(a => a.action === 'whatsnew_dismissed');
+  const how = h => wnClosed.filter(a => a.meta && a.meta.how === h).length;
+  // Sessions in which a star was tapped. A review from one of those sessions
+  // is attributed to the card; anything else is the 5-session review prompt
+  // doing its usual job and must not be claimed here.
+  const ratedSessions = new Set(wnRated.map(a => a.sessionId).filter(Boolean));
+  const fromCard = submitted.filter(a => a.sessionId && ratedSessions.has(a.sessionId));
+  const wnShownCount = wnShown.length;
+  const wnRate = (n, d) => d > 0 ? Math.round((n / d) * 100) : 0;
+  const hiRatings = wnRated.filter(a => a.meta && a.meta.rating >= 4).length;
+
+  let wnHTML = '';
+  if (!wnShownCount) {
+    wnHTML = `<div class="stat-card" style="grid-column: 1 / -1;">
+      <div class="label">What's New Card</div>
+      <div class="sub">Not shown to anyone in this range. The card appears once per
+      coach per release id, and only to accounts more than three days old.</div>
+    </div>`;
+  } else {
+    wnHTML = `
+    <div class="stat-card"><div class="label">Card Shown</div><div class="value">${wnShownCount}</div><div class="sub">once per coach, per release</div></div>
+    <div class="stat-card"><div class="label">Tapped a Star</div><div class="value">${wnRated.length}</div><div class="sub">${wnRate(wnRated.length, wnShownCount)}% of shown · ${hiRatings} at 4★ or more</div></div>
+    <div class="stat-card"><div class="label">Reviews From the Card</div><div class="value">${fromCard.length}</div><div class="sub">${wnRate(fromCard.length, wnRated.length)}% of those who tapped a star</div></div>
+    <div class="stat-card"><div class="label">Pressed Continue</div><div class="value">${how('continue')}</div><div class="sub">${wnRate(how('continue'), wnShownCount)}% · ${how('close')} closed with X, ${how('escape')} with Escape</div></div>
+    <div class="stat-card" style="grid-column: 1 / -1;">
+      <div class="label">What's New Funnel</div>
+      <div class="funnel-visual">
+        <div class="funnel-step">
+          <div class="f-value">${wnShownCount}</div>
+          <div class="f-label">Card Shown</div>
+          <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:100%;background:#34D399"></div></div>
+        </div>
+        <div class="funnel-arrow">→</div>
+        <div class="funnel-step">
+          <div class="f-value">${wnRated.length}</div>
+          <div class="f-label">Tapped a Star</div>
+          <div class="f-rate">${wnRate(wnRated.length, wnShownCount)}% of shown</div>
+          <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:${wnRate(wnRated.length, wnShownCount)}%;background:#FBBF24"></div></div>
+        </div>
+        <div class="funnel-arrow">→</div>
+        <div class="funnel-step">
+          <div class="f-value">${fromCard.length}</div>
+          <div class="f-label">Review Submitted</div>
+          <div class="f-rate">${wnRate(fromCard.length, wnShownCount)}% of shown</div>
+          <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:${wnRate(fromCard.length, wnShownCount)}%;background:#34D399"></div></div>
+        </div>
+      </div>
+      <div class="sub" style="margin-top:10px">
+        A star tap opens the review modal with that rating already set, so the last
+        step is the same submit counted in the funnel above, not a second one.
+        Reviews are attributed by session: submitted in the same page load as the
+        tap. The ${submittedCount - fromCard.length} other review${submittedCount - fromCard.length !== 1 ? 's' : ''}
+        in this range came from the usual prompt. Counts start the day the card
+        shipped; there is no backfill.
+      </div>
+    </div>`;
+  }
+  const wnEl = document.getElementById('whatsnew-stats');
+  if (wnEl) wnEl.innerHTML = wnHTML;
 
   // Rating distribution (5 → 1)
   const ratingCounts = [0, 0, 0, 0, 0]; // index 0 = 1★, index 4 = 5★
