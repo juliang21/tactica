@@ -37,7 +37,8 @@ import './features/bundles.js';
 import './features/zoom.js?v=20';
 import './features/notes.js';
 import './features/theme-feedback.js';
-import { maybeInviteNewUX } from './features/newux-invite.js?v=6';
+import { maybeInviteNewUX } from './features/newux-invite.js?v=7';
+import { maybeShowWhatsNew } from './features/whatsnew.js?v=3';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=8';
 import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=4';
@@ -45,7 +46,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js?v=2';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=37';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=40';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -7830,6 +7831,14 @@ onAuthChange(async (user) => {
     // and the invite stands down if a modal is up, so the order decides which
     // question gets asked when both are due on the same load.
     maybeInviteNewUX(_firstSeen);
+
+    // The release note. Third in the same modal lane and ordered last on
+    // purpose: both of the above own a question worth more than a list of
+    // things we already shipped, and each of the three stands down if it
+    // finds one of the others on screen. It fires at 5s, between the review
+    // modal's 4s and the invite's 7s, so it can see the first and be seen by
+    // the second.
+    maybeShowWhatsNew(_firstSeen);
 
     // Always start a fresh board on new session
     clearCurrentId();

@@ -68,7 +68,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=234">
+<link rel="stylesheet" href="/styles.css?v=237">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -3393,7 +3393,10 @@ try {
   </div>
 </div>
 
-<div id="review-modal" class="modal-backdrop" style="display:none;z-index:800">
+<!-- z-index 1300, raised from 800: the mobile .float-bar sits at 900 and was
+     painting over this card's left edge on a phone. Above the What's New card
+     (1250) on purpose — if the two ever race, the review is the better ask. -->
+<div id="review-modal" class="modal-backdrop" style="display:none;z-index:1300">
   <div class="review-card">
     <button class="review-close" onclick="dismissReview()">&times;</button>
     <div class="review-emoji">⚽</div>
@@ -3530,6 +3533,93 @@ try {
 <!-- (Auth button + user menu now unified in #app-menu-wrapper above) -->
 
 <!-- Auth Modal -->
+<!-- ══ WHAT'S NEW ═══════════════════════════════════════════════════════════════════════
+     At body level, beside #auth-modal and #rondo-modal. Not negotiable: a
+     modal nested in a positioned ancestor inherits that ancestor's stacking
+     context and gets painted over by anything above it — which is exactly
+     how the rondo dialog's Create button ended up unclickable.
+
+     Grouped by Coach Tool, and the headings reuse nav.board / nav.image /
+     nav.session rather than new strings: they are the same three names the
+     Coach Tools panel and the mode dropdown already show, in all ten
+     languages, so the card names a tool exactly as the menu does. Only
+     "Everywhere" needed a key of its own, because it is not a tool.
+
+     The list is deliberately inert. Nothing in it is a link, because a
+     release note that sends you somewhere is a detour on the way to the
+     board; the point is to be read in a few seconds and dismissed. -->
+<div id="whatsnew-modal" class="modal-backdrop whatsnew-backdrop" style="display:none"
+     role="dialog" aria-modal="true" aria-labelledby="whatsnew-title">
+  <div class="whatsnew-card">
+    <button type="button" class="whatsnew-close" onclick="closeWhatsNew('close')" aria-label="Close">&times;</button>
+
+    <span class="whatsnew-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9.2"/>
+        <path d="M12 6.6 15.6 9.2 14.2 13.4H9.8L8.4 9.2 12 6.6Z" fill="currentColor" stroke="none"/>
+        <path d="M12 2.8v3.8M4.1 9.2l4.3 0M19.9 9.2l-4.3 0M7.1 20.2l2.7-6.8M16.9 20.2l-2.7-6.8"/>
+      </svg>
+    </span>
+
+    <h3 class="whatsnew-title" id="whatsnew-title" data-i18n="wn.title">What&rsquo;s new in T&aacute;ctica</h3>
+
+    <div class="whatsnew-list">
+        <section class="whatsnew-group">
+          <h4 class="whatsnew-group-head" data-i18n="nav.board">Tactical Board</h4>
+          <ul class="whatsnew-rows">
+          <li class="whatsnew-row">
+            <span class="whatsnew-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></span>
+            <span class="whatsnew-text" data-i18n="wn.i3">Crop the pitch to any area and work inside it.</span>
+          </li>
+          <li class="whatsnew-row">
+            <span class="whatsnew-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h12M9 12h12M9 17h12"/><circle cx="4.5" cy="7" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+            <span class="whatsnew-text" data-i18n="wn.i4">Paste a team sheet and name a whole squad in one pass.</span>
+          </li>
+          </ul>
+        </section>
+        <section class="whatsnew-group">
+          <h4 class="whatsnew-group-head" data-i18n="nav.image">Image Analysis</h4>
+          <ul class="whatsnew-rows">
+          <li class="whatsnew-row">
+            <span class="whatsnew-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.6" cy="17" r="2.8"/><circle cx="18.4" cy="7" r="2.8"/><path d="M7.8 15.3 16.2 8.7"/></svg></span>
+            <span class="whatsnew-text" data-i18n="wn.i6">Connect now links the players it finds in your photo, without marking them first.</span>
+          </li>
+          </ul>
+        </section>
+        <section class="whatsnew-group">
+          <h4 class="whatsnew-group-head" data-i18n="nav.session">Session Builder</h4>
+          <ul class="whatsnew-rows">
+          <li class="whatsnew-row">
+            <span class="whatsnew-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></span>
+            <span class="whatsnew-text" data-i18n="wn.i1">Pick the numbers, the jokers and the pitch, and a rondo lands on the board ready to adjust.</span>
+          </li>
+          </ul>
+        </section>
+        <section class="whatsnew-group">
+          <h4 class="whatsnew-group-head" data-i18n="wn.gAll">Everywhere</h4>
+          <ul class="whatsnew-rows">
+          <li class="whatsnew-row">
+            <span class="whatsnew-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg></span>
+            <span class="whatsnew-text" data-i18n="wn.i5">Try the new light theme. It is a switch in your Coach menu.</span>
+          </li>
+          </ul>
+        </section>
+    </div>
+
+    <button type="button" class="btn-primary whatsnew-cta" onclick="closeWhatsNew('continue')" data-i18n="wn.continue">Continue</button>
+
+    <!-- The ask. One tap picks a rating AND opens the real review modal with
+         that rating already set, so "leave a rating" costs one click more
+         than closing the card. Lit state is a .lit class set in JS, the same
+         way the review modal's own stars work — the CSS :hover version of
+         this could not light the fifth star. -->
+    <div class="whatsnew-love">
+      <span class="whatsnew-love-label" data-i18n="wn.love">Enjoying T&aacute;ctica? Leave a rating</span>
+      <span class="whatsnew-stars"><button type="button" class="whatsnew-star" data-star="1" onclick="whatsNewRate(1)" aria-label="1">★</button><button type="button" class="whatsnew-star" data-star="2" onclick="whatsNewRate(2)" aria-label="2">★</button><button type="button" class="whatsnew-star" data-star="3" onclick="whatsNewRate(3)" aria-label="3">★</button><button type="button" class="whatsnew-star" data-star="4" onclick="whatsNewRate(4)" aria-label="4">★</button><button type="button" class="whatsnew-star" data-star="5" onclick="whatsNewRate(5)" aria-label="5">★</button></span>
+    </div>
+  </div>
+</div>
+
 <div id="auth-modal" class="modal-backdrop" style="display:none" onclick="if(event.target===this)closeAuthModal()">
   <div class="auth-modal-box">
     <button class="modal-close" onclick="closeAuthModal()">&times;</button>
@@ -3601,8 +3691,8 @@ try {
   </div>
 </div>
 
-<script type="module" src="/js/i18n.js?v=37"></script>
-<script type="module" src="/js/app.js?v=214"></script>
+<script type="module" src="/js/i18n.js?v=40"></script>
+<script type="module" src="/js/app.js?v=217"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one

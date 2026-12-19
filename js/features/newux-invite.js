@@ -56,8 +56,14 @@ function forced() {
 // of them dismissed, and the review prompt is the one that matters more.
 function modalOpen() {
   try {
-    return [...document.querySelectorAll('.modal-backdrop, .modal-overlay')]
-      .some(m => m.offsetParent !== null && getComputedStyle(m).display !== 'none');
+    // NOT offsetParent, which this used to test: offsetParent is null for any
+    // position:fixed element, and every .modal-backdrop is fixed. So the test
+    // was false for all of them and this stood down for nothing — including
+    // the review prompt the comment above promises to defer to. The invite was
+    // landing on top of modals the whole time.
+    return [...document.querySelectorAll('.modal-backdrop, .modal-overlay, #whatsnew-modal')]
+      .some(m => getComputedStyle(m).display !== 'none'
+              && getComputedStyle(m).visibility !== 'hidden');
   } catch (e) { return false; }
 }
 

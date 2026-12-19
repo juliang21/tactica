@@ -100,6 +100,15 @@ const STRINGS = {
     // "In possession" / "Pressing" rather than Team A / Team B: a coach says
     // "four keeping it, two pressing", and the dialog should say what they say.
     'rondo.cardTitle': 'Quick Rondo Creator',
+    'wn.title': 'What’s new in Táctica',
+    'wn.i1': 'Quick Rondo Creator! Pick the numbers, the jokers and the pitch, and a rondo lands on the board ready to adjust.',
+    'wn.i3': 'Crop the pitch to any area and work inside it.',
+    'wn.i4': 'Paste a team sheet and name a whole squad in one pass.',
+    'wn.i5': 'Try the new light theme. It is a switch in your Coach menu.',
+    'wn.i6': 'Connect now links the players it finds in your photo, without marking them first.',
+    'wn.gAll': 'Everywhere',
+    'wn.continue': 'Continue',
+    'wn.love': 'Enjoying Táctica? Leave a rating',
     'rondo.cardDesc': 'Pick the numbers, where the jokers play and how the area is divided. The square and the players land on the board ready to adjust.',
     'rondo.cardGo': 'Build a Rondo',
     'rondo.title': 'Set up a Rondo',
@@ -669,7 +678,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=37`)
+  const p = import(`./i18n/${lang}.js?v=40`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

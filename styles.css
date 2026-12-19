@@ -1594,6 +1594,113 @@ input[type=range]::-webkit-slider-thumb {
   padding: 2px 6px; border-radius: var(--radius-sm);
 }
 
+/* ── What's new: the release note on the way in ─────────────────────
+   Shape borrowed from WhatsApp's: a mark, a title, one line per change, one
+   button out. The card does the reading for you — icons on a column so the
+   eye can run down them, text left-aligned against that column because five
+   centred paragraphs are five things to re-find the start of.
+
+   z-index 1250, and the number is the whole story. .modal-backdrop defaults to
+   300, and above it sit #feedback-bubble (500), the mobile .float-bar (900),
+   #notif-bar (1000), #app-menu-btn (1100) and the mobile drawer (1200/1201).
+   At 700 — which cleared the bubble and looked fine on a desktop window — the
+   float bar painted straight over the card on a phone and ate the first few
+   characters of every line. 1250 clears the lot. #review-modal was raised to
+   1300 in app/index.html at the same time and for the same reason: it was at
+   800, under the same rail, and the stars are where this card sends people. */
+.whatsnew-backdrop { z-index: 1250; padding: var(--space-4); }
+.whatsnew-card {
+  position: relative;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 16px);
+  width: min(440px, 100%);
+  max-height: calc(100vh - var(--space-8));
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--space-5);
+  box-shadow: 0 24px 70px rgba(var(--shadow-rgb), 0.55);
+  /* The list scrolls, the card does not grow: on a short laptop window the
+     CTA has to stay reachable. Learned from the rondo dialog, where an 80vh
+     cap with overflow:hidden CLIPPED the buttons off rather than scrolling
+     to them — they could not be reached at all. */
+  overflow: hidden;
+}
+.whatsnew-close {
+  /* inset-inline-end, not right: every other close button in this file needs
+     a [dir="rtl"] override further down to move it to the other corner, and
+     the note on that block says new chrome should use logical properties and
+     skip it. This one does, so Arabic flips it with no extra rule. */
+  position: absolute; top: var(--space-3); inset-inline-end: var(--space-3);
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-muted); font-size: 19px; line-height: 1;
+  cursor: pointer; transition: all .15s;
+}
+.whatsnew-close:hover { color: var(--text); border-color: var(--border-strong); }
+.whatsnew-mark { color: var(--accent); flex: 0 0 auto; }
+.whatsnew-mark svg { width: 46px; height: 46px; display: block; }
+.whatsnew-title {
+  margin: 0; text-align: center;
+  font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: var(--text);
+}
+.whatsnew-list {
+  margin: 0; padding: 0 var(--space-1);
+  display: flex; flex-direction: column; gap: var(--space-5);
+  width: 100%;
+  /* This is the part that scrolls when the window is short. */
+  overflow-y: auto; min-height: 0;
+}
+/* One block per Coach Tool. The heading is the tool's own name, so a coach
+   reads "this is what changed in the thing I use" rather than six unsorted
+   sentences. */
+.whatsnew-group { display: flex; flex-direction: column; gap: var(--space-3); }
+.whatsnew-group-head {
+  margin: 0; font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted);
+}
+.whatsnew-rows {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.whatsnew-row { display: flex; align-items: flex-start; gap: var(--space-4); }
+.whatsnew-ico { flex: 0 0 22px; color: var(--accent); margin-top: 1px; }
+.whatsnew-ico svg { width: 22px; height: 22px; display: block; }
+.whatsnew-text { font-size: 13.5px; line-height: 1.45; color: var(--text); }
+/* Full width, so the way out is the biggest thing on the card — same as the
+   reference. .btn-primary carries the ink treatment and flips with the theme. */
+.whatsnew-card .whatsnew-cta { width: 100%; height: 44px; flex: 0 0 auto; font-size: 14px; }
+/* The ask, under the way out rather than beside it: it is an invitation, not
+   a second decision competing with Continue. */
+.whatsnew-love {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  width: 100%; flex: 0 0 auto;
+  padding-top: var(--space-4); border-top: 1px solid var(--border);
+}
+.whatsnew-love-label { font-size: 12px; color: var(--text-muted); text-align: center; }
+.whatsnew-stars { display: inline-flex; gap: var(--space-1); }
+.whatsnew-star {
+  background: none; border: 0; cursor: pointer; padding: 0 2px;
+  font-size: 22px; line-height: 1; color: var(--border-strong);
+  transition: color .12s, transform .12s;
+}
+.whatsnew-star:hover, .whatsnew-star:focus-visible { transform: scale(1.14); outline: none; }
+/* Lit state is a class, set in JS by wireStars(), exactly the way the review
+   modal's own stars work. It was three CSS :hover rules: one lit the whole
+   row off the container, one greyed the later siblings, and they tied on
+   specificity (0,3,0), so the fifth star never lit and the row read as a
+   four-star scale. A sibling combinator cannot express "me and everyone
+   before me" anyway; the class can, and it is testable without a mouse. */
+.whatsnew-star.lit { color: #FBBF24; }
+@media (max-width: 520px) {
+  .whatsnew-card { padding: var(--space-6) var(--space-4) var(--space-5); gap: var(--space-4); }
+  .whatsnew-list { gap: var(--space-4); }
+  .whatsnew-title { font-size: 17px; }
+  .whatsnew-text { font-size: 13px; }
+}
+html[data-theme="paper"] .whatsnew-star { color: var(--border); }
+html[data-theme="paper"] .whatsnew-star.lit { color: #D98C0B; }
+
 /* ── Buttons: the two CTA shapes every dialog uses ───────────────────────────
    Primary is ink: white on dark, black on cream. That falls out of the tokens
    — --text and --bg swap with the theme — rather than from a hue, which is
