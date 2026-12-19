@@ -37,8 +37,7 @@ import './features/bundles.js';
 import './features/zoom.js?v=20';
 import './features/notes.js';
 import './features/theme-feedback.js';
-import { maybeInviteNewUX } from './features/newux-invite.js?v=7';
-import { maybeShowWhatsNew } from './features/whatsnew.js?v=3';
+import { maybeShowWhatsNew } from './features/whatsnew.js?v=4';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=8';
 import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=4';
@@ -7830,14 +7829,14 @@ onAuthChange(async (user) => {
     // look. Deliberately after maybeShowReview: that one owns the modal lane
     // and the invite stands down if a modal is up, so the order decides which
     // question gets asked when both are due on the same load.
-    maybeInviteNewUX(_firstSeen);
-
-    // The release note. Third in the same modal lane and ordered last on
-    // purpose: both of the above own a question worth more than a list of
-    // things we already shipped, and each of the three stands down if it
-    // finds one of the others on screen. It fires at 5s, between the review
-    // modal's 4s and the invite's 7s, so it can see the first and be seen by
-    // the second.
+    // The release note. Second in the modal lane, behind the review prompt,
+    // which owns a question worth more than a list of things we shipped. It
+    // fires at 5s so it can see a review modal raised at 4s and stand down.
+    //
+    // The light-mode invite used to sit here too, at 7s. It is gone: it has
+    // the data it was built to collect, and the What's New card now carries
+    // the one line about light mode, so there is no second modal making the
+    // same pitch to the same coach seconds apart.
     maybeShowWhatsNew(_firstSeen);
 
     // Always start a fresh board on new session

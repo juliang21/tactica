@@ -45,17 +45,32 @@ function track(action, meta) {
   catch (e) { /* a release note must never break the board */ }
 }
 
-// Same test the new-UX invite uses, plus Training's two overlays, which are
-// modals in every sense that matters here but carry their own class names.
+// Is anything else already asking for attention?
+//
+// Three ways to be invisible, and this has to know all of them, because
+// getting it wrong in either direction is silent. Too narrow and the card
+// lands on top of another modal; too broad and it never shows at all and
+// nothing in the app complains.
+//
+// The third one bit: .float-scrim, the mobile slide-over's backdrop, is
+// display:block from the moment the page loads and opens by going from
+// opacity 0 to 1. A display-only test therefore read "a modal is open" on
+// EVERY load, so the card stood down every time and the only reason it was
+// ever seen in testing is that ?whatsnew=1 skips this check. Opacity is
+// tested rather than the .open class so the next overlay built this way is
+// covered without anyone remembering to come back here.
 function modalOpen() {
   try {
     const sel = '.modal-backdrop, .modal-overlay, .training-welcome-overlay,'
               + ' .library-promo-overlay, .rondo-overlay, .feature-announce,'
               + ' .float-scrim';   // the mobile slide-over panel
-    return [...document.querySelectorAll(sel)]
-      .some(m => m.id !== 'whatsnew-modal'
-              && getComputedStyle(m).display !== 'none'
-              && getComputedStyle(m).visibility !== 'hidden');
+    return [...document.querySelectorAll(sel)].some(m => {
+      if (m.id === 'whatsnew-modal') return false;
+      const cs = getComputedStyle(m);
+      return cs.display !== 'none'
+          && cs.visibility !== 'hidden'
+          && parseFloat(cs.opacity) > 0.01;
+    });
   } catch (e) { return false; }
 }
 

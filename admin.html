@@ -630,7 +630,15 @@
          those measure the THEME. Conflating them would let a badly-timed
          tooltip read as a rejected design. -->
     <div class="section" data-sec="newux-invite">
-      <div class="section-header"><span class="icon">📣</span> The Invitation: Who was asked, and what they answered</div>
+      <div class="section-header"><span class="icon">📣</span> The Invitation: Who was asked, and what they answered <span style="font-weight:400;opacity:.55;font-size:12px">· retired</span></div>
+      <!-- Retired 19 Dec 2026: the invite had the data it was built to collect,
+           and the What's New card now carries the light mode line, so a second
+           modal making the same pitch seconds later was pure cost. The section
+           stays because the numbers below are real and worth keeping; they are
+           a closed record now, not a running count, and they stop growing from
+           that date. Theme adoption itself is NOT affected and is still live
+           in the Light mode section below: theme_switched fires from
+           toggleAppTheme, which has nothing to do with the invite. -->
       <div class="stats-grid" id="newux-invite-stats"></div>
       <div id="newux-invite-funnel" style="margin-top:18px"></div>
     </div>
