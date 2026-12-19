@@ -43,7 +43,7 @@ import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=4';
 import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
-import { trainingMode } from './modes/training/config.js?v=1';
+import { trainingMode } from './modes/training/config.js?v=2';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
 import { t, tf } from './i18n.js?v=37';   // same ?v everywhere — i18n is stateful
 

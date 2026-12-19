@@ -1668,7 +1668,44 @@ const FEATURE_CONFIGS_TRAINING = [
     { label: 'Colour \u2014 White', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.colour === 'white' },
     // numbers is logged as 1/0, not true/false.
     { label: 'Numbered players \u2014 off', action: 'training_rondo_created', metaKey: null, filterFn: a => a.meta && a.meta.numbers === 0 },
-  ]},
+    // The one that says whether the feature works. A rondo that is built and
+    // then abandoned on the board cost us a dialog and bought nothing; the
+    // claim is that it ends in a drill the coach keeps.
+    //
+    // isNew gates it to the FIRST save of each drill. Every later edit fires
+    // training_drill_saved again, and counting those would let one popular
+    // drill look like ten. origin rides on the stored drill, so re-saving a
+    // rondo-born drill is still attributed to the rondo and still excluded
+    // here by isNew.
+    { label: '\u2192 Saved as a drill', action: 'training_drill_saved', metaKey: null,
+      filterFn: a => a.meta && a.meta.origin === 'rondo' && a.meta.isNew === true },
+    { label: '\u2192 Re-saved after editing', action: 'training_drill_saved', metaKey: null,
+      filterFn: a => a.meta && a.meta.origin === 'rondo' && a.meta.isNew !== true },
+  ],
+    foot: acts => {
+      const built = acts.filter(a => a.action === 'training_rondo_created').length;
+      const kept = acts.filter(a => a.action === 'training_drill_saved'
+        && a.meta && a.meta.origin === 'rondo' && a.meta.isNew === true).length;
+      const opened = acts.filter(a => a.action === 'training_rondo_opened').length;
+      const blank = acts.filter(a => a.action === 'training_drill_saved'
+        && a.meta && a.meta.origin === 'blank' && a.meta.isNew === true).length;
+      if (!opened && !built) return 'No rondos built in this range yet \u2014 counts start from 18 Dec 2026, there is no backfill.';
+      const pct = (n, d) => d ? Math.round((n / d) * 100) + '%' : '\u2014';
+      // Two funnels stated separately rather than one number: the dialog and
+      // the board after it fail in different ways and want different fixes.
+      let out = `<strong style="color:#ccc">${opened} opened \u2192 ${built} built (${pct(built, opened)})`
+              + ` \u2192 ${kept} saved as drills (${pct(kept, built)})</strong>.`;
+      // The share number. New drills in the period that began life as a rondo
+      // — the closest this tab gets to "are coaches making more drills".
+      const totalNew = kept + blank;
+      out += totalNew
+        ? ` ${pct(kept, totalNew)} of the ${totalNew} new drills saved in this range started as a rondo.`
+        : ' No new drills saved in this range.';
+      out += ' Drills saved before this shipped carry no origin and are counted as neither;'
+           + ' whether the creator raises total drills is a before/after on the Drills card above, not a number here.';
+      return out;
+    },
+  },
   { label: 'Animation', isGroup: true, children: [
     { label: 'Add Step', action: 'feature_animation', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.trigger === 'add_step' },
     { label: 'Play', action: 'feature_animation', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.trigger === 'play' },
@@ -2384,6 +2421,11 @@ function renderModeFeatures(configs, actions, targetId, opts = {}) {
           <span class="breakdown-sessions">${users} coaches</span>
         </div>`;
       });
+
+      // A rate is not a row. Counting rondos and counting the drills they
+      // became are two bars; "and that is 61% of them" is the sentence that
+      // makes the pair mean something, and it goes under both.
+      if (cfg.foot) html += `<div class="uc-foot">${cfg.foot(actions || [])}</div>`;
 
       html += `</div>`;
       return;

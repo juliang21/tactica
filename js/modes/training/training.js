@@ -325,6 +325,10 @@ async function applyBoardState(state) {
 // ─── New Drill ──────────────────────────────────────────────────────────────
 export function startNewDrill(opts = {}) {
   _currentDrill = blankDrill();
+  // Stamped here rather than in the onReady below: onReady runs inside a
+  // requestAnimationFrame, and a coach who hits Save before that frame would
+  // have saved an unattributed drill.
+  if (opts.origin) _currentDrill.origin = opts.origin;
   _editingDrillId = null;
   applyDrillToForm(_currentDrill);
   silentClearPitch();
@@ -357,6 +361,7 @@ export function createRondoFromSetup() {
   const cfg = getRondoConfig();
   closeRondoSetup();
   startNewDrill({
+    origin: 'rondo',
     // The pitch is chosen before the board exists, so it goes in with the
     // layout rather than being switched afterwards — setPitch resizes the
     // svg, and a rondo laid out against the old width lands off-centre.
@@ -678,6 +683,11 @@ function blankDrill() {
     objectives: { general: [], offensive: [], defensive: [] },
     variants: '',
     equipment: {},               // { cone: 6, 'small-goal': 2, … } auto-counted
+    // Provenance: 'rondo' for one started by the Quick Rondo Creator, null for
+    // a drill begun from the empty board. Not a form field and never shown —
+    // it exists so "did the Rondo creator actually end in saved drills" is a
+    // question the data can answer rather than one we guess at.
+    origin: null,
     boardState: null,
     createdAt: null,
     updatedAt: null,
@@ -930,6 +940,11 @@ export async function saveDrill() {
   const drill = {
     id: _editingDrillId || ('drill_' + now + '_' + Math.random().toString(36).slice(2, 7)),
     ...formData,
+    // After ...formData, which has no say in it: provenance is not something
+    // the form can edit. Read off the draft, which openDrill restores from
+    // the stored drill, so editing a rondo-born drill five times never
+    // relabels it as hand-built.
+    origin: _currentDrill?.origin || null,
     boardState: captureState(),
     thumb: thumb || _currentDrill?.thumb || null,   // keep the old thumb if capture fails
     createdAt: _currentDrill?.createdAt || now,
@@ -942,6 +957,9 @@ export async function saveDrill() {
     window.showNotification?.(tf('msg.drillSaved', { name: drill.name, where }), 'success', 3000);
     track('training_drill_saved', {
       isNew: !_editingDrillId,
+      // 'blank' rather than null so the two are countable side by side in the
+      // admin without a missing-field special case.
+      origin: drill.origin || 'blank',
       numPlayers: drill.numPlayers,
       tagCount: (drill.objectives.general.length + drill.objectives.offensive.length + drill.objectives.defensive.length),
       frameCount: drill.boardState?.frames?.length || 0,
