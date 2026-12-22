@@ -397,6 +397,7 @@ const STRINGS = {
     "fb.item.mannequin": "Free-kick mannequin",
     "fb.item.logo-btn": "Upload a badge or logo onto the pitch",
     "fb.item.spotlight": "Spotlight on a single player",
+    "fb.item.focus-btn": "Darken the photo, keep the marked players lit",
     "fb.item.link": "Link two players with a line",
     "fb.item.pair": "Ring two players as a pair",
     "fb.item.vision": "Cone showing what a player can see",
@@ -587,6 +588,8 @@ const STRINGS = {
     'tool.goal': "Goal",
     'tool.headline': "Headline",
     'tool.highlight': "Highlight",
+    'tool.focus': "Focus",
+    'focus.hint': "Click the players you want to keep lit",
     'tool.home': "Home",
     'tool.hoop': "Hoop",
     'tool.joker': "Joker",
@@ -678,7 +681,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=40`)
+  const p = import(`./i18n/${lang}.js?v=43`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

@@ -98,6 +98,11 @@ export function enterImageMode(dataUrl, natW, natH) {
   imgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svgEl.insertBefore(imgEl, S.objectsLayer);
 
+  // A new photo replaces #image-bg, and the veil is anchored directly above
+  // that node, so loading one leaves the old veil pointing at a node that is
+  // gone. Rebuild rather than repaint.
+  try { window.__refreshFocus?.(); } catch (e) { /* never block an upload */ }
+
   // Hide canvas upload overlay, show pitch container
   const overlay = document.getElementById('image-upload-overlay');
   const pitchContainer = document.getElementById('pitch-container');

@@ -884,6 +884,22 @@ export function addArrow(x1, y1, x2, y2, type) {
   line.setAttribute('opacity','0.95');
   g.dataset.arrowOpacity = '0.95';
 
+  // Over a photograph an arrow is competing with grass, shirts, shadows and
+  // crowd, and a bare stroke loses: the eye reads it as part of the picture
+  // rather than as something drawn ON the picture. A dark casing underneath
+  // is what every broadcast telestrator does, and it is why their arrows read
+  // instantly on any frame.
+  //
+  // drop-shadow rather than a second stroked path, because it covers the
+  // ARROWHEAD and follows the dash pattern for free; a duplicate path would
+  // need its own marker in its own colour and its own dasharray kept in step.
+  // The board does not get this: it is a clean flat surface that was designed
+  // for these arrows, and a shadow there is just grime.
+  if (document.getElementById('image-bg')) {
+    g.classList.add('arrow-cased');
+    g.dataset.arrowCased = '1';
+  }
+
   const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   hit.classList.add('arrow-hit');
   hit.setAttribute('stroke','transparent'); hit.setAttribute('stroke-width','14');

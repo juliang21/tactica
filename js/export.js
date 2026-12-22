@@ -2,8 +2,14 @@ import * as S from './state.js';
 import { deselectVisual, select } from './interaction.js';
 import { trackExportClicked, trackExportCompleted } from './analytics.js';
 import { canAccess } from './subscription.js';
-import { t } from './i18n.js?v=37';   // same ?v everywhere — i18n is stateful
+import { t } from './i18n.js?v=43';   // same ?v everywhere — i18n is stateful
 import { arrowWidthOf } from './arrow-style.js';
+// Focus geometry is imported, never restated: the veil in the export has to
+// land exactly where the veil on screen does, and the only way to guarantee
+// that is for both to read the same constants.
+import { isFocusOn as focusIsOn, holeFor as focusHoleFor, focusedMarkers,
+         VEIL_OPACITY as FOCUS_VEIL_OPACITY,
+         HOLE_SOLID_STOP as FOCUS_HOLE_SOLID_STOP } from './features/focus-mode.js?v=4';
 
 // Helper: word-wrap text for canvas rendering
 function wrapCanvasText(ctx, content, maxW) {
@@ -177,6 +183,79 @@ function showExportToast(dataUrl, filename, mode = 'downloaded') {
 
 }
 
+// Paint the Focus veil onto an exported photo: the dark wash, then the holes
+// taken back out of it over the marked players.
+//
+// Geometry comes from focus-mode.js rather than being restated here. The
+// codebase has been bitten before by "the same number" living in nine files
+// and agreeing only until someone edited one of them — and a veil whose holes
+// land in a different place in the export than on screen is the kind of bug a
+// coach discovers only after they have sent the picture.
+//
+// destination-out is the canvas equivalent of the SVG mask: paint with it and
+// you remove what is already there, which is exactly what a hole is. It runs
+// between the photo and the overlays so, as on screen, only the photograph is
+// darkened and every annotation stays at full strength.
+function drawFocusVeil(ctx, W, H) {
+  if (!focusIsOn()) return;
+  const markers = focusedMarkers();
+
+  const bg = document.getElementById('image-bg');
+  const natW = parseFloat(bg?.getAttribute('width')) || W;
+  const natH = parseFloat(bg?.getAttribute('height')) || H;
+  // The export canvas is not the photo's natural size, and marker coordinates
+  // are in the photo's space. Scale once, here.
+  const sx = W / natW, sy = H / natH;
+
+  // The veil is built on its OWN transparent surface and only then laid over
+  // the photo. That indirection is the whole fix for a bug that was caught by
+  // measuring the exported pixels: punching the holes straight onto the main
+  // canvas meant destination-out erased the PHOTO, not the veil, and an
+  // exported PNG came out with see-through holes where the players should be
+  // (alpha 107 at a hole against 255 everywhere else). On a dark background
+  // that is nearly invisible on screen and obvious the moment it is shared.
+  //
+  // destination-out is still the right operator — it just has to be pointed
+  // at a layer that contains nothing but the veil, which is exactly what the
+  // SVG mask does on screen.
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const o = off.getContext('2d');
+  o.fillStyle = '#000';
+  o.fillRect(0, 0, W, H);
+
+  o.globalCompositeOperation = 'destination-out';
+  markers.forEach(m => {
+    const hole = focusHoleFor(m);
+    if (!hole) return;
+    const cx = hole.cx * sx, cy = hole.cy * sy;
+    const rx = hole.rx * sx, ry = hole.ry * sy;
+    if (!(rx > 0)) return;
+    // Matches the SVG gradient: a clear centre out to HOLE_SOLID_STOP, then a
+    // falloff to nothing. Radial gradients are circular, so the ellipse is
+    // made by scaling the space the circle is drawn in.
+    o.save();
+    o.translate(cx, cy);
+    o.scale(1, ry / rx);
+    const grad = o.createRadialGradient(0, 0, 0, 0, 0, rx);
+    grad.addColorStop(0, 'rgba(0,0,0,1)');
+    grad.addColorStop(FOCUS_HOLE_SOLID_STOP, 'rgba(0,0,0,1)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    o.fillStyle = grad;
+    o.beginPath();
+    o.arc(0, 0, rx, 0, Math.PI * 2);
+    o.fill();
+    o.restore();
+  });
+
+  // Opacity is applied when the finished veil is laid down, so it matches the
+  // SVG's <rect opacity> rather than being baked into the holes' falloff.
+  ctx.save();
+  ctx.globalAlpha = FOCUS_VEIL_OPACITY;
+  ctx.drawImage(off, 0, 0);
+  ctx.restore();
+}
+
 export function exportImage() {
   trackExportClicked();
   // Show/hide mini-pitch toggle depending on whether it's visible in image mode
@@ -276,6 +355,7 @@ export function doExport(action) {
         // Draw main image centered vertically
         const mainY = (totalH - H) / 2;
         ctx.drawImage(bgImg, 0, mainY, W, H);
+        ctx.save(); ctx.translate(0, mainY); drawFocusVeil(ctx, W, H); ctx.restore();
         _exportBgImg = bgImg;      // renderZoom magnifies this same bitmap
 
         // Render main canvas element overlays (players, arrows, etc.)
@@ -315,6 +395,7 @@ export function doExport(action) {
       const bgImg = new Image();
       bgImg.onload = () => {
         ctx.drawImage(bgImg, 0, 0, W, H);
+        drawFocusVeil(ctx, W, H);
         _exportBgImg = bgImg;      // renderZoom magnifies this same bitmap
         renderOverlays(ctx, W, H, SCALE, canvas, prevSelected);
       };
@@ -624,7 +705,24 @@ function renderOverlays(ctx, W, H, SCALE, canvas, prevSelected, onDone) {
     const uy = tanLen > 0 ? tanY/tanLen : ddy/len;
     const aSize = 11 * headScale;
 
+    // The export twin of .arrow-cased. Canvas shadows apply to each stroke and
+    // fill as it is drawn, so one setting covers the line AND the arrowhead,
+    // the same way the CSS filter covers the whole rendered shape.
+    //
+    // INSIDE the save/restore, deliberately. Canvas shadow state is global and
+    // sticky: set above this line it survives the restore at the end of this
+    // function and every later element — players, zones, labels — comes out
+    // wearing an arrow's casing.
+    //
+    // Without any of this an exported photo loses the casing and the arrows
+    // sink back into the grass, which is the one place it matters most: the
+    // export is the thing the coach actually sends.
     ctx.save();
+    if (g.dataset.arrowCased === '1' || g.classList.contains('arrow-cased')) {
+      ctx.shadowColor = 'rgba(0,0,0,0.92)';
+      ctx.shadowBlur = 3.2 * SCALE;
+      ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+    }
     ctx.strokeStyle=col; ctx.lineWidth=lineW; ctx.lineCap='round';
     if (lineDash) { ctx.setLineDash(lineDash.split(',').map(Number)); }
     ctx.beginPath(); ctx.moveTo(p1.x,p1.y);

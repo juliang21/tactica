@@ -7,7 +7,7 @@ import * as S from '../state.js';
 // link-time error, and a returning coach can briefly hold a cached analytics.js
 // that predates suppressEditTracking. This way the bar still loads.
 import * as A from '../analytics.js';
-import { t } from '../i18n.js?v=37';   // same ?v everywhere — i18n is stateful
+import { t } from '../i18n.js?v=43';   // same ?v everywhere — i18n is stateful
 // An experiment, and deliberately a reversible one: the rail's 210px is the
 // single biggest thing standing between the coach and the pitch, and a
 // one-column floating bar of grouped icons hands almost all of it back.
@@ -48,7 +48,7 @@ const GROUPS = [
   { key: 'ball',      label: 'Ball',      i18n: 'tool.ball',      icon: 'ball',        items: ['ball'] },
   { key: 'elements',  label: 'Elements',  i18n: 'fb.group.elements',  icon: 'cone',        items: ['cone', 'disc-cone', 'small-goal', 'ladder', 'pole', 'hoop', 'mannequin', '#logo-btn'] },
   { key: 'zones',     label: 'Zones',     i18n: 'fb.group.zones',     icon: 'shadow-rect', cluster: true, items: ['shadow-rect', 'net-zone', 'freeform'] },
-  { key: 'highlight', label: 'Highlight', i18n: 'ui.highlight', icon: 'spotlight',   items: ['spotlight', '#connect-btn', '#pair-btn', 'vision', '#zoom-btn'] },
+  { key: 'highlight', label: 'Highlight', i18n: 'ui.highlight', icon: 'spotlight',   items: ['spotlight', '#focus-btn', '#connect-btn', '#pair-btn', 'vision', '#zoom-btn'] },
   // Arrows are their own group now. The arrow tool had three types hidden in
   // the right panel, reachable only after drawing one and then restyling it;
   // here the choice comes first, the same way it now does for zones.
@@ -356,6 +356,7 @@ const ITEM_DESC = {
   'mannequin': 'Free-kick mannequin',
   'logo-btn': 'Upload a badge or logo onto the pitch',
   'spotlight': 'Spotlight on a single player',
+  'focus-btn': 'Darken the photo, keep the marked players lit',
   'link': 'Link two players with a line',
   'pair': 'Ring two players as a pair',
   'vision': 'Cone showing what a player can see',

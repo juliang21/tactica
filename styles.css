@@ -1594,6 +1594,22 @@ input[type=range]::-webkit-slider-thumb {
   padding: 2px 6px; border-radius: var(--radius-sm);
 }
 
+/* ── Arrow casing (Image Analysis only) ────────────────────────────
+   Set in elements.js on any arrow drawn while a photo is loaded. Two shadows,
+   not one: the tight dark one does the real work of separating the stroke
+   from the grass, and the wider soft one stops the first from looking like a
+   hard outline sticker. Offsetless, because an arrow is drawn ON the image
+   rather than floating above it, and a directional shadow would imply a
+   height it does not have.
+
+   drop-shadow applies to the rendered shape, so the arrowhead and every dash
+   get it too — which is the whole reason this is a filter and not a second
+   path underneath. */
+.arrow-cased {
+  filter: drop-shadow(0 0 1.6px rgba(0, 0, 0, 0.92))
+          drop-shadow(0 0 4px rgba(0, 0, 0, 0.45));
+}
+
 /* ── What's new: the release note on the way in ─────────────────────
    Shape borrowed from WhatsApp's: a mark, a title, one line per change, one
    button out. The card does the reading for you — icons on a column so the
