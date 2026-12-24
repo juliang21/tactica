@@ -404,6 +404,8 @@ export default {
     'tab.selection': 'Seleção',
     'acc.teamAppearance': 'Aparência da equipe',
     'acc.formation': 'Formação',
+    'ui.formationBack': 'Linha de {n}',
+    'ui.formationPick': 'Escolhe uma formação',
     'acc.kitColour': 'Cor do uniforme',
     'top.save': 'Salvar',
     'top.saveDrill': 'Salvar exercício',

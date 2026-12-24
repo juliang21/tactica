@@ -410,6 +410,8 @@ export default {
     'tab.selection': '선택',
     'acc.teamAppearance': '팀 외형',
     'acc.formation': '포메이션',
+    'ui.formationBack': '{n}백',
+    'ui.formationPick': '포메이션 선택',
     'acc.kitColour': '유니폼 색상',
     'top.save': '저장',
     'top.saveDrill': '드릴 저장',

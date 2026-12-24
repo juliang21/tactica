@@ -2,7 +2,7 @@ import * as S from './state.js';
 import { deselectVisual, select } from './interaction.js';
 import { trackExportClicked, trackExportCompleted } from './analytics.js';
 import { canAccess } from './subscription.js';
-import { t } from './i18n.js?v=43';   // same ?v everywhere — i18n is stateful
+import { t } from './i18n.js?v=44';   // same ?v everywhere — i18n is stateful
 import { arrowWidthOf } from './arrow-style.js';
 // Focus geometry is imported, never restated: the veil in the export has to
 // land exactly where the veil on screen does, and the only way to guarantee

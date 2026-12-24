@@ -401,6 +401,8 @@ export default {
   "tab.selection": "Auswahl",
   "acc.teamAppearance": "Team-Darstellung",
   "acc.formation": "Formation",
+  "ui.formationBack": "Abwehr mit {n}",
+  "ui.formationPick": "Formation wählen",
   "acc.kitColour": "Trikotfarbe",
   "top.save": "Speichern",
   "top.saveDrill": "Übung speichern",

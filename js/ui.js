@@ -65,6 +65,8 @@ export function selectTeamContext(team) {
   // The Squad list below shows this team's players, and a pill flip changes
   // no DOM its observer watches — so tell it directly.
   window.renderSquadList?.();
+  // Same for the formation trigger: it names the selected team's formation.
+  window.__syncFormationPicker?.();
 }
 
 // ─── Kit Colours ──────────────────────────────────────────────────────────────
@@ -253,6 +255,12 @@ export function placeFormation(name) {
     });
   }
   setTool('select');
+  // Recorded here rather than in the window wrapper, so that the two boards
+  // placed automatically on a first visit and the one a kit change puts down
+  // name themselves on the trigger too. Only the label: the analytics event
+  // stays in the wrapper, where a coach's own choice is the thing being
+  // counted and an automatic placement must not inflate it.
+  window.__noteFormationPlaced?.(name);
 }
 
 // ─── Player Edit ──────────────────────────────────────────────────────────────

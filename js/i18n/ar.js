@@ -414,6 +414,8 @@ export default {
     'tab.selection': 'التحديد',
     'acc.teamAppearance': 'مظهر الفريق',
     'acc.formation': 'التشكيل',
+    'ui.formationBack': 'خط دفاع من {n}',
+    'ui.formationPick': 'اختر التشكيل',
     'acc.kitColour': 'لون الزي',
     'top.save': 'حفظ',
     'top.saveDrill': 'حفظ التمرين',

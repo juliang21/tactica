@@ -474,6 +474,8 @@ const STRINGS = {
     'tab.selection': 'Selection',
     'acc.teamAppearance': 'Team appearance',
     'acc.formation': 'Formation',
+    'ui.formationBack': 'Back {n}',
+    'ui.formationPick': 'Choose a formation',
     'acc.kitColour': 'Kit colour',
     'top.save': 'Save',
     'top.saveDrill': 'Save Drill',
@@ -681,7 +683,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=43`)
+  const p = import(`./i18n/${lang}.js?v=44`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

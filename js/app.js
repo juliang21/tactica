@@ -41,12 +41,13 @@ import { maybeShowWhatsNew } from './features/whatsnew.js?v=4';
 import { refreshFocus, setFocus } from './features/focus-mode.js?v=4';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=8';
 import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
+import { initFormationPicker, notePlaced, syncFormationPicker } from './features/formation-picker.js?v=1';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=4';
 import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js?v=2';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=43';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=44';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -1479,6 +1480,10 @@ function maybePreloadStarterBoard(sessionCount) {
     S.setTeamContext('a'); placeFormation('4-3-3');
     S.setTeamContext('b'); placeFormation('4-4-2');
     S.setTeamContext(prevTeam || 'a');
+    // Raw setter, so no pill flip and nothing told the formation trigger that
+    // the selected team changed back. Without this it keeps naming team B's
+    // shape while team A is the one selected.
+    window.__syncFormationPicker?.();
 
     // The preload is scenery, not user work: no undo entries, nothing to save.
     S.undoStack.length = 0;
@@ -8085,3 +8090,6 @@ onAuthChange(async (user) => {
 // the DOM for the list's own MutationObserver to see, so it has to be told.
 window.renderSquadList = renderSquadList;
 initSquadList();
+initFormationPicker();
+window.__syncFormationPicker = syncFormationPicker;
+window.__noteFormationPlaced = notePlaced;

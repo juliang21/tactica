@@ -25,7 +25,7 @@
 // drew because it matters.
 
 import * as S from '../state.js';
-import { t } from '../i18n.js?v=43';
+import { t } from '../i18n.js?v=44';
 
 const GROUP_ID = 'focus-veil-group';
 const MASK_ID = 'focus-veil-mask';

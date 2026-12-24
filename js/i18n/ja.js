@@ -415,6 +415,8 @@ export default {
     'tab.selection': '選択',
     'acc.teamAppearance': 'チームの外観',
     'acc.formation': 'フォーメーション',
+    'ui.formationBack': '{n}バック',
+    'ui.formationPick': 'フォーメーションを選択',
     'acc.kitColour': 'ユニフォームの色',
     'top.save': '保存',
     'top.saveDrill': 'ドリルを保存',

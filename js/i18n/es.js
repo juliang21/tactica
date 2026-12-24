@@ -408,6 +408,8 @@ export default {
     'tab.selection': 'Selección',
     'acc.teamAppearance': 'Aspecto del equipo',
     'acc.formation': 'Formación',
+    'ui.formationBack': 'Línea de {n}',
+    'ui.formationPick': 'Elige una formación',
     'acc.kitColour': 'Color de la equipación',
     'top.save': 'Guardar',
     'top.saveDrill': 'Guardar ejercicio',

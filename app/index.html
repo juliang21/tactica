@@ -80,7 +80,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=240">
+<link rel="stylesheet" href="/styles.css?v=241">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -1803,14 +1803,9 @@ try {
     <div class="panel-section compact-add">
       <h3 class="collapsible" data-collapse="add"><span data-i18n="acc.formation">Formation</span></h3>
       <div class="collapsible-body" data-collapse-body="add">
-        <div class="formation-grid">
-          <button class="formation-btn" onclick="placeFormation('4-3-3')">4-3-3</button>
-          <button class="formation-btn" onclick="placeFormation('4-4-2')">4-4-2</button>
-          <button class="formation-btn" onclick="placeFormation('4-3-1-2')">4-3-1-2</button>
-          <button class="formation-btn" onclick="placeFormation('4-2-1-3')">4-2-1-3</button>
-          <button class="formation-btn" onclick="placeFormation('3-5-2')">3-5-2</button>
-          <button class="formation-btn" onclick="placeFormation('5-3-2')">5-3-2</button>
-        </div>
+        <!-- Trigger and menu are built by js/features/formation-picker.js from
+             S.FORMATIONS, so the catalogue lives in one place. -->
+        <div class="formation-picker" id="formation-picker"></div>
       </div>
     </div>
 
@@ -3719,7 +3714,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=43"></script>
-<script type="module" src="/js/app.js?v=222"></script>
+<script type="module" src="/js/app.js?v=223"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one

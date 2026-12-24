@@ -1,7 +1,7 @@
 import * as S from './state.js';
 import { trackElementSelected } from './analytics.js';
 import { switchTabForMode, getActiveMode } from './core/mode-registry.js?v=4';
-import { t } from './i18n.js?v=43';   // same ?v everywhere — i18n is stateful
+import { t } from './i18n.js?v=44';   // same ?v everywhere — i18n is stateful
 import { arrowWidthOf } from './arrow-style.js';
 
 // ─── Element icon for selection panel ─────────────────────────────────────────

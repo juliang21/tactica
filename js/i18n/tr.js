@@ -398,6 +398,8 @@ export default {
   "tab.selection": "Seçim",
   "acc.teamAppearance": "Takım görünümü",
   "acc.formation": "Diziliş",
+  "ui.formationBack": "{n}'lü savunma",
+  "ui.formationPick": "Bir diziliş seç",
   "acc.kitColour": "Forma rengi",
   "top.save": "Kaydet",
   "top.saveDrill": "Çalışmayı kaydet",
