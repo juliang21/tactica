@@ -259,11 +259,6 @@
     border-radius: 50%; animation: spin 0.7s linear infinite;
   }
   .refresh-btn.loading .refresh-spinner { display: inline-block; }
-  .load-status {
-    font-size: 11px; color: #777; font-variant-numeric: tabular-nums;
-    margin-left: 10px; white-space: nowrap;
-  }
-  .load-status.warn { color: #FBBF24; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* Shimmer loading skeleton */
@@ -398,12 +393,6 @@
       scrollbar-width: none;
     }
     .admin-tabs::-webkit-scrollbar { display: none; }
-    /* The status text is the longest thing in the header once it reports
-       counts. The header is a flex ROW with no wrapping, so on a phone that
-       text would stretch the row and push Refresh off the edge. Let the row
-       wrap and give the status its own line under the title. */
-    .header { flex-wrap: wrap; row-gap: 6px; }
-    .load-status { margin-left: 0; white-space: normal; flex-basis: 100%; text-align: right; }
     .admin-tab {
       flex: 0 0 auto; white-space: nowrap;
       padding: 6px 12px; font-size: 12px; border-radius: 8px;
@@ -437,11 +426,7 @@
   <h1>TÁCTICA</h1>
   <span class="badge">ADMIN</span>
   <div style="flex:1"></div>
-  <button class="refresh-btn" id="refresh-btn" onclick="loadDashboard({ force: true })"><span class="refresh-spinner"></span>Refresh</button>
-  <!-- A spinner that can run for a minute says "working" and nothing else; on
-       a phone it was indistinguishable from a dashboard that had hung. This
-       says which fetch is in flight and how many docs have landed. -->
-  <span id="load-status" class="load-status"></span>
+  <button class="refresh-btn" id="refresh-btn" onclick="loadDashboard()"><span class="refresh-spinner"></span>Refresh</button>
 </div>
 
 <div id="auth-gate" class="auth-gate" style="display:none">
@@ -749,9 +734,6 @@ window.switchAdminTab = function(tab) {
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
   document.querySelector(`.admin-tab[onclick*="${tab}"]`).classList.add('active');
   document.getElementById('tab-' + tab).classList.add('active');
-  // Tabs are rendered on the way in rather than all at once on load, so a tab
-  // opened after a date change draws itself here.
-  if (_tabStale.has(tab)) renderTab(tab);
 };
 
 // ─── Collapsible sections ───────────────────────────────────────────────────
@@ -879,85 +861,32 @@ function sessionsHistoryStart(filterStartMs) {
   return Number.isFinite(filterStartMs) ? Math.min(filterStartMs, rolling) : rolling;
 }
 
-async function reloadSessions(force) {
+async function reloadSessions() {
   const startStr = document.getElementById('date-start').value;
   const filterStartMs = startStr ? new Date(startStr + 'T00:00:00').getTime() : NaN;
-  const want = sessionsHistoryStart(filterStartMs);
-
-  // The cache covers this load if it reaches at least as far back as we need.
-  // Moving the date picker forward therefore costs nothing; only reaching
-  // further back than the cached window, or pressing Refresh, hits the network.
-  if (!force && _allSessions.length
-      && want >= _sessionsWindowStart
-      && Date.now() - _sessionsFetchedAt < FETCH_TTL) return;
-
-  // Bounded, but in ONE round trip.
-  //
-  // This was briefly paged at five thousand a page. That was a mistake: the
-  // page count is sequential, so a load that had been a single query became
-  // four to seven queries that each wait for the one before. Same documents,
-  // several extra round trips, and on a phone that latency is most of the
-  // wait. Paging protects against a runaway that has not happened yet and
-  // charges for it on every load.
-  //
-  // A single query with a ceiling gets both: one trip, and no unbounded scan.
-  const MAX_SESSIONS = 60000;    // past this the numbers need a rollup, not a bigger fetch
   try {
     const snap = await getDocs(query(
       collection(db, 'tactica_sessions'),
-      where('timestamp', '>=', want),
+      where('timestamp', '>=', sessionsHistoryStart(filterStartMs)),
       orderBy('timestamp', 'desc'),
-      limit(MAX_SESSIONS),
     ));
-    const collected = snap.docs.map(d => d.data());
-    if (collected.length >= MAX_SESSIONS) {
-      // Say so rather than quietly serving truncated history: WAU and the
-      // retention cohorts would be understated and nothing would show it.
-      console.warn('Sessions hit the ceiling \u2014 history is truncated.');
-      setLoadStatus(`Sessions truncated at ${fmtN(collected.length)} \u2014 older weeks may read low`, true);
-    }
-    _allSessions = collected;
-    _sessionsFetchedAt = Date.now();
-    _sessionsWindowStart = want;
-  } catch (e) {
-    console.warn('Sessions fetch failed:', e);
-    _allSessions = []; _sessionsWindowStart = Infinity;
-  }
+    _allSessions = snap.docs.map(d => d.data());
+  } catch (e) { console.warn('Sessions fetch failed:', e); _allSessions = []; }
 }
 
-// ─── Loading ────────────────────────────────────────────────────────────────
-// What made this slow was not one heavy query, it was that EVERY query reran
-// on every date change. The date inputs call loadDashboard(), and two of the
-// fetches do not depend on the dates at all: the full user list, and the
-// rolling 17-week session history that WAU and Retention read. At ~1300
-// coaches that is the bulk of the payload, re-downloaded every time a date
-// moved by one day.
-//
-// So the date-independent fetches are cached and the date pickers become a
-// client-side refilter. The Refresh button is the way to force the network,
-// which is what it looked like it did all along.
-const FETCH_TTL = 5 * 60 * 1000;
-let _usersFetchedAt = 0;
-let _sessionsFetchedAt = 0;
-let _sessionsWindowStart = Infinity;   // oldest timestamp the cache covers
-
-function setLoadStatus(text, warn) {
-  const el = document.getElementById('load-status');
-  if (!el) return;
-  el.textContent = text || '';
-  el.classList.toggle('warn', !!warn);
-}
-const fmtN = n => n.toLocaleString();
-
-window.loadDashboard = async function(opts) {
-  const force = !!(opts && opts.force);
+window.loadDashboard = async function() {
   const btn = document.getElementById('refresh-btn');
   const dashboard = document.getElementById('tab-overview');
   if (btn) btn.classList.add('loading');
   if (dashboard) dashboard.classList.add('shimmer');
-  const t0 = performance.now();
   try {
-    const usersP = reloadUsers(force);
+    // These five depend on nothing but the date inputs, yet used to run as a
+    // sequential await chain — each waiting on the one before for no reason.
+    // Only reloadAhaActions() has a real dependency (it reads _allUsers to
+    // work out the cohort weeks), so it alone waits.
+    const usersP = getDocs(query(collection(db, 'tactica_users'), orderBy('lastSeen', 'desc')))
+      .then(snap => { _allUsers = snap.docs.map(d => ({ uid: d.id, ...d.data() })); })
+      .catch(e => { console.warn('Users fetch failed:', e); _allUsers = []; });
 
     const trafficP = _trafficData !== null ? Promise.resolve()
       : getDoc(doc(db, 'tactica_admin', 'traffic_sources'))
@@ -969,53 +898,24 @@ window.loadDashboard = async function(opts) {
           .then(g => { _trainingStats = g.exists() ? g.data() : undefined; })  // undefined = job hasn't run
           .catch(e => { console.warn('Training stats fetch failed:', e); _trainingStats = undefined; });
 
-    setLoadStatus('Loading\u2026');
-    // reloadAhaActions needs _allUsers, so it chains off usersP \u2014 but it does
-    // not need sessions or actions. Awaiting it after the whole Promise.all
-    // made it a serial round trip on every load for no reason.
-    const ahaP = usersP.then(() => reloadAhaActions());
     await Promise.all([
       usersP,
       trafficP,
       trainingP,
-      ahaP,
-      reloadSessions(force),
+      reloadSessions(),
       reloadActions(),
       reloadReviewStates(),   // Rating column in All Coaches
     ]);
-
-    setLoadStatus('Rendering\u2026');
-    // Yield once so the status above actually paints before the render work
-    // takes the main thread. Without it the browser goes straight from the
-    // spinner to the finished page and the message is never seen.
-    await new Promise(r => setTimeout(r, 0));
+    await reloadAhaActions();  // needs _allUsers: W0 aha rate for the Retention tab
 
     applyDateFilter();
     loadKeyEventChart();          // independent of the date filter; cached
-
-    const secs = ((performance.now() - t0) / 1000).toFixed(1);
-    setLoadStatus(`${fmtN(_allUsers.length)} coaches \u00b7 ${fmtN(_allSessions.length)} sessions \u00b7 ${fmtN(_allActions.length)} actions \u00b7 ${secs}s`);
-  } catch (e) {
-    console.error('Dashboard error:', e);
-    setLoadStatus('Could not load. Press Refresh to try again.', true);
-  }
+  } catch (e) { console.error('Dashboard error:', e); }
   finally {
     if (btn) btn.classList.remove('loading');
     if (dashboard) dashboard.classList.remove('shimmer');
   }
 };
-
-// Every coach, all time, ordered by lastSeen. Nothing about this depends on
-// the date filter, so it is fetched once and reused until Refresh.
-async function reloadUsers(force) {
-  if (!force && _allUsers.length && Date.now() - _usersFetchedAt < FETCH_TTL) return;
-  try {
-    setLoadStatus('Loading coaches\u2026');
-    const snap = await getDocs(query(collection(db, 'tactica_users'), orderBy('lastSeen', 'desc')));
-    _allUsers = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
-    _usersFetchedAt = Date.now();
-  } catch (e) { console.warn('Users fetch failed:', e); _allUsers = []; }
-}
 
 // Scope actions to the selected date window. Firestore caps a single query
 // at 10000 docs, so we paginate with startAfter() until the range is fully
@@ -1041,9 +941,6 @@ async function reloadActions() {
       if (lastDoc) constraints.push(startAfter(lastDoc));
       const snap = await getDocs(query(collection(db, 'tactica_actions'), ...constraints));
       for (const d of snap.docs) collected.push(d.data());
-      // A wide date range can run to several pages; say so rather than
-      // leaving the spinner to imply the dashboard has hung.
-      if (collected.length >= PAGE_SIZE) setLoadStatus(`Loading actions\u2026 ${fmtN(collected.length)}`);
       if (snap.docs.length < PAGE_SIZE) break;
       lastDoc = snap.docs[snap.docs.length - 1];
     }
@@ -1161,63 +1058,6 @@ async function reloadReviewStates() {
   } catch (e) { console.warn('Review states fetch failed (index needed?):', e); _reviewByUid = new Map(); }
 }
 
-// ─── Rendering ──────────────────────────────────────────────────────────────
-// applyDateFilter used to run all eighteen render functions on every call,
-// filling seven hidden tabs nobody was looking at before the visible one was
-// done. That work sits between the fetch finishing and the spinner stopping,
-// so it was part of what read as "still loading".
-//
-// Now the slices are computed once and only the OPEN tab is drawn; the rest
-// are marked stale and drawn when they are opened. Everything still renders
-// from the same filtered data, so no number changes — it just arrives when it
-// is needed rather than all at once.
-let _slices = null;
-const _tabStale = new Set();
-
-const TAB_RENDERERS = {
-  overview: f => {
-    renderWau();
-    renderUseCaseBreakdown(f.actions, f.activeCount, f.sessions);
-    renderUserStats(f.users, f.sessions, f.allUsers, f.actions, f.activeUids, f.signUps);
-    renderSessionStats(f.sessions, f.actions);
-    renderFeatureStats(f.actions, f.activeCount);
-    renderChart(f.sessions, f.startStr, f.endStr);
-    renderLanguages(f.sessions, f.actions);
-    renderUsersTable(f.users, f.actions);
-  },
-  acquisition: f => {
-    renderSignupsPerDay();
-    renderSignupSources(f.allUsers, f.startMs, f.endMs);
-    renderSignupDevices(f.allUsers, f.startMs, f.endMs);
-    renderTrafficSources(f.startStr, f.endStr);
-  },
-  // One pass fills all three mode tabs, so opening any of them settles the
-  // other two as well.
-  tactical: f => { renderFeaturesTab(f.actions, f.activeCount); _tabStale.delete('image'); _tabStale.delete('training'); },
-  image:    f => { renderFeaturesTab(f.actions, f.activeCount); _tabStale.delete('tactical'); _tabStale.delete('training'); },
-  training: f => {
-    renderFeaturesTab(f.actions, f.activeCount);
-    renderLibraryBeta(f.actions);
-    renderDrillSharing(f.actions);
-    _tabStale.delete('tactical'); _tabStale.delete('image');
-  },
-  newux:     f => renderThemeBeta(f.actions),
-  reviews:   f => renderReviewsTab(f.actions),
-  retention: f => renderRetention(),
-};
-
-function activeTabId() {
-  const el = document.querySelector('.tab-content.active');
-  return el ? el.id.replace(/^tab-/, '') : 'overview';
-}
-
-function renderTab(tab) {
-  if (!_slices || !TAB_RENDERERS[tab]) return;
-  try { TAB_RENDERERS[tab](_slices); }
-  catch (e) { console.error('Render failed for tab ' + tab + ':', e); }
-  _tabStale.delete(tab);
-}
-
 window.applyDateFilter = function() {
   const startStr = document.getElementById('date-start').value;
   const endStr = document.getElementById('date-end').value;
@@ -1241,15 +1081,24 @@ window.applyDateFilter = function() {
   const allUsersFiltered = excludeMe ? _allUsers.filter(u => !excludeUids.has(u.uid)) : _allUsers;
   const signUps = allUsersFiltered.filter(u => u.firstSeen >= startMs && u.firstSeen <= endMs).length;
 
-  _slices = {
-    sessions: filteredSessions, actions: filteredActions, users: filteredUsers,
-    allUsers: allUsersFiltered, activeUids, activeCount: activeUids.size,
-    signUps, startMs, endMs, startStr, endStr,
-  };
-
-  // Everything is stale against the new filter; the open tab catches up now.
-  Object.keys(TAB_RENDERERS).forEach(t => _tabStale.add(t));
-  renderTab(activeTabId());
+  renderUseCaseBreakdown(filteredActions, activeUids.size, filteredSessions);
+  renderLanguages(filteredSessions, filteredActions);
+  renderSignupSources(allUsersFiltered, startMs, endMs);
+  renderSignupDevices(allUsersFiltered, startMs, endMs);
+  renderTrafficSources(startStr, endStr);
+  renderWau();
+  renderSignupsPerDay();
+  renderUserStats(filteredUsers, filteredSessions, allUsersFiltered, filteredActions, activeUids, signUps);
+  renderSessionStats(filteredSessions, filteredActions);
+  renderFeatureStats(filteredActions, activeUids.size);
+  renderChart(filteredSessions, startStr, endStr);
+  renderUsersTable(filteredUsers, filteredActions);
+  renderFeaturesTab(filteredActions, activeUids.size);
+  renderThemeBeta(filteredActions);
+  renderLibraryBeta(filteredActions);
+  renderDrillSharing(filteredActions);
+  renderReviewsTab(filteredActions);
+  renderRetention();
 };
 
 // ─── Weekly Cohort Retention ─────────────────────────────────────────────────
