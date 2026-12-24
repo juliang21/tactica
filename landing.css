@@ -1117,6 +1117,26 @@ body.shared-view #pitch-wrap {
   letter-spacing: 2.5px; text-transform: uppercase;
   color: var(--accent);
 }
+/* ── Seasonal: Santa hat on the wordmark (24-25 Dec) ──────────────────────
+   Shown only when the early-paint script in the page head puts .santa on
+   <html>, so the date takes it off, not a deploy. Absolutely positioned so
+   it cannot shift the header's flex layout. */
+.landing-logo { position: relative; }
+.santa-hat { display: none; }
+html.santa .santa-hat {
+  display: block; position: absolute;
+  left: -7px; top: -12px;
+  width: 29px; height: 23px;
+  transform: rotate(-10deg);
+  transform-origin: bottom left;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+@media (max-width: 768px) {
+  /* The mark drops to 16px here, so the hat has to come down with it. */
+  html.santa .santa-hat { left: -5px; top: -9px; width: 22px; height: 18px; }
+}
+
 .landing-nav { display: flex; align-items: center; gap: 28px; }
 .landing-nav a, .landing-nav button {
   font-family: 'Manrope', sans-serif;

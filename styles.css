@@ -1605,6 +1605,32 @@ input[type=range]::-webkit-slider-thumb {
    drop-shadow applies to the rendered shape, so the arrowhead and every dash
    get it too — which is the whole reason this is a filter and not a second
    path underneath. */
+/* ── Seasonal: Santa hat on the wordmark (24-25 Dec) ──────────────────────
+   Hidden unless the early-paint script in app/index.html puts .santa on
+   <html>, so the date decides, not a deploy. Absolutely positioned inside
+   .logo-text: .tool-logo is a flex row with an 8px gap, and a flow sibling
+   would shove the Beta mark sideways. */
+.logo-text { position: relative; }
+.santa-hat { display: none; }
+html.santa .santa-hat {
+  display: block; position: absolute;
+  left: -5px; top: -9px;
+  width: 24px; height: 19px;
+  transform: rotate(-10deg);
+  transform-origin: bottom left;
+  pointer-events: none;           /* never steals a click from the logo */
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+}
+/* The wordmark is a good deal smaller on phones (cap height ~11px against
+   ~20px), and a fixed-px hat sized for the desktop mark swamps the T and
+   buries the letters under the brim. Scale it with the text. */
+@media (max-width: 768px) {
+  html.santa .santa-hat {
+    left: -4px; top: -7px;
+    width: 17px; height: 14px;
+  }
+}
+
 .arrow-cased {
   filter: drop-shadow(0 0 1.6px rgba(0, 0, 0, 0.92))
           drop-shadow(0 0 4px rgba(0, 0, 0, 0.45));
