@@ -891,35 +891,30 @@ async function reloadSessions(force) {
       && want >= _sessionsWindowStart
       && Date.now() - _sessionsFetchedAt < FETCH_TTL) return;
 
-  // This used to be one unbounded getDocs over 17 weeks. It had a server-side
-  // date bound but no limit and no pagination, so it grew with the user base
-  // until it was the slowest thing on the page and, on a phone, long enough
-  // to look like a hang. Paging it does not make the total smaller, but it
-  // cannot run away, it reports progress, and the memory arrives in chunks
-  // rather than one spike.
-  const PAGE_SIZE = 5000;
-  const MAX_PAGES = 12;          // 60k ceiling; past that the numbers need a rollup, not a bigger fetch
-  const collected = [];
-  let lastDoc = null;
+  // Bounded, but in ONE round trip.
+  //
+  // This was briefly paged at five thousand a page. That was a mistake: the
+  // page count is sequential, so a load that had been a single query became
+  // four to seven queries that each wait for the one before. Same documents,
+  // several extra round trips, and on a phone that latency is most of the
+  // wait. Paging protects against a runaway that has not happened yet and
+  // charges for it on every load.
+  //
+  // A single query with a ceiling gets both: one trip, and no unbounded scan.
+  const MAX_SESSIONS = 60000;    // past this the numbers need a rollup, not a bigger fetch
   try {
-    for (let i = 0; i < MAX_PAGES; i++) {
-      const constraints = [
-        where('timestamp', '>=', want),
-        orderBy('timestamp', 'desc'),
-        limit(PAGE_SIZE),
-      ];
-      if (lastDoc) constraints.push(startAfter(lastDoc));
-      const snap = await getDocs(query(collection(db, 'tactica_sessions'), ...constraints));
-      for (const d of snap.docs) collected.push(d.data());
-      setLoadStatus(`Loading sessions\u2026 ${fmtN(collected.length)}`);
-      if (snap.docs.length < PAGE_SIZE) break;
-      lastDoc = snap.docs[snap.docs.length - 1];
-      if (i === MAX_PAGES - 1) {
-        // Say so rather than quietly serving truncated history: WAU and the
-        // retention cohorts would be understated and nothing would show it.
-        console.warn('Sessions hit the page cap — history is truncated.');
-        setLoadStatus(`Sessions truncated at ${fmtN(collected.length)} \u2014 older weeks may read low`, true);
-      }
+    const snap = await getDocs(query(
+      collection(db, 'tactica_sessions'),
+      where('timestamp', '>=', want),
+      orderBy('timestamp', 'desc'),
+      limit(MAX_SESSIONS),
+    ));
+    const collected = snap.docs.map(d => d.data());
+    if (collected.length >= MAX_SESSIONS) {
+      // Say so rather than quietly serving truncated history: WAU and the
+      // retention cohorts would be understated and nothing would show it.
+      console.warn('Sessions hit the ceiling \u2014 history is truncated.');
+      setLoadStatus(`Sessions truncated at ${fmtN(collected.length)} \u2014 older weeks may read low`, true);
     }
     _allSessions = collected;
     _sessionsFetchedAt = Date.now();
@@ -975,15 +970,19 @@ window.loadDashboard = async function(opts) {
           .catch(e => { console.warn('Training stats fetch failed:', e); _trainingStats = undefined; });
 
     setLoadStatus('Loading\u2026');
+    // reloadAhaActions needs _allUsers, so it chains off usersP \u2014 but it does
+    // not need sessions or actions. Awaiting it after the whole Promise.all
+    // made it a serial round trip on every load for no reason.
+    const ahaP = usersP.then(() => reloadAhaActions());
     await Promise.all([
       usersP,
       trafficP,
       trainingP,
+      ahaP,
       reloadSessions(force),
       reloadActions(),
       reloadReviewStates(),   // Rating column in All Coaches
     ]);
-    await reloadAhaActions();  // needs _allUsers: W0 aha rate for the Retention tab
 
     setLoadStatus('Rendering\u2026');
     // Yield once so the status above actually paints before the render work
