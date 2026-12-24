@@ -1609,26 +1609,23 @@ input[type=range]::-webkit-slider-thumb {
    Hidden unless the early-paint script in app/index.html puts .santa on
    <html>, so the date decides, not a deploy. Absolutely positioned inside
    .logo-text: .tool-logo is a flex row with an 8px gap, and a flow sibling
-   would shove the Beta mark sideways. */
+   would shove the Beta mark sideways. The tilt is painted into the artwork,
+   so there is no transform here to fight with. */
 .logo-text { position: relative; }
 .santa-hat { display: none; }
 html.santa .santa-hat {
   display: block; position: absolute;
-  left: -5px; top: -9px;
-  width: 24px; height: 19px;
-  transform: rotate(-10deg);
-  transform-origin: bottom left;
+  width: 1.22em;        /* 1.99x the T's ink width, the proportion in the art */
+  height: auto;         /* the file is 160x135, so the aspect looks after itself */
+  left: -0.51em;        /* 0.83 T-widths to the left, so the pom-pom clears the T */
+  top: -5.3px;          /* px, not em: line-height is not proportional across breakpoints */
   pointer-events: none;           /* never steals a click from the logo */
-  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
 }
-/* The wordmark is a good deal smaller on phones (cap height ~11px against
-   ~20px), and a fixed-px hat sized for the desktop mark swamps the T and
-   buries the letters under the brim. Scale it with the text. */
+/* Width and offset are in em, so they already follow the smaller phone
+   wordmark. Only the vertical needs saying again: line-height changes at
+   this breakpoint, and it is what the cap top is measured from. */
 @media (max-width: 768px) {
-  html.santa .santa-hat {
-    left: -4px; top: -7px;
-    width: 17px; height: 14px;
-  }
+  html.santa .santa-hat { top: -5.2px; }
 }
 
 .arrow-cased {
