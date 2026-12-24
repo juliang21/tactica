@@ -3,3 +3,8 @@
 scripts/serviceAccount.json
 scripts/node_modules/
 scripts/package-lock.json
+
+# Admin harness fixture: real production data incl. emails. Never commit.
+_x_fixture.json
+_x_admin_harness.html
+__pycache__/
