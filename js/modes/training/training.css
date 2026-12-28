@@ -196,7 +196,7 @@
   box-shadow: 0 6px 16px -4px rgba(52,211,153,0.6);
 }
 .training-action-title {
-  font-size: 18px; font-weight: 800; color: var(--text); margin: 6px 0 6px;
+  font-size: 18px; font-weight: 700; color: var(--text); margin: 6px 0 6px;
   letter-spacing: -0.01em;
 }
 .training-action-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin: 0; }
@@ -506,7 +506,7 @@ body.training-drill-mode #pitch-container {
 }
 .lib-toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .lib-count { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
-.lib-count strong { color: var(--text); font-size: 14px; font-weight: 800; }
+.lib-count strong { color: var(--text); font-size: 14px; font-weight: 700; }
 .lib-count-of { color: var(--text-dim); }
 .lib-chips { display: flex; gap: var(--space-2); flex-wrap: wrap; min-width: 0; }
 .lib-chip {
@@ -585,9 +585,8 @@ body.training-drill-mode #pitch-container {
 }
 .drill-card-overlay-title {
   margin: 0;
-  /* Outfit 800 is already loaded for the landing hero. */
-  font-family: 'Outfit', 'Manrope', system-ui, sans-serif;
-  font-size: 21px; font-weight: 800;
+  font-family: 'Google Sans', system-ui, sans-serif;
+  font-size: 21px; font-weight: 700;
   line-height: 1.1; letter-spacing: -0.015em;
   text-transform: uppercase; text-align: center;
   color: #fff;
@@ -915,7 +914,7 @@ body.training-session-mode #topbar-session-save-btn { display: inline-flex !impo
 /* Category chip on drill/session cards + session rows */
 .drill-card-phase, .session-drill-phase {
   display: inline-block; vertical-align: middle; margin-right: var(--space-2);
-  font-size: 9.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
   color: var(--accent); background: var(--accent-subtle);
   border-radius: 4px; padding: 2px 6px;
 }
@@ -937,7 +936,7 @@ body.training-session-mode #topbar-session-save-btn { display: inline-flex !impo
 .session-header-actions { display: flex; gap: 8px; align-items: center; }
 .session-print-btn {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: 'Manrope', sans-serif; font-size: 12.5px; font-weight: 600;
+  font-family: 'Google Sans', system-ui, sans-serif; font-size: 12.5px; font-weight: 600;
   color: var(--text-muted); background: transparent;
   border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
@@ -953,7 +952,7 @@ body.training-session-mode #topbar-session-save-btn { display: inline-flex !impo
 .training-library-search svg { color: var(--text-dim); flex-shrink: 0; }
 .training-library-search input {
   flex: 1; background: transparent; border: none; outline: none;
-  font-family: 'Manrope', sans-serif; font-size: 13.5px; color: var(--text);
+  font-family: 'Google Sans', system-ui, sans-serif; font-size: 13.5px; color: var(--text);
 }
 .training-library-search input::placeholder { color: var(--text-dim); }
 .training-library-search:focus-within { border-color: var(--accent); }
@@ -965,12 +964,12 @@ body.training-session-mode #topbar-session-save-btn { display: inline-flex !impo
   body > *:not(#session-print-sheet) { display: none !important; }
   #session-print-sheet { display: block !important; position: static; }
   .ps-page {
-    font-family: 'Manrope', -apple-system, system-ui, sans-serif;
+    font-family: 'Google Sans', -apple-system, system-ui, sans-serif;
     color: #14181a; max-width: 720px; margin: 0 auto; padding: 6mm 4mm;
   }
   .ps-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;
     border-bottom: 2px solid #14181a; padding-bottom: 12px; margin-bottom: 16px; }
-  .ps-brand { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #16a06f; margin-bottom: 4px; }
+  .ps-brand { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #16a06f; margin-bottom: 4px; }
   .ps-head h1 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
   .ps-stats { display: flex; gap: 18px; }
   .ps-stats div { text-align: center; }
@@ -981,7 +980,7 @@ body.training-session-mode #topbar-session-save-btn { display: inline-flex !impo
   .ps-drill { border: 1px solid #d7dbde; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; page-break-inside: avoid; }
   .ps-drill h3 { font-size: 15px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
   .ps-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
-    background: #16a06f; color: #fff; border-radius: 5px; font-size: 11px; font-weight: 800; }
+    background: #16a06f; color: #fff; border-radius: 5px; font-size: 11px; font-weight: 700; }
   .ps-meta { font-size: 11px; color: #16a06f; font-weight: 700; margin-bottom: 8px; }
   /* Board picture beside the text. Fixed column so every drill on the sheet
      lines up; the text column takes whatever is left (and all of it when the
@@ -1309,7 +1308,7 @@ html[data-theme="paper"] .drill-equipment-readout {
   width: auto; height: auto; border-radius: 6px;
 }
 .rondo-score {
-  font-size: 19px; font-weight: 800; color: var(--text);
+  font-size: 19px; font-weight: 700; color: var(--text);
   letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
 }
 
@@ -1343,7 +1342,7 @@ html[data-theme="paper"] .drill-equipment-readout {
 .rondo-stepper button:disabled { opacity: 0.3; cursor: default; }
 .rondo-stepper output {
   min-width: 26px; text-align: center;
-  font-size: 14px; font-weight: 800; color: var(--text);
+  font-size: 14px; font-weight: 700; color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 
