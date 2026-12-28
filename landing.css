@@ -1390,6 +1390,61 @@ html.santa .santa-hat {
 @media (prefers-reduced-motion: reduce) {
 .hero-slide { transition: none; }
 }
+
+/* ── The board on a table ──────────────────────────────────────────────────
+   The hero preview is turned out of the page plane, so it reads as a board
+   lying in front of the coach rather than a picture pasted onto the page.
+   Only the frame is transformed: the carousel, the bloom behind it and the
+   dots all go on working untouched.
+
+   The far edge is the one that recedes. rotateY turns the right side away,
+   which leaves the left edge the taller of the two, and the small in-plane
+   turn stops the whole thing reading as a flat skew.
+
+   Mirrored for Arabic, where dir="rtl" reverses the split and puts the
+   board on the left: there it is the LEFT edge that should recede. */
+.landing-right { perspective: 2200px; }
+.hero-frame {
+  transform: rotateX(4deg) rotateY(9deg) rotate(-3.6deg);
+  transform-origin: 30% 50%;
+  transform-style: preserve-3d;
+}
+[dir="rtl"] .hero-frame {
+  transform: rotateX(4deg) rotateY(-9deg) rotate(3.6deg);
+  transform-origin: 70% 50%;
+}
+/* Leaning board, leaning shadow: it falls away from the lit top edge rather
+   than straight down. */
+.landing-mockup {
+  box-shadow:
+    -10px 34px 64px -20px rgba(0, 0, 0, 0.92),
+    -3px 10px 22px -6px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+[dir="rtl"] .landing-mockup {
+  box-shadow:
+    10px 34px 64px -20px rgba(0, 0, 0, 0.92),
+    3px 10px 22px -6px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+/* The dots are a control, not part of the board. Undo the in-plane turn so
+   they stay level and keep a straight hit target. */
+.hero-dots { transform: rotate(3.6deg); }
+[dir="rtl"] .hero-dots { transform: rotate(-3.6deg); }
+
+/* Wide windows: a bigger board, carried most of the way to the gutter, so it
+   reads as something in the room rather than a card sitting on the page. */
+@media (min-width: 1100px) {
+  .hero-frame {
+    max-width: clamp(580px, 49vw, 820px);
+    transform: translateX(10%) rotateX(4deg) rotateY(9deg) rotate(-3.6deg);
+  }
+  [dir="rtl"] .hero-frame {
+    transform: translateX(-10%) rotateX(4deg) rotateY(-9deg) rotate(3.6deg);
+  }
+}
 /* ── Landing responsive (mobile) ── */
 @media (max-width: 860px) {
   .landing-split {
@@ -1409,7 +1464,13 @@ html.santa .santa-hat {
   /* slides are absolutely positioned, so the frame has no intrinsic width —
      the shrink-to-fit column would collapse it to zero without this */
   .landing-right { width: 100%; }
-  .hero-frame { max-width: 400px; margin: 0 auto; }
+  .hero-frame {
+    max-width: 400px; margin: 0 auto;
+    transform: rotateY(5deg) rotate(-2.2deg);
+  }
+  [dir="rtl"] .hero-frame { transform: rotateY(-5deg) rotate(2.2deg); }
+  .hero-dots { transform: rotate(2.2deg); }
+  [dir="rtl"] .hero-dots { transform: rotate(-2.2deg); }
   .hero-ambient { filter: blur(34px) saturate(2.1); }
   .landing-trust { padding: 48px 24px 64px; }
   .trust-inner { grid-template-columns: 1fr; gap: 32px; text-align: center; }
