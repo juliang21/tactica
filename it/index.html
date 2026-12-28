@@ -127,7 +127,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Outfit:wght@800;900&family=Playfair+Display:wght@600&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/landing.css?v=6">
+<link rel="stylesheet" href="/landing.css?v=7">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -144,6 +144,11 @@ try {
 
 <!-- ── Landing Gate (shown when not authenticated) ── -->
 <div id="landing-gate" class="landing-gate">
+  <!-- The turf. One SVG, built by scripts/build-hero-pitch.py; see the
+       FULL-BLEED HERO block in landing.css for how it is placed. -->
+  <div class="landing-pitch" aria-hidden="true">
+    <img src="/images/hero-pitch.svg?v=1" alt="" width="1600" height="900" fetchpriority="high">
+  </div>
   <header class="landing-header">
     <span class="landing-logo">Táctica<img class="santa-hat" src="/images/santa-hat.png?v=1" alt="" aria-hidden="true" width="160" height="135"></span>
     <nav class="landing-nav">
@@ -158,33 +163,6 @@ try {
       <div class="landing-actions">
         <a class="landing-btn landing-btn-primary" href="/app/?auth=signup&amp;lang=it" data-i18n="landing.getStarted">Inizia</a>
         <a class="landing-btn landing-btn-secondary" href="/app/?auth=signin&amp;lang=it" data-i18n="landing.signin">Accedi</a>
-      </div>
-    </div>
-    <!-- Right: product preview -->
-    <div class="landing-right">
-      <div class="landing-glow"></div>
-      <div class="hero-frame">
-        <!-- Bloom: a blurred, saturated echo of the active shot. On a #111
-             background a black shadow is invisible, so elevation comes from
-             light spilling out rather than shadow going down. -->
-        <div class="hero-ambient is-active" style="background-image:url(/images/tactica-pitch.webp?v=2)"></div>
-        <div class="hero-ambient" style="background-image:url(/images/tactica-analysis-hero.webp?v=2)"></div>
-        <div class="landing-mockup" id="hero-carousel">
-          <div class="hero-slide is-active">
-            <img src="/images/tactica-pitch.webp?v=2" class="landing-shot"
-                 width="1720" height="1180" fetchpriority="high" decoding="async"
-                 alt="A Táctica tactical board: PSG against Atlético with pressing zones, a passing lane and a marked run">
-          </div>
-          <div class="hero-slide">
-            <img src="/images/tactica-analysis-hero.webp?v=2" class="landing-shot"
-                 width="1600" height="897" decoding="async"
-                 alt="A match photo analysed in Táctica: defensive line, passing lanes and a highlighted player with top speed">
-          </div>
-          <div class="hero-dots">
-            <button type="button" class="hero-dot is-active" aria-label="Show the Tactical Board preview"></button>
-            <button type="button" class="hero-dot" aria-label="Show the Image Analysis preview"></button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -223,6 +201,37 @@ try {
   <!-- ── Social proof, above the fold ──
        Rating · coaches · live review carousel. Numbers hydrate from
        data/trust.json then the live Firestore doc — never hardcode them. -->
+  <!-- The hero is a drawing. This is the product, so the drawing has
+       something to answer to. -->
+  <section class="landing-actual">
+    <p class="landing-actual-cap" data-i18n="landing.actualCap">L'app vera, non un disegno</p>
+    <div class="landing-right">
+      <div class="landing-glow"></div>
+      <div class="hero-frame">
+        <!-- Bloom: a blurred, saturated echo of the active shot. On a #111
+             background a black shadow is invisible, so elevation comes from
+             light spilling out rather than shadow going down. -->
+        <div class="hero-ambient is-active" style="background-image:url(/images/tactica-pitch.webp?v=2)"></div>
+        <div class="hero-ambient" style="background-image:url(/images/tactica-analysis-hero.webp?v=2)"></div>
+        <div class="landing-mockup" id="hero-carousel">
+          <div class="hero-slide is-active">
+            <img src="/images/tactica-pitch.webp?v=2" class="landing-shot"
+                 width="1720" height="1180" fetchpriority="high" decoding="async"
+                 alt="A Táctica tactical board: PSG against Atlético with pressing zones, a passing lane and a marked run">
+          </div>
+          <div class="hero-slide">
+            <img src="/images/tactica-analysis-hero.webp?v=2" class="landing-shot"
+                 width="1600" height="897" decoding="async"
+                 alt="A match photo analysed in Táctica: defensive line, passing lanes and a highlighted player with top speed">
+          </div>
+          <div class="hero-dots">
+            <button type="button" class="hero-dot is-active" aria-label="Show the Tactical Board preview"></button>
+            <button type="button" class="hero-dot" aria-label="Show the Image Analysis preview"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
   <section class="landing-proof" id="landing-stats">
    <div class="proof-card">
     <div class="lstat">

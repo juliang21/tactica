@@ -8,6 +8,7 @@ export default {
   "landing.ratingLabel": "note moyenne",
   "landing.reviewsWord": "avis",
   "landing.coachesLabel": "entraîneurs sur Táctica",
+  "landing.actualCap": "L'application elle-même, pas un dessin",
   "landing.terms": "Conditions générales",
   "landing.navBoard": "Tableau tactique",
   "landing.navSession": "Planificateur de séances",

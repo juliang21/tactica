@@ -1216,11 +1216,18 @@ html.santa .santa-hat {
   cursor: pointer; transition: all 0.15s;
   letter-spacing: 0.3px;
 }
+/* White, not the accent green. The button now sits on turf, where a green
+   pill and the grass fight each other; white is the one colour nothing on a
+   pitch competes with. The hover darkens the fill rather than dropping
+   opacity, which would let the pitch show through the button. */
 .landing-btn-primary {
-  border: none; background: var(--accent); color: #000;
-  box-shadow: 0 4px 16px rgba(30,215,96,0.25);
+  border: none; background: #FFFFFF; color: #111111;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.45);
 }
-.landing-btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(30,215,96,0.4); }
+.landing-btn-primary:hover {
+  background: #F1F2F0; transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+}
 .landing-btn-secondary {
   border: 1px solid rgba(255,255,255,0.25); background: transparent;
   color: var(--text);
@@ -1575,3 +1582,80 @@ html.santa .santa-hat {
 [dir="rtl"] .landing-hero p,
 [dir="rtl"] .lstat,
 [dir="rtl"] .landing-legal { unicode-bidi: plaintext; }
+
+
+/* ═══ FULL-BLEED HERO ══════════════════════════════════════════════════════
+   The board stopped being a picture in a column and became the page. The turf
+   is one SVG (images/hero-pitch.svg) built by scripts/build-hero-pitch.py,
+   which projects real pitch metres through a homography rather than faking
+   depth with a CSS tilt: a tilt leaves the viewport corners empty, a projected
+   quad can be pushed past every edge.
+
+   Appended at the end on purpose, so these win over the responsive blocks
+   above without needing !important. ── */
+.landing-pitch {
+  position: absolute; top: 0; left: 0; right: 0; height: 100vh;
+  z-index: 0; overflow: hidden; pointer-events: none;
+}
+.landing-pitch img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; display: block; }
+/* The headline stands on turf, so the turf goes quiet underneath it. */
+.landing-pitch::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(100deg, rgba(17,17,17,.97) 0%, rgba(17,17,17,.90) 26%, rgba(17,17,17,.42) 50%, rgba(17,17,17,0) 74%),
+    linear-gradient(to bottom, rgba(17,17,17,.70) 0%, rgba(17,17,17,0) 22%, rgba(17,17,17,0) 52%, rgba(17,17,17,.97) 100%);
+}
+/* Arabic reads from the other side, so the quiet part of the pitch does too. */
+[dir="rtl"] .landing-pitch::after {
+  background:
+    linear-gradient(260deg, rgba(17,17,17,.97) 0%, rgba(17,17,17,.90) 26%, rgba(17,17,17,.42) 50%, rgba(17,17,17,0) 74%),
+    linear-gradient(to bottom, rgba(17,17,17,.70) 0%, rgba(17,17,17,0) 22%, rgba(17,17,17,0) 52%, rgba(17,17,17,.97) 100%);
+}
+.landing-header, .landing-split, .landing-actual, .landing-proof,
+.landing-footer, .landing-legal { position: relative; z-index: 1; }
+
+.landing-split {
+  max-width: none; width: 100%;
+  padding: clamp(28px, 6vh, 72px) clamp(24px, 5vw, 92px) clamp(24px, 4vh, 52px);
+  min-height: calc(100vh - 96px); align-items: center;
+  margin-top: 0;        /* the gate centres hero+proof as a pair; a hero that
+                           is already a whole screen does its own centring */
+}
+.landing-proof { margin-bottom: 0; }
+.landing-left { flex: 0 1 640px; max-width: 640px; }
+.landing-headline { font-size: clamp(42px, 5.6vw, 84px); line-height: .98; }
+.landing-sub { max-width: 34ch; }
+
+/* The drawing sells the idea. This sells that it is real. */
+.landing-actual {
+  width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
+  padding: clamp(40px, 7vh, 88px) clamp(24px, 5vw, 92px) clamp(18px, 2.4vh, 28px);
+  box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.landing-actual-cap { margin: 0; font-size: 13px; color: rgba(255,255,255,.5); }
+.landing-actual .landing-right { flex: 0 0 auto; width: min(560px, 62vw); }
+.landing-actual .hero-frame { max-width: none; width: 100%; }
+.landing-actual .landing-glow { display: none; }
+.landing-actual .hero-ambient { filter: blur(30px) saturate(2); }
+
+/* A landscape pitch cannot sit BEHIND text on a portrait phone: the copy lands
+   on top of players and stops being readable. So on a phone the turf drops to
+   the lower half of the first screen and the words keep the top, on black. */
+@media (max-width: 860px) {
+  .landing-split {
+    max-width: none; min-height: calc(100vh - 128px);
+    padding: 16px 24px 18px; justify-content: flex-start;
+  }
+  .landing-left { flex: 0 0 auto; max-width: none; }
+  .landing-sub { max-width: 100%; }
+  .landing-headline { font-size: clamp(38px, 11vw, 58px); line-height: 1.02; }
+  .landing-pitch { top: 42vh; height: 58vh; }
+  .landing-pitch img { object-position: 46% 42%; }
+  .landing-pitch::after,
+  [dir="rtl"] .landing-pitch::after {
+    background: linear-gradient(to bottom, #111111 0%, rgba(17,17,17,.46) 26%,
+      rgba(17,17,17,.22) 58%, rgba(17,17,17,.90) 100%);
+  }
+  .landing-actual .landing-right { width: min(380px, 86vw); }
+}
