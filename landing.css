@@ -1679,3 +1679,20 @@ html.santa .santa-hat {
   .landing-below { grid-template-columns: 1fr; gap: 22px; padding: 26px 24px 20px; }
   .landing-actual .landing-right { width: min(380px, 86vw); margin: 0 auto; }
 }
+
+/* The wordmark and the headline start on the same line. The hero went
+   full-bleed while the header stayed inside the centred container, so the two
+   left edges drifted apart by the width of that container's own margin. */
+.landing-header {
+  max-width: none; width: 100%;
+  padding-left: clamp(24px, 5vw, 92px);
+  padding-right: clamp(24px, 5vw, 92px);
+}
+
+/* The carousel is the only thing moving on the page, so it should feel quick.
+   The old 0.7s cross-fade read as a dissolve rather than a change. */
+.hero-slide { transition: opacity 0.45s ease; }
+.hero-ambient { transition: opacity 0.45s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide, .hero-ambient { transition: none; }
+}
