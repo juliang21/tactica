@@ -8,7 +8,6 @@ export default {
   "landing.ratingLabel": "ortalama puan",
   "landing.reviewsWord": "değerlendirme",
   "landing.coachesLabel": "antrenör Táctica kullanıyor",
-  "landing.actualCap": "Uygulamanın kendisi, çizimi değil",
   "landing.terms": "Şartlar ve koşullar",
   "landing.navBoard": "Taktik tahtası",
   "landing.navSession": "Antrenman planlayıcı",

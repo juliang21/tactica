@@ -72,7 +72,6 @@ const STRINGS = {
     'landing.ratingLabel': 'average rating',
     'landing.reviewsWord': 'reviews',
     'landing.coachesLabel': 'coaches on Táctica',
-    'landing.actualCap': 'The app itself, not a drawing of it',
     'landing.terms': 'Terms & Conditions',
     'landing.navBoard': 'Tactics Board',
     'landing.navSession': 'Session Planner',

@@ -15,7 +15,6 @@ export default {
     'landing.ratingLabel': 'avaliação média',
     'landing.reviewsWord': 'avaliações',
     'landing.coachesLabel': 'treinadores na Táctica',
-    'landing.actualCap': 'O app de verdade, não um desenho',
     'landing.terms': 'Termos e Condições',
     'landing.navBoard': 'Prancheta Tática',
     'landing.navSession': 'Planejador de Treinos',

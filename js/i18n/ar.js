@@ -17,7 +17,6 @@ export default {
     'landing.ratingLabel': 'متوسط التقييم',
     'landing.reviewsWord': 'تقييمات',
     'landing.coachesLabel': 'مدرب على Táctica',
-    'landing.actualCap': 'التطبيق نفسه، وليس رسمًا له',
     'landing.terms': 'الشروط والأحكام',
     'landing.navBoard': 'اللوحة التكتيكية',
     'landing.navSession': 'مخطط الحصص',

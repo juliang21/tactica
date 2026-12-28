@@ -8,7 +8,6 @@ export default {
   "landing.ratingLabel": "valutazione media",
   "landing.reviewsWord": "recensioni",
   "landing.coachesLabel": "allenatori su Táctica",
-  "landing.actualCap": "L'app vera, non un disegno",
   "landing.terms": "Termini e condizioni",
   "landing.navBoard": "Lavagna tattica",
   "landing.navSession": "Pianificatore sedute",

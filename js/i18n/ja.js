@@ -13,7 +13,6 @@ export default {
     'landing.ratingLabel': '平均評価',
     'landing.reviewsWord': 'レビュー',
     'landing.coachesLabel': '人の指導者が利用中',
-    'landing.actualCap': '実際のアプリ画面です',
     'landing.terms': '利用規約',
     'landing.navBoard': '戦術ボード',
     'landing.navSession': 'セッションプランナー',

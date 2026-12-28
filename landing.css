@@ -1626,18 +1626,37 @@ html.santa .santa-hat {
 .landing-headline { font-size: clamp(42px, 5.6vw, 84px); line-height: .98; }
 .landing-sub { max-width: 34ch; }
 
-/* The drawing sells the idea. This sells that it is real. */
-.landing-actual {
+/* Under the hero, one row: the product on the left, the proof of it on the
+   right. The drawing above sells the idea; these two together are what it
+   has to answer to, so they share a row rather than stacking as two bands. */
+.landing-below {
   width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
-  padding: clamp(40px, 7vh, 88px) clamp(24px, 5vw, 92px) clamp(18px, 2.4vh, 28px);
-  box-sizing: border-box;
-  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  box-sizing: border-box; position: relative; z-index: 1;
+  padding: clamp(36px, 6.5vh, 80px) clamp(24px, 5vw, 92px) clamp(18px, 2.4vh, 28px);
+  display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: clamp(26px, 3.2vw, 48px); align-items: center;
 }
-.landing-actual-cap { margin: 0; font-size: 13px; color: rgba(255,255,255,.5); }
-.landing-actual .landing-right { flex: 0 0 auto; width: min(560px, 62vw); }
-.landing-actual .hero-frame { max-width: none; width: 100%; }
+.landing-actual, .landing-below .landing-proof {
+  width: 100%; max-width: none; margin: 0; padding: 0;
+}
+.landing-actual .landing-right { width: 100%; }
 .landing-actual .landing-glow { display: none; }
 .landing-actual .hero-ambient { filter: blur(30px) saturate(2); }
+/* The hero's board leans AND steps toward the gutter. In a column there is no
+   gutter to step into, so the lean stays and the step goes. */
+.landing-below .hero-frame {
+  max-width: none; width: 100%;
+  transform: rotateX(4deg) rotateY(9deg) rotate(-3.6deg);
+}
+[dir="rtl"] .landing-below .hero-frame {
+  transform: rotateX(4deg) rotateY(-9deg) rotate(3.6deg);
+}
+/* Half the width cannot hold three stats in a row, so the numbers take the
+   top and the reviews run full width beneath them. */
+.landing-below .proof-card { grid-template-columns: auto auto; gap: 14px 0; padding: 16px 18px; }
+.landing-below .lstat { padding: 0 18px; }
+.landing-below .lstat:first-child { padding-left: 6px; }
+.landing-below .lstat-quotes { grid-column: 1 / -1; padding: 0; border-left: none; }
 
 /* A landscape pitch cannot sit BEHIND text on a portrait phone: the copy lands
    on top of players and stops being readable. So on a phone the turf drops to
@@ -1657,5 +1676,6 @@ html.santa .santa-hat {
     background: linear-gradient(to bottom, #111111 0%, rgba(17,17,17,.46) 26%,
       rgba(17,17,17,.22) 58%, rgba(17,17,17,.90) 100%);
   }
-  .landing-actual .landing-right { width: min(380px, 86vw); }
+  .landing-below { grid-template-columns: 1fr; gap: 22px; padding: 26px 24px 20px; }
+  .landing-actual .landing-right { width: min(380px, 86vw); margin: 0 auto; }
 }
