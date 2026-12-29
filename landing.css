@@ -1733,13 +1733,8 @@ html.santa .santa-hat {
   align-items: center;
 }
 .bio-words { min-width: 0; }
-.bio-title {
-  margin: 0 0 14px;
-  font-size: 13px; font-weight: 600;
-  color: rgba(255, 255, 255, 0.4);
-}
 .bio-name {
-  margin: 0 0 6px;
+  margin: 0 0 10px;
   font-family: 'Outfit', sans-serif;
   font-size: clamp(28px, 3.2vw, 44px); font-weight: 900; letter-spacing: -1px;
   line-height: 1.05;
@@ -1755,9 +1750,11 @@ html.santa .santa-hat {
   font-size: 15px; line-height: 1.7;
   color: rgba(255, 255, 255, 0.58);
 }
-.bio-contact { margin: 0; font-size: 14px; }
-.bio-contact a { color: var(--accent); font-weight: 600; text-decoration: none; }
-.bio-contact a:hover { text-decoration: underline; }
+/* The same white pill as the hero, because it is the same action and a coach
+   who has read this far should not have to scroll back up to take it. */
+.bio-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.bio-handle { font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.bio-handle:hover { text-decoration: underline; }
 
 /* The shot leans the same way the board above it does, so the two read as one
    product photographed twice rather than two unrelated pictures. */
