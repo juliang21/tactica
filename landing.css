@@ -1185,16 +1185,19 @@ html.santa .santa-hat {
 }
 .landing-logo, .landing-nav a, .landing-nav button { white-space: nowrap; }
 /* Headline */
+/* The one place that is not Google Sans. Everything else on the site is, but
+   Google Sans stops at 700 and this line wants the weight only Outfit 900
+   gives it. The second line has to name its family back, or it would inherit
+   Outfit, which has no italic, and the browser would slant it by hand. */
 .landing-headline {
-  font-family: 'Google Sans', system-ui, sans-serif;
-  font-size: clamp(38px, 4.5vw, 67px); font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(38px, 4.5vw, 67px); font-weight: 900;
   color: var(--text); line-height: 1.05;
   letter-spacing: -2px;
   margin-bottom: clamp(16px, 2.2vh, 28px);
 }
 .landing-headline-alt {
-  /* Inherits the family: Google Sans ships a real italic, so this no longer
-     has to borrow one from a second face. */
+  font-family: 'Google Sans', system-ui, sans-serif;
   font-weight: 700; font-style: italic;
   color: var(--accent);
   letter-spacing: -1.5px;
