@@ -734,9 +734,6 @@ function _logElementInserted(elType) {
 // Wrap setTool to clean up freeform preview when switching tools
 const _baseSetTool = setTool;
 window.setTool = function(t) {
-  // Arming a tool starts a fresh placement, so the zone the panel was editing is
-  // no longer the one it is showing. See _zoneTarget.
-  _placedZone = null;
   // Add-Player tool: crosshair + guidance banner while active, cleared on exit
   // Leaving the freeform tool: COMMIT a shape that already has enough points
   // instead of discarding it. Finishing via the Done banner or a tool switch
@@ -1650,8 +1647,15 @@ function _zoneTarget() {
   }
   // Only while a zone tool is still armed, and only while that zone is still on
   // the board: undo, Clear All and a shape change all remove it without telling
-  // us. setTool clears this outright whenever the panel is re-armed, so a
-  // control can never reach back and edit a zone from an earlier placement.
+  // us.
+  //
+  // Re-arming the tool deliberately does NOT clear this. Picking Rondo a second
+  // time leaves the panel showing the placed zone's own label, colour and fill
+  // rather than resetting to defaults, so that zone is still what the panel is
+  // describing and still what its controls should write to. Clearing here is
+  // what made the fix look like it had not worked at all: place a zone, pick the
+  // tool again, and every control went dead while the panel carried on showing
+  // the zone's values.
   if (!_placedZone || !_placedZone.isConnected) return null;
   if (S.tool !== 'shadow-rect' && S.tool !== 'shadow-circle') return null;
   return _placedZone;
