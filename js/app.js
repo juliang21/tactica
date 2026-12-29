@@ -3994,12 +3994,26 @@ function zoneEnd(e) {
   });
   if (zone) {
     window.stampZonePurpose(zone);
-    _logElementInserted(d.type);
-    maybeSendPitchSnapshot();
+    _noteZonePlaced(zone);
+    /* Selected, exactly as a clicked zone is.
+
+       Dragging a zone out to size never went through the click handler, so it
+       never reached finishInsert: the tool stayed armed, nothing was selected,
+       and the panel sat there in its "click on the pitch to place" state while
+       its controls wrote to nothing. Every fix before this one went into the
+       click path, which is why none of them changed anything for a coach who
+       sizes zones by dragging — and sizing it is the whole reason to drag.
+
+       Logging follows the selection and is guarded, so nothing a coach sees
+       waits on a network call. */
+    finishInsert(zone);
+    try {
+      _logElementInserted(d.type);
+      maybeSendPitchSnapshot();
+    } catch (err) {
+      console.error('[zone-drag] tracking failed, zone placed anyway', err);
+    }
   }
-  // The tool stays armed and nothing is selected, the same as every other
-  // placement since 6e45f89 — draw three zones in a row without going back
-  // to the bar.
   _zoneDragJustEnded = true;
   setTimeout(() => { _zoneDragJustEnded = false; }, 60);
 }
