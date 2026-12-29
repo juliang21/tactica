@@ -1717,43 +1717,70 @@ html.santa .santa-hat {
   .rev-dot { transition: none; }
 }
 
-/* ---- Who builds it ---------------------------------------------------------
-   Was a line of grey small print under the ratings. It is the strongest claim
-   on the page and it was set like a legal notice. The section heading stays
-   quiet and the name carries the weight: the hierarchy is in the markup, it
-   does not need shouting in the type as well. */
+/* ---- Who builds it -------------------------------------------------------
+   Two columns: the words on one side, the other half of the product on the
+   other. The board above shows what Táctica draws; this shows what it does to
+   a real match, and says who stands behind both. The credentials are a
+   sentence, not a row of chips: they read as a career that way rather than as
+   tags on a profile. */
 .landing-bio {
   width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
   box-sizing: border-box; flex: 0 0 auto;
-  padding: clamp(30px, 4.5vh, 56px) clamp(24px, 5vw, 92px) 0;
+  padding: clamp(40px, 7vh, 96px) clamp(24px, 5vw, 92px) clamp(10px, 1.6vh, 22px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
 }
+.bio-words { min-width: 0; }
 .bio-title {
-  margin: 0 0 10px;
-  font-size: 13px; font-weight: 600; letter-spacing: 0;
+  margin: 0 0 14px;
+  font-size: 13px; font-weight: 600;
   color: rgba(255, 255, 255, 0.4);
 }
 .bio-name {
-  margin: 0 0 5px;
-  font-size: clamp(24px, 2.6vw, 34px); font-weight: 700; letter-spacing: -0.6px;
+  margin: 0 0 6px;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(28px, 3.2vw, 44px); font-weight: 900; letter-spacing: -1px;
+  line-height: 1.05;
   color: var(--text);
 }
-.bio-role { margin: 0 0 16px; font-size: 15px; font-weight: 600; color: var(--accent); }
-.bio-creds {
-  margin: 0 0 16px; padding: 0; list-style: none;
-  display: flex; flex-wrap: wrap; gap: 8px;
+.bio-lead {
+  margin: 0 0 18px;
+  font-size: clamp(15px, 1.3vw, 17px); font-weight: 600;
+  color: var(--accent);
 }
-.bio-creds li {
-  font-size: 13px; color: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px;
-  padding: 5px 13px;
+.bio-text {
+  margin: 0 0 18px; max-width: 46ch;
+  font-size: 15px; line-height: 1.7;
+  color: rgba(255, 255, 255, 0.58);
 }
 .bio-contact { margin: 0; font-size: 14px; }
 .bio-contact a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .bio-contact a:hover { text-decoration: underline; }
 
+/* The shot leans the same way the board above it does, so the two read as one
+   product photographed twice rather than two unrelated pictures. */
+.bio-figure { position: relative; min-width: 0; }
+.bio-figure .landing-mockup {
+  position: relative; z-index: 1;
+  transform: rotateX(4deg) rotateY(9deg) rotate(-3.6deg);
+  transform-style: preserve-3d;
+}
+[dir="rtl"] .bio-figure .landing-mockup {
+  transform: rotateX(4deg) rotateY(-9deg) rotate(3.6deg);
+}
+.bio-figure .landing-shot { width: 100%; height: auto; display: block; }
+.bio-figure .hero-ambient { filter: blur(30px) saturate(2); }
+
 @media (max-width: 860px) {
   .reviews-card { padding: 18px 18px 12px; }
   .rev-quote { font-size: 16px; }
-  .landing-bio { padding: 28px 24px 0; }
-  .bio-creds { gap: 7px; }
+  .landing-bio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px; padding: 32px 24px 0;
+  }
+  .bio-text { max-width: 100%; }
+  .bio-figure .landing-mockup { transform: rotateY(5deg) rotate(-2.2deg); }
+  [dir="rtl"] .bio-figure .landing-mockup { transform: rotateY(-5deg) rotate(2.2deg); }
 }

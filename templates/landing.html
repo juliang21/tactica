@@ -114,7 +114,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Outfit:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/landing.css?v=12">
+<link rel="stylesheet" href="/landing.css?v=13">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -168,25 +168,15 @@ try {
     <div class="landing-right">
       <div class="landing-glow"></div>
       <div class="hero-frame">
-        <!-- Bloom: a blurred, saturated echo of the active shot. On a #111
-             background a black shadow is invisible, so elevation comes from
-             light spilling out rather than shadow going down. -->
+        <!-- Bloom: a blurred, saturated echo of the shot. On a #111 background
+             a black shadow is invisible, so elevation comes from light
+             spilling out rather than shadow going down. -->
         <div class="hero-ambient is-active" style="background-image:url(/images/tactica-pitch.webp?v=2)"></div>
-        <div class="hero-ambient" style="background-image:url(/images/tactica-analysis-hero.webp?v=2)"></div>
-        <div class="landing-mockup" id="hero-carousel">
+        <div class="landing-mockup">
           <div class="hero-slide is-active">
             <img src="/images/tactica-pitch.webp?v=2" class="landing-shot"
                  width="1720" height="1180" fetchpriority="high" decoding="async"
                  alt="A Táctica tactical board: PSG against Atlético with pressing zones, a passing lane and a marked run">
-          </div>
-          <div class="hero-slide">
-            <img src="/images/tactica-analysis-hero.webp?v=2" class="landing-shot"
-                 width="1600" height="897" decoding="async"
-                 alt="A match photo analysed in Táctica: defensive line, passing lanes and a highlighted player with top speed">
-          </div>
-          <div class="hero-dots">
-            <button type="button" class="hero-dot is-active" aria-label="Show the Tactical Board preview"></button>
-            <button type="button" class="hero-dot" aria-label="Show the Image Analysis preview"></button>
           </div>
         </div>
       </div>
@@ -236,66 +226,27 @@ try {
    </div>
   </section>
   </div>
-<!-- After .landing-below on purpose: the carousel it drives lives in that
-     block, and this script runs at parse time. Above it, getElementById
-     returns null and the slider silently does nothing. -->
-<script>
-/* Hero carousel: cross-fade the two product previews. */
-(function () {
-  var root = document.getElementById('hero-carousel');
-  if (!root) return;
-  var slides   = root.querySelectorAll('.hero-slide');
-  var dots     = root.querySelectorAll('.hero-dot');
-  var ambients = root.parentElement.querySelectorAll('.hero-ambient');
-  if (slides.length < 2) return;
-  var i = 0, timer = null;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function show(n) {
-    i = (n + slides.length) % slides.length;
-    for (var k = 0; k < slides.length; k++) {
-      slides[k].classList.toggle('is-active', k === i);
-      if (dots[k])     dots[k].classList.toggle('is-active', k === i);
-      if (ambients[k]) ambients[k].classList.toggle('is-active', k === i);
-    }
-  }
-  /* The first hop is quick, so a coach who has just landed sees the board
-     change and knows there is more than one. After that it settles down:
-     at 1.2s forever it would be a flicker nobody could read. */
-  var FIRST = 1200, THEN = 3600, firstHop = true;
-  function stop()  { if (timer) { clearTimeout(timer); timer = null; } }
-  function start() {
-    if (reduce) return;
-    stop();
-    timer = setTimeout(function tick() {
-      show(i + 1);
-      firstHop = false;
-      timer = setTimeout(tick, THEN);
-    }, firstHop ? FIRST : THEN);
-  }
-  for (var k = 0; k < dots.length; k++) (function (k) {
-    dots[k].addEventListener('click', function () { show(k); start(); });
-  })(k);
-  root.addEventListener('mouseenter', stop);
-  root.addEventListener('mouseleave', start);
-  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
-  start();
-})();
-</script>
 
-  <!-- Who makes it, as a section of its own rather than a line of small print
-       under the ratings. h2 rather than h1: the page already has one, and a
-       second would leave search engines and screen readers with two competing
-       titles for the same document. -->
+  <!-- The bio and the second shot share a row. The board above says what the
+       tool does; this says who stands behind it, and shows the other half of
+       the product while it does. h2 and h3 rather than a second h1: the page
+       already has one. -->
   <section class="landing-bio" id="about">
-    <h2 class="bio-title">Who builds Táctica</h2>
-    <h3 class="bio-name">Julián Genoud</h3>
-    <p class="bio-role">Tactical Analyst at Real Madrid</p>
-    <ul class="bio-creds">
-      <li>Master in Talent Development in Football, Escuela de Real Madrid</li>
-      <li>Certified CONMEBOL Coach</li>
-      <li>Previously at Meta and at Google</li>
-    </ul>
-    <p class="bio-contact"><a href="https://twitter.com/juliangenoud" target="_blank" rel="noopener noreferrer">@juliangenoud</a></p>
+    <div class="bio-words">
+      <h2 class="bio-title">Who builds Táctica</h2>
+      <h3 class="bio-name">Julián Genoud</h3>
+      <p class="bio-lead">Tactical Analyst at Real Madrid</p>
+      <p class="bio-text">Master in Talent Development in Football at the Escuela de Real Madrid, and a certified CONMEBOL coach. Before that, Meta and Google. Táctica is built and run by one person, which is why it changes week to week.</p>
+      <p class="bio-contact"><a href="https://twitter.com/juliangenoud" target="_blank" rel="noopener noreferrer">@juliangenoud</a></p>
+    </div>
+    <div class="bio-figure">
+      <div class="hero-ambient is-active" style="background-image:url(/images/tactica-analysis-hero.webp?v=2)"></div>
+      <div class="landing-mockup">
+        <img src="/images/tactica-analysis-hero.webp?v=2" class="landing-shot"
+             width="1600" height="897" loading="lazy" decoding="async"
+             alt="A match photo analysed in Táctica: defensive line, passing lanes and a highlighted player with top speed">
+      </div>
+    </div>
   </section>
   <!-- Legal sits last so the leftover height falls between it and the byline -->
   <div class="landing-legal">
