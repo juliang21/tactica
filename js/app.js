@@ -1300,7 +1300,9 @@ function maybeSendPitchSnapshot(opts) {
   if (!u) return;
   _pitchSnapshotSent = true;
   const cropped = !!S.pitchCrop;
-  const lay = S.currentPitchLayout;
+  // Defaults to 'full-h', but a board restored from the cloud can set it to
+  // whatever it was saved with, and every line below treats it as a string.
+  const lay = S.currentPitchLayout || 'full-h';
   const isV = (/full-v|half-v/).test(lay);
   const stripes = document.getElementById('pitch-toggle-stripes')?.checked ?? true;
   const selectedColor = document.querySelector('.pitch-color-dot.selected');
@@ -3642,23 +3644,38 @@ S.svg.addEventListener('click', e => {
   }
   if (placed) {
     const elType = placed.dataset.type;
-    trackElementInserted(elType);
-    maybeSendPitchSnapshot();
-    // Log element insertion to Firestore
-    const u = getCurrentUser();
-    const _meta = { element: elType };
-    // Which ball, not merely that it was a ball. The three styles are a new
-    // choice, and the only way to find out whether Ghost earns its place in
-    // the flyout is to see how often it is the one that gets placed.
-    if (elType === 'ball') _meta.ballStyle = placed.dataset.ballStyle || 'plain';
-    if (u) logAction(u.uid, u.email, 'element_inserted', _meta).catch(() => {});
-    /* Zones stay SELECTED after placing. Everything else stays in placement
+
+    /* Selection comes FIRST, before any tracking or logging.
+
+       Zones stay SELECTED after placing. Everything else stays in placement
        mode, which is right for the things you lay out in rows: cones, players,
        markers. A zone is not one of those. You place one and immediately name
        it, colour it and size its label, and the panel that does all of that is
-       useless without a selection behind it. Staying armed left the panel on
-       screen showing the zone while every control in it wrote to nothing. */
+       useless without a selection behind it.
+
+       The order is the whole point. This sat below the snapshot and the
+       Firestore write, which are no-ops when nobody is signed in and are not
+       when somebody is. So it worked every time I tried it signed out and never
+       once for a signed-in coach: a throw anywhere in that analytics run took
+       the selection down with it. Nothing a coach sees on the board should wait
+       on a network call, so the tracking now sits after this and inside a
+       guard. */
     if (_isZoneType(elType)) finishInsert(placed);
+
+    try {
+      trackElementInserted(elType);
+      maybeSendPitchSnapshot();
+      // Log element insertion to Firestore
+      const u = getCurrentUser();
+      const _meta = { element: elType };
+      // Which ball, not merely that it was a ball. The three styles are a new
+      // choice, and the only way to find out whether Ghost earns its place in
+      // the flyout is to see how often it is the one that gets placed.
+      if (elType === 'ball') _meta.ballStyle = placed.dataset.ballStyle || 'plain';
+      if (u) logAction(u.uid, u.email, 'element_inserted', _meta).catch(() => {});
+    } catch (err) {
+      console.error('[insert] tracking failed, element placed anyway', err);
+    }
   }
   else if (S.tool === 'select') {
     // Only deselect if click was on empty pitch, not on an element, and no marquee just ended
@@ -3848,9 +3865,16 @@ function arrowEnd(e) {
   if (Math.sqrt(dx*dx + dy*dy) > 10) {
     S.pushUndo();
     const arrow = addArrow(S.arrowStart.x, S.arrowStart.y, pt.x, pt.y, S.arrowType);
-    // Selected, not re-armed: like a zone, an arrow is something you style the
-    // moment it lands rather than one of a row you draw and leave alone.
-    if (arrow) { _logElementInserted('arrow'); _applyDefaultArrowStyle(arrow); finishInsert(arrow, { dragBased: true }); }
+    /* Selected, not re-armed: like a zone, an arrow is something you style the
+       moment it lands rather than one of a row you draw and leave alone. Style
+       and selection first, logging after and guarded, for the same reason as
+       the click handler: a signed-in coach must not lose the selection because
+       a Firestore write went wrong. */
+    if (arrow) {
+      _applyDefaultArrowStyle(arrow);
+      finishInsert(arrow, { dragBased: true });
+      try { _logElementInserted('arrow'); } catch (err) { console.error('[insert] arrow tracking failed', err); }
+    }
   }
 }
 S.svg.addEventListener('mouseup', arrowEnd);
