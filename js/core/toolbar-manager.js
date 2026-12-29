@@ -69,6 +69,20 @@ export function applyToolbarForMode(modeConfig) {
     if (el) el.style.display = hiddenSet.has(id) ? 'none' : '';
   });
 
+  // ── Focus: Image Analysis only ────────────────────────────────────────
+  // Focus darkens a PHOTO and keeps the marked players lit. The Tactical
+  // Board and Session Builder have a drawn pitch and no photo, so the row sat
+  // in their Highlight flyout offering a treatment that could not do anything
+  // (focusAvailable() in focus-mode.js has always returned false there).
+  //
+  // By id rather than through the tools allow-list above, because Focus
+  // carries no data-tool on purpose: it is a toggle, not a tool that arms the
+  // next click. Hiding the button is enough for the floating bar too — its
+  // observer watches each real button's style and drops the flyout row, and
+  // the Highlight group with it if nothing else in it is left.
+  const focusBtn = document.getElementById('focus-btn');
+  if (focusBtn) focusBtn.style.display = modeConfig.id === 'image' ? '' : 'none';
+
   // ── Tool groups: hide group if ALL its child tools are hidden ─────────
   toolbar.querySelectorAll('.tool-group').forEach(group => {
     const buttons = group.querySelectorAll('[data-tool], .tool-bundle, #undo-btn, #step-btn');

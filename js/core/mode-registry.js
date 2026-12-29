@@ -5,7 +5,7 @@ import { t } from '../i18n.js?v=44';   // same ?v everywhere — i18n is statefu
 // panel, analytics context, and lifecycle hooks on activation/deactivation.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { applyToolbarForMode } from './toolbar-manager.js';
+import { applyToolbarForMode } from './toolbar-manager.js?v=1';
 
 const modes = new Map();
 let activeMode = null;

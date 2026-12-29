@@ -42,7 +42,7 @@ import { refreshFocus, setFocus } from './features/focus-mode.js?v=4';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=10';
 import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
 import { initFormationPicker, notePlaced, syncFormationPicker } from './features/formation-picker.js?v=1';
-import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=4';
+import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=5';
 import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js?v=2';
