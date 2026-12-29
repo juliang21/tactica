@@ -6,11 +6,11 @@
 import { captureState } from '../../storage.js?v=2';
 import * as S from '../../state.js';
 import { getCurrentUser } from '../../auth.js';
-import { t, tf } from '../../i18n.js?v=44';   // same ?v as index.html — a different URL would be a SECOND module instance with its own language state
+import { t, tf } from '../../i18n.js?v=45';   // same ?v as index.html — a different URL would be a SECOND module instance with its own language state
 // Same ?v= as app.js so we share ONE firestore.js module instance — otherwise
 // this is a separate instance whose _sessionId is never set, and every training
 // event gets logged with sessionId: null (breaking session-level analytics).
-import { logAction } from '../../firestore.js?v=11';
+import { logAction } from '../../firestore.js?v=12';
 import {
   saveDrillCloudOrLocal, listDrills, loadDrill, deleteDrill,
   saveSessionCloudOrLocal, listSessions, loadSession, deleteSession,
@@ -124,7 +124,7 @@ async function maybeShowLibraryPromo() {
   // The count is cosmetic, so it is fetched after the promo is already up —
   // a slow read must not delay or block the announcement.
   try {
-    const { getLandingStats } = await import('../../firestore.js?v=11');
+    const { getLandingStats } = await import('../../firestore.js?v=12');
     const stats = await getLandingStats();
     const { n: floored, label } = promoCountLabel(stats && stats.libraryDrills);
     const el = document.getElementById('library-promo-count');

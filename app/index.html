@@ -80,7 +80,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=242">
+<link rel="stylesheet" href="/styles.css?v=245">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -724,7 +724,7 @@ try {
              for a growing list of preferences: one toggle already wrapped
              onto four lines here. -->
         <div id="app-menu-library-divider" class="app-menu-divider" style="display:none"></div>
-        <button class="app-menu-item" id="app-menu-settings" style="display:none" onclick="toggleAppMenu(); openSettings()">
+        <button class="app-menu-item" id="app-menu-settings" style="display:none" onclick="openSettings()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span data-i18n="ui.settings">Settings</span>
           <!-- Settings is the one row that leads somewhere rather than doing
@@ -3394,6 +3394,67 @@ try {
     </div>
 
     <div class="settings-body">
+      <!-- Account comes first: it is who you are, not how one mode behaves.
+           Every row here is filled in from the signed-in account when the
+           panel opens, by fillAccountSettings() in app.js. -->
+      <section class="settings-group" data-group="account">
+        <button class="settings-group-head" type="button" onclick="toggleSettingsGroup(this)" aria-expanded="true">
+          <svg class="settings-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
+          <span class="settings-group-title" data-i18n="settings.account">Account</span>
+          <span class="settings-group-count">3</span>
+        </button>
+        <div class="settings-group-body">
+
+          <div class="setting-row is-field">
+            <span class="setting-text">
+              <span class="setting-name" data-i18n="settings.yourName">Your name</span>
+              <span class="setting-help" data-i18n="settings.yourNameHelp">Coaches see this on the drills you share.</span>
+            </span>
+            <div class="setting-field">
+              <input type="text" id="account-name-input" maxlength="60" autocomplete="name"
+                     onkeydown="if(event.key==='Enter'){event.preventDefault();saveAccountName();}">
+              <button type="button" class="setting-field-btn" id="account-name-btn" onclick="saveAccountName()" data-i18n="ui.save">Save</button>
+            </div>
+            <p class="setting-msg" id="account-name-msg" style="display:none"></p>
+          </div>
+
+          <!-- Firebase will not swap the address on the spot. It sends a link
+               to the NEW one and makes the change when the coach opens it,
+               which is what stops a typo locking somebody out of their own
+               account. The copy says so, because a Save that appears to do
+               nothing reads as a bug. -->
+          <div class="setting-row is-field" id="account-email-row">
+            <span class="setting-text">
+              <span class="setting-name" data-i18n="settings.emailAddress">Email address</span>
+              <span class="setting-help" data-i18n="settings.emailAddressHelp">We send a link to the new address. The change happens once you open it.</span>
+            </span>
+            <div class="setting-field">
+              <input type="email" id="account-email-input" autocomplete="email">
+              <input type="password" id="account-email-password" autocomplete="current-password" data-i18n-attr="placeholder:settings.currentPassword" placeholder="Current password"
+                     onkeydown="if(event.key==='Enter'){event.preventDefault();saveAccountEmail();}">
+              <button type="button" class="setting-field-btn" id="account-email-btn" onclick="saveAccountEmail()" data-i18n="ui.save">Save</button>
+            </div>
+            <p class="setting-msg" id="account-email-msg" style="display:none"></p>
+          </div>
+
+          <div class="setting-row is-field" id="account-password-row">
+            <span class="setting-text">
+              <span class="setting-name" data-i18n="settings.password">Password</span>
+              <span class="setting-help" data-i18n="settings.passwordHelp">We send a reset link to your email address.</span>
+            </span>
+            <div class="setting-field">
+              <button type="button" class="setting-field-btn" id="account-password-btn" onclick="sendAccountPasswordReset()" data-i18n="settings.sendResetLink">Send reset link</button>
+            </div>
+            <p class="setting-msg" id="account-password-msg" style="display:none"></p>
+          </div>
+
+          <!-- Shown instead of the two rows above for a Google account, which
+               has no password of ours to reset and no address of ours to
+               change. -->
+          <p class="setting-note" id="account-google-note" style="display:none" data-i18n="settings.googleNote">You sign in with Google, so your email address and password live in your Google account.</p>
+        </div>
+      </section>
+
       <section class="settings-group" data-group="session-builder">
         <button class="settings-group-head" type="button" onclick="toggleSettingsGroup(this)" aria-expanded="true">
           <svg class="settings-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>
@@ -3714,7 +3775,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=43"></script>
-<script type="module" src="/js/app.js?v=234"></script>
+<script type="module" src="/js/app.js?v=238"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one

@@ -16,7 +16,7 @@
 // survives both.
 
 import * as S from '../state.js';
-import { t, tf } from '../i18n.js?v=44';   // same ?v everywhere — i18n is stateful
+import { t, tf } from '../i18n.js?v=45';   // same ?v everywhere — i18n is stateful
 
 const HOST_ID = 'formation-picker';
 const MENU_ID = 'formation-menu';

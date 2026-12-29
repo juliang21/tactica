@@ -289,3 +289,11 @@ export async function setLibraryOptOut(uid, optedOut) {
   const ref = doc(db, 'tactica_users', uid);
   await setDoc(ref, { libraryOptOut: !!optedOut, libraryOptOutAt: Date.now() }, { merge: true });
 }
+
+// Merge a few fields onto the coach's own user doc. The rules already let a
+// signed-in user write their own document, minus subscription and
+// stripeCustomerId, which Cloud Functions own; pass neither.
+export async function updateUserFields(uid, fields) {
+  if (!uid || !fields) return;
+  await setDoc(doc(db, 'tactica_users', uid), fields, { merge: true });
+}

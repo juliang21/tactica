@@ -27,10 +27,20 @@ import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, t
 import { findPlayerAt, detectAt, flashDetection, isDetectionReady, getDetections } from './detect.js?v=16';
 import { trackElementInserted, trackModeSwitch, trackElementEdited, trackElementDragged, trackToolActivated, trackSignIn, registerAnalysisTracker, suppressEditTracking } from './analytics.js';
 import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAnalysis, listAnalyses, getCurrentId, clearCurrentId, formatDate, quickSave, migrateLocalToCloud, captureState, generateThumbnail, listFolders, createFolder, renameFolder, deleteFolder, moveAnalysisToFolder } from './storage.js?v=2';
-import { onAuthChange, getCurrentUser } from './auth.js';
+import { onAuthChange, getCurrentUser, sendPasswordReset } from './auth.js';
+/* Straight from the CDN, for the Settings account rows. These take the user
+   object rather than the auth singleton, so importing them here costs nothing:
+   no second copy of auth.js, which every other module imports bare and which
+   holds the signed-in user. See the Settings · Account block below. */
+import {
+  updateProfile as _fbUpdateProfile,
+  verifyBeforeUpdateEmail as _fbVerifyBeforeUpdateEmail,
+  reauthenticateWithCredential as _fbReauth,
+  EmailAuthProvider as _FbEmailAuthProvider,
+} from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 // access-check.js kept for future reactivation (Turkey/email blocking disabled)
 // import { shouldBlockUser, shouldBlockAnonymous, showMaintenanceOverlay, isBlockedEmail } from './access-check.js';
-import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnalysis, markUserReviewed, getLandingStats, getLibraryOptOut, setLibraryOptOut } from './firestore.js?v=11';
+import { logSession, logAction, setSessionId, saveSharedAnalysis, loadSharedAnalysis, markUserReviewed, getLandingStats, getLibraryOptOut, setLibraryOptOut, updateUserFields } from './firestore.js?v=12';
 import { hideUpgradePrompt, setUserTier, updateLockedUI, initSubscriptionListener, stopSubscriptionListener, startCheckout, openManageSubscription, isPro } from './subscription.js';
 import './features/feedback.js?v=2';
 import './features/bundles.js';
@@ -47,7 +57,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js?v=2';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=44';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=45';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -301,6 +311,59 @@ window.toggleSettingsGroup = function (head) {
   } catch (e) {}
 };
 
+/* Settings is the second level of the account menu, not a dialog of its own.
+   You press Settings in the menu and the panel unfolds beside the row you
+   pressed, which is what the chevron on that row has been promising. It is
+   anchored to the BUTTON rather than to the menu, because the menu is a
+   dropdown on the rail and a drawer in the floating bar, and the button is
+   in both.
+
+   The backdrop stops taking clicks while it is anchored, so the menu behind
+   stays live: you can walk down the list with the panel open, the way a tree
+   lets you. A click anywhere else closes it, handled below.
+
+   Too narrow for a second column, or no button to hang off, and it is the
+   centred card it always was. */
+function anchorSettingsCard() {
+  const modal = document.getElementById('settings-modal');
+  const card = modal && modal.querySelector('.settings-card');
+  const btn = document.getElementById('app-menu-settings');
+  if (!modal || !card) return;
+  const room = window.innerWidth >= 900 && btn && btn.offsetParent !== null;
+  if (!room) {
+    modal.classList.remove('is-anchored');
+    card.style.left = ''; card.style.top = '';
+    modal.style.zIndex = '820';   // the markup's own value, for the centred card
+    return;
+  }
+  modal.classList.add('is-anchored');
+  /* Over the drawer, which sits at 1201 above its own scrim at 1200. At the
+     centred 820 the scrim covered the panel: it took every click meant for
+     the fields and greyed the card down with it. Still under the review
+     modal at 1300, which should interrupt anything. */
+  modal.style.zIndex = '1202';
+  // Clear of the whole menu, not just the row, or the panel would sit on top
+  // of the list it came out of.
+  /* The drawer FIRST, and not as one of a list: the floating bar moves the
+     old dropdown inside the drawer, so closest() with all three in one
+     selector returns the inner one and the panel lands 3px over the drawer's
+     own edge. The outermost container is the one to clear. */
+  const host = btn.closest('.float-drawer')
+            || btn.closest('.app-menu-dropdown, .app-menu-wrapper')
+            || btn;
+  const hostRect = host.getBoundingClientRect();
+  const btnRect = btn.getBoundingClientRect();
+  const cardW = card.offsetWidth || 520;
+  const cardH = card.offsetHeight || 420;
+  // Beside the menu, or on its other side when that would run off screen.
+  let left = hostRect.right + 10;
+  if (left + cardW > window.innerWidth - 12) left = Math.max(12, hostRect.left - cardW - 10);
+  // Level with the row you pressed, then held inside the viewport.
+  const top = Math.min(Math.max(12, btnRect.top - 12), Math.max(12, window.innerHeight - cardH - 12));
+  card.style.left = Math.round(left) + 'px';
+  card.style.top = Math.round(top) + 'px';
+}
+
 window.openSettings = function () {
   const modal = document.getElementById('settings-modal');
   if (!modal) return;
@@ -308,17 +371,25 @@ window.openSettings = function () {
   // because a settings panel that opens empty looks broken.
   let state = {};
   try { state = JSON.parse(localStorage.getItem(SETTINGS_OPEN_KEY) || '{}'); } catch (e) {}
+  // Before the count below, which now reads which rows are on show.
+  try { fillAccountSettings(); } catch (e) { console.warn('[settings] account rows', e); }
   modal.querySelectorAll('.settings-group').forEach(g => {
     const open = state[g.dataset.group] !== false;
     g.dataset.collapsed = open ? '' : '1';
     const head = g.querySelector('.settings-group-head');
     if (head) head.setAttribute('aria-expanded', String(open));
     // The count is derived, so a new row never needs the number updating.
-    const n = g.querySelectorAll('.setting-row').length;
+    // Hidden rows are left out: a Google account sees one row in Account, and
+    // a badge saying 3 would be counting rows that are not there.
+    const n = [...g.querySelectorAll('.setting-row')].filter(r => r.style.display !== 'none').length;
     const badge = g.querySelector('.settings-group-count');
     if (badge) badge.textContent = String(n);
   });
   modal.style.display = 'flex';
+  // After display, or the card has no height to position against.
+  anchorSettingsCard();
+  const trigger = document.getElementById('app-menu-settings');
+  if (trigger) trigger.classList.add('is-open');
   const u = getCurrentUser();
   if (u) logAction(u.uid, u.email, 'feature_settings_opened', {}).catch(() => {});
 };
@@ -326,6 +397,174 @@ window.openSettings = function () {
 window.closeSettings = function () {
   const modal = document.getElementById('settings-modal');
   if (modal) modal.style.display = 'none';
+  const trigger = document.getElementById('app-menu-settings');
+  if (trigger) trigger.classList.remove('is-open');
+};
+
+/* Anchored, the backdrop lets clicks through, so closing on an outside click
+   is this rather than the e.target === modal test below, which only ever
+   fires on the centred one. The trigger is excluded: its own handler runs,
+   and closing here first would make pressing Settings again do nothing. */
+document.addEventListener('mousedown', (e) => {
+  const modal = document.getElementById('settings-modal');
+  if (!modal || modal.style.display !== 'flex' || !modal.classList.contains('is-anchored')) return;
+  const card = modal.querySelector('.settings-card');
+  const trigger = document.getElementById('app-menu-settings');
+  if (card && card.contains(e.target)) return;
+  if (trigger && trigger.contains(e.target)) return;
+  window.closeSettings();
+});
+
+window.addEventListener('resize', () => {
+  const modal = document.getElementById('settings-modal');
+  if (modal && modal.style.display === 'flex') anchorSettingsCard();
+});
+
+// ─── Settings · Account ─────────────────────────────────────────────────────
+/* Name, email address and password, for the coach whose account it is.
+
+   These three live here rather than in auth.js because every other module
+   imports auth.js with a BARE specifier. Putting them there would mean either
+   leaving them behind a ten minute cache with no way to fix them, or adding a
+   ?v= that gives this file a second copy of the module that holds the signed
+   in user. The Firebase calls below take the user object, not the auth
+   singleton, so none of that is needed: app.js already has a cache buster and
+   already has the user.
+
+   sendPasswordReset is the exception and comes from auth.js, through the same
+   bare specifier app.js already used, so it is the same instance. */
+// How this coach signs in. A Google account has no password of ours to reset
+// and no address of ours to change: both live in the Google account, so the
+// two rows that would write to them are replaced by a line saying so.
+function _signsInWithPassword(u) {
+  return !!u && (u.providerData || []).some(p => p.providerId === 'password');
+}
+
+function _accountMsg(id, text, isError) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('is-err', !!isError);
+  el.style.display = text ? '' : 'none';
+}
+
+// Firebase codes, said the way a coach would say them. Anything unmapped
+// falls through to a sentence that at least does not blame them.
+function _accountError(e) {
+  const map = {
+    'auth/wrong-password': t('settings.errWrongPassword', 'That password is not right.'),
+    'auth/invalid-credential': t('settings.errWrongPassword', 'That password is not right.'),
+    'auth/missing-password': t('settings.errNeedPassword', 'Enter your current password.'),
+    'auth/invalid-email': t('settings.errBadEmail', 'That does not look like an email address.'),
+    'auth/email-already-in-use': t('settings.errEmailTaken', 'Another account already uses that address.'),
+    'auth/requires-recent-login': t('settings.errStale', 'For safety, sign out and back in, then try again.'),
+    'auth/too-many-requests': t('settings.errTooMany', 'Too many attempts. Try again in a few minutes.'),
+    'auth/network-request-failed': t('settings.errNetwork', 'Network error. Check your connection.'),
+  };
+  return map[e && e.code] || t('settings.errGeneric', 'That did not work. Please try again.');
+}
+
+// Fill the rows from the account, and show only the rows that account can use.
+function fillAccountSettings() {
+  const u = getCurrentUser();
+  const group = document.querySelector('.settings-group[data-group="account"]');
+  if (!group) return;
+  // Signed out there is no account to show. Settings only opens for a signed
+  // in coach today, so this is a guard rather than a state anyone reaches.
+  group.style.display = u ? '' : 'none';
+  if (!u) return;
+
+  const nameInput = document.getElementById('account-name-input');
+  if (nameInput) nameInput.value = u.displayName || '';
+  const emailInput = document.getElementById('account-email-input');
+  if (emailInput) emailInput.value = u.email || '';
+  const pw = document.getElementById('account-email-password');
+  if (pw) pw.value = '';
+
+  const byPassword = _signsInWithPassword(u);
+  const emailRow = document.getElementById('account-email-row');
+  const passRow = document.getElementById('account-password-row');
+  const note = document.getElementById('account-google-note');
+  if (emailRow) emailRow.style.display = byPassword ? '' : 'none';
+  if (passRow) passRow.style.display = byPassword ? '' : 'none';
+  if (note) note.style.display = byPassword ? 'none' : '';
+
+  ['account-name-msg', 'account-email-msg', 'account-password-msg'].forEach(id => _accountMsg(id, ''));
+}
+
+window.saveAccountName = async function () {
+  const u = getCurrentUser();
+  const input = document.getElementById('account-name-input');
+  const btn = document.getElementById('account-name-btn');
+  if (!u || !input) return;
+  const name = input.value.trim();
+  if (!name) { _accountMsg('account-name-msg', t('settings.errNeedName', 'Enter a name.'), true); return; }
+  if (name === (u.displayName || '')) { _accountMsg('account-name-msg', ''); return; }
+
+  if (btn) btn.disabled = true;
+  _accountMsg('account-name-msg', '');
+  try {
+    await _fbUpdateProfile(u, { displayName: name });
+    /* Mirrored onto the user doc straight away. logSession writes the same
+       field at the start of every session, so this would right itself on the
+       coach's next visit, but the admin and anything else reading the doc
+       would show the old name until then. */
+    try { await updateUserFields(u.uid, { displayName: name }); } catch (e) { console.warn('[account] name mirror failed', e); }
+    try { logAction(u.uid, u.email, 'account_name_changed', {}).catch(() => {}); } catch (e) {}
+    _accountMsg('account-name-msg', t('settings.nameSaved', 'Name saved.'));
+  } catch (e) {
+    _accountMsg('account-name-msg', _accountError(e), true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+window.saveAccountEmail = async function () {
+  const u = getCurrentUser();
+  const input = document.getElementById('account-email-input');
+  const pwInput = document.getElementById('account-email-password');
+  const btn = document.getElementById('account-email-btn');
+  if (!u || !input) return;
+  const email = input.value.trim();
+  const password = pwInput ? pwInput.value : '';
+  if (!email) { _accountMsg('account-email-msg', t('settings.errNeedEmail', 'Enter an email address.'), true); return; }
+  if (email.toLowerCase() === (u.email || '').toLowerCase()) { _accountMsg('account-email-msg', ''); return; }
+  if (!password) { _accountMsg('account-email-msg', t('settings.errNeedPassword', 'Enter your current password.'), true); return; }
+
+  if (btn) btn.disabled = true;
+  _accountMsg('account-email-msg', '');
+  try {
+    /* Changing the address needs a recent sign in. Asking for the password in
+       the row rather than waiting for auth/requires-recent-login and asking
+       afterwards: the window is about five minutes, so almost every coach
+       would hit the second step anyway, and the password is also what proves
+       it is them at the keyboard. */
+    await _fbReauth(u, _FbEmailAuthProvider.credential(u.email, password));
+    await _fbVerifyBeforeUpdateEmail(u, email);
+    if (pwInput) pwInput.value = '';
+    try { logAction(u.uid, u.email, 'account_email_change_requested', {}).catch(() => {}); } catch (e) {}
+    _accountMsg('account-email-msg', tf('settings.emailLinkSent', { email }, 'Check {email} and open the link to finish the change.'));
+  } catch (e) {
+    _accountMsg('account-email-msg', _accountError(e), true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+window.sendAccountPasswordReset = async function () {
+  const u = getCurrentUser();
+  const btn = document.getElementById('account-password-btn');
+  if (!u || !u.email) return;
+  if (btn) btn.disabled = true;
+  _accountMsg('account-password-msg', '');
+  const res = await sendPasswordReset(u.email);
+  if (res && res.success) {
+    try { logAction(u.uid, u.email, 'account_password_reset_sent', {}).catch(() => {}); } catch (e) {}
+    _accountMsg('account-password-msg', tf('settings.resetSent', { email: u.email }, 'Reset link sent to {email}.'));
+  } else {
+    _accountMsg('account-password-msg', (res && res.error) || t('settings.errGeneric', 'That did not work. Please try again.'), true);
+  }
+  if (btn) btn.disabled = false;
 };
 
 document.addEventListener('click', (e) => {
