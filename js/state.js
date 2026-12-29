@@ -109,7 +109,35 @@ export function pushUndo() {
 }
 
 // Setters for primitives (modules can't reassign imports)
-export function setTool(v) { tool = v; }
+export function setTool(v) {
+  // Arming a tool starts a fresh placement, so the zone the panel was editing
+  // is no longer the one on screen. See zoneTarget below.
+  if (v !== tool) lastPlacedZone = null;
+  tool = v;
+}
+
+/* Which zone the zone panel is editing.
+
+   The panel does double duty: it opens for a SELECTED zone, and it opens again
+   when the zone tool is armed, to show what is about to be placed. Clicking the
+   pitch places a zone and deliberately leaves the tool armed so a coach can drop
+   several in a row, which means nothing ends up selected. The panel stayed on
+   screen showing that zone's own label, colour and fill, but every control in it
+   wrote to selectedEl, which was null, so typing a label, flicking the label
+   toggle, or picking a colour did nothing at all and said nothing either.
+
+   So: the selected zone when there is one, otherwise the zone this tool just
+   placed. isConnected because undo, Clear All and a shape change all take that
+   element off the board without anyone telling us. */
+export let lastPlacedZone = null;
+export function setLastPlacedZone(v) { lastPlacedZone = v; }
+export function zoneTarget() {
+  if (selectedEl) {
+    const t = selectedEl.dataset && selectedEl.dataset.type;
+    return (t && (t.startsWith('shadow') || t === 'freeform')) ? selectedEl : null;
+  }
+  return (lastPlacedZone && lastPlacedZone.isConnected) ? lastPlacedZone : null;
+}
 export function setArrowType(v) {
   arrowType = v;
   // Remember the coach's preferred arrow style so new arrows default to it

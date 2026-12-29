@@ -23,7 +23,7 @@ import { setTool, setArrowType, selectTeamContext, applyKit, applyColor, placeFo
 import { getOrCreateMarker, arrowWidthOf } from './arrow-style.js';
 import { setPitch, setPitchColor, setPitchOpt, setPitchVisual, togglePitchFlip, updatePitchFromToggles, setPitchLineColor, toggleStripes, rebuildPitch, fitPitchToViewport } from './pitch.js';
 import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=33';
-import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=19';
+import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=20';
 import { findPlayerAt, detectAt, flashDetection, isDetectionReady, getDetections } from './detect.js?v=16';
 import { trackElementInserted, trackModeSwitch, trackElementEdited, trackElementDragged, trackToolActivated, trackSignIn, registerAnalysisTracker, suppressEditTracking } from './analytics.js';
 import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAnalysis, listAnalyses, getCurrentId, clearCurrentId, formatDate, quickSave, migrateLocalToCloud, captureState, generateThumbnail, listFolders, createFolder, renameFolder, deleteFolder, moveAnalysisToFolder } from './storage.js?v=2';
@@ -39,7 +39,7 @@ import './features/notes.js';
 import './features/theme-feedback.js';
 import { maybeShowWhatsNew } from './features/whatsnew.js?v=4';
 import { refreshFocus, setFocus } from './features/focus-mode.js?v=4';
-import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=8';
+import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=10';
 import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
 import { initFormationPicker, notePlaced, syncFormationPicker } from './features/formation-picker.js?v=1';
 import { registerMode, activateMode, getActiveModeId, switchTabForMode } from './core/mode-registry.js?v=4';
@@ -1609,19 +1609,26 @@ window.applyZoneOpacity = applyZoneOpacity;
 // Zone label editing. Freeform ("Custom Zone") shares the same panel + label
 // element as shadow zones — the old startsWith('shadow') guard silently ignored
 // every edit (including deleting the text) on freeform zones.
+/* state.js is imported bare, with no ?v= of its own, so for up to the ten
+   minutes an asset is cached a browser can pair this freshly-busted file with a
+   state.js from before zoneTarget existed. Calling it directly would throw on
+   every zone control; this keeps the old behaviour until the cache turns over. */
+const _zoneTarget = () => (S.zoneTarget ? S.zoneTarget() : S.selectedEl);
 const _hasZoneLabel = t => t?.startsWith('shadow') || t === 'freeform';
 window.liveUpdateZoneLabel = function(val) {
-  if (!S.selectedEl || !_hasZoneLabel(S.selectedEl.dataset.type)) return;
-  S.selectedEl.dataset.zoneLabel = val;
-  updateShadowLabel(S.selectedEl);
+  const el = _zoneTarget();
+  if (!el || !_hasZoneLabel(el.dataset.type)) return;
+  el.dataset.zoneLabel = val;
+  updateShadowLabel(el);
 };
 window.confirmZoneLabel = function() {
-  if (!S.selectedEl || !_hasZoneLabel(S.selectedEl.dataset.type)) return;
+  const el = _zoneTarget();
+  if (!el || !_hasZoneLabel(el.dataset.type)) return;
   S.pushUndo();
-  trackElementEdited(S.selectedEl.dataset.type, 'label');
-  const hasLabel = !!S.selectedEl.dataset.zoneLabel?.trim();
+  trackElementEdited(el.dataset.type, 'label');
+  const hasLabel = !!el.dataset.zoneLabel?.trim();
   const u = getCurrentUser();
-  if (u) logAction(u.uid, u.email, 'zone_label', { has_text: hasLabel, shape: S.selectedEl.dataset.type }).catch(() => {});
+  if (u) logAction(u.uid, u.email, 'zone_label', { has_text: hasLabel, shape: el.dataset.type }).catch(() => {});
 };
 
 // ── Unified Zone panel functions ─────────────────────────────────────────────
@@ -1834,11 +1841,11 @@ window.stampZonePurpose = function(zone) {
 };
 
 window.applyZonePurpose = function(purpose, opts) {
-  // opts.el aims this at a specific zone. Reading S.selectedEl was the only
+  // opts.el aims this at a specific zone. Reading _zoneTarget() was the only
   // way in, which meant a zone had to be selected to be styled — and placing
   // one stopped selecting it, so every new zone silently kept the Rondo
   // defaults. The panel still passes nothing and acts on the selection.
-  const el = (opts && opts.el) || S.selectedEl;
+  const el = (opts && opts.el) || _zoneTarget();
   if (!el || !el.dataset.type?.startsWith('shadow') && el.dataset.type !== 'freeform') return;
   // Picking a purpose by hand also sets what the NEXT zone will be, the way
   // picking an arrow type or a ball style does. A programmatic stamp (opts.el)
@@ -1919,7 +1926,7 @@ window.applyZonePurpose = function(purpose, opts) {
 };
 
 window.applyZoneLabelSize = function(val) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el) return;
   el.dataset.zoneLabelSize = val;
   document.getElementById('zone-label-size-val').textContent = val + 'px';
@@ -1927,7 +1934,7 @@ window.applyZoneLabelSize = function(val) {
 };
 
 window.applyZoneLabelPos = function(pos) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el) return;
   el.dataset.zoneLabelPos = pos;
   updateShadowLabel(el);
@@ -1935,7 +1942,7 @@ window.applyZoneLabelPos = function(pos) {
 };
 
 window.applyZoneColour = function(dotEl) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el) return;
   S.pushUndo();
   const hex = dotEl.dataset.color;
@@ -1944,7 +1951,7 @@ window.applyZoneColour = function(dotEl) {
 };
 
 window.applyZoneFillStyle = function(styleName) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el) return;
   S.pushUndo();
   const hex = el.dataset.zoneHex || '#D8FF3C';
@@ -1953,7 +1960,7 @@ window.applyZoneFillStyle = function(styleName) {
 
 // ── Zone text colour ──
 window.applyZoneTextColour = function(dotEl) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el) return;
   S.pushUndo();
   const color = dotEl.dataset.color;
@@ -1980,7 +1987,7 @@ function _applyBorderColorToShape(el, hex) {
 }
 
 window.applyZoneBorderColour = function(dotEl) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el) return;
   S.pushUndo();
   const color = dotEl.dataset.color;
@@ -2087,7 +2094,7 @@ window.applyBallStyle = function(style, opts) {
 };
 
 window.applyZoneShape = function(shapeType) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el) return;
   const currentType = el.dataset.type;
   if (currentType === shapeType) return;
@@ -2312,7 +2319,7 @@ window.toggleZoneAdvanced = function() {
 // Free Zone editing mode: per-vertex distortion (default) or a bounding box
 // that scales/rotates the whole zone. Re-shows the handles in the new mode.
 window.applyZoneHandleMode = function(mode) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el || el.dataset.type !== 'freeform') return;
   if (mode === 'resize') el.dataset.ffMode = 'resize';
   else delete el.dataset.ffMode;             // absent = distort
@@ -2323,7 +2330,7 @@ window.applyZoneHandleMode = function(mode) {
 
 // Free Zone outline: straight polygon (default) or rounded/blobby.
 window.applyZoneEdges = function(mode) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el || el.dataset.type !== 'freeform') return;
   S.pushUndo();
   if (mode === 'curved') el.dataset.freeformCurve = 'curved';
@@ -2335,7 +2342,7 @@ window.applyZoneEdges = function(mode) {
 };
 
 window.applyZoneCorners = function(style) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el || el.dataset.type !== 'shadow-rect') return;
   S.pushUndo();
   const rect = el.querySelector('rect');
@@ -2350,7 +2357,7 @@ window.applyZoneCorners = function(style) {
 };
 
 window.applyZonePerspective = function(axis, val) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el || (!el.dataset.type?.startsWith('shadow') && el.dataset.type !== 'freeform')) return;
   S.pushUndo();
   if (axis === 'x') {
@@ -2364,7 +2371,7 @@ window.applyZonePerspective = function(axis, val) {
 };
 
 window.toggleZoneLabelVisibility = function(show) {
-  const el = S.selectedEl;
+  const el = _zoneTarget();
   if (!el) return;
   const label = el.querySelector('.zone-label');
   if (label) label.setAttribute('display', show ? '' : 'none');
@@ -3491,8 +3498,8 @@ S.svg.addEventListener('click', e => {
   else if (S.tool === 'mannequin') placed = addMannequin(pt.x, pt.y);
   else if (S.tool === 'hoop') placed = addHoop(pt.x, pt.y);
   else if (S.tool === 'referee') placed = addReferee(pt.x, pt.y);
-  else if (S.tool === 'shadow-circle') placed = addShadow(pt.x, pt.y, 'shadow-circle', { fromClick: true });
-  else if (S.tool === 'shadow-rect') { placed = addShadow(pt.x, pt.y, 'shadow-rect', { fromClick: true }); window.stampZonePurpose(placed); }
+  else if (S.tool === 'shadow-circle') { placed = addShadow(pt.x, pt.y, 'shadow-circle', { fromClick: true }); S.setLastPlacedZone?.(placed); }
+  else if (S.tool === 'shadow-rect') { placed = addShadow(pt.x, pt.y, 'shadow-rect', { fromClick: true }); window.stampZonePurpose(placed); S.setLastPlacedZone?.(placed); }
   else if (S.tool === 'spotlight') {
     // Snap the highlight beam to a detected player's feet
     const snap = _snapToDetectedPlayer(pt);
