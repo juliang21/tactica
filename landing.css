@@ -1599,7 +1599,7 @@ html.santa .santa-hat {
 .landing-below {
   width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
   box-sizing: border-box; position: relative; z-index: 1;
-  padding: clamp(36px, 6.5vh, 80px) clamp(24px, 5vw, 92px) clamp(18px, 2.4vh, 28px);
+  padding: clamp(64px, 10vh, 132px) clamp(24px, 5vw, 92px) clamp(40px, 5vh, 72px);
   display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
   gap: clamp(26px, 3.2vw, 48px); align-items: center;
 }
@@ -1726,7 +1726,7 @@ html.santa .santa-hat {
 .landing-bio {
   width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
   box-sizing: border-box; flex: 0 0 auto;
-  padding: clamp(40px, 7vh, 96px) clamp(24px, 5vw, 92px) clamp(10px, 1.6vh, 22px);
+  padding: clamp(64px, 10vh, 132px) clamp(24px, 5vw, 92px) clamp(24px, 3vh, 44px);
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: clamp(28px, 4vw, 64px);
