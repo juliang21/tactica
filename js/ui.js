@@ -1300,18 +1300,11 @@ export function applyZoneBorder(swatchEl) {
   }
 }
 
-/* state.js is imported bare, with no ?v= of its own, so for up to the ten
-   minutes an asset is cached a browser can pair this freshly-busted file with a
-   state.js from before zoneTarget existed. Calling it directly would throw on
-   every zone control; this keeps the old behaviour until the cache turns over. */
-const _zoneTarget = () => (S.zoneTarget ? S.zoneTarget() : S.selectedEl);
-
 export function applyZoneBorderStyle(style) {
   document.querySelectorAll('[data-zstyle]').forEach(b => b.classList.toggle('active', b.dataset.zstyle === style));
-  const el = _zoneTarget();
-  if (!el || !_isZoneType(el.dataset.type)) return;
-  trackElementEdited(el.dataset.type, 'border_style');
-  const shape = el.querySelector('rect,ellipse,.freeform-shape,.pair-ellipse');
+  if (!S.selectedEl || !_isZoneType(S.selectedEl.dataset.type)) return;
+  trackElementEdited(S.selectedEl.dataset.type, 'border_style');
+  const shape = S.selectedEl.querySelector('rect,ellipse,.freeform-shape,.pair-ellipse');
   if (!shape) return;
   if (style === 'solid') {
     shape.removeAttribute('stroke-dasharray');

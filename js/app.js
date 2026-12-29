@@ -734,6 +734,9 @@ function _logElementInserted(elType) {
 // Wrap setTool to clean up freeform preview when switching tools
 const _baseSetTool = setTool;
 window.setTool = function(t) {
+  // Arming a tool starts a fresh placement, so the zone the panel was editing is
+  // no longer the one it is showing. See _zoneTarget.
+  _placedZone = null;
   // Add-Player tool: crosshair + guidance banner while active, cleared on exit
   // Leaving the freeform tool: COMMIT a shape that already has enough points
   // instead of discarding it. Finishing via the Done banner or a tool switch
@@ -1603,17 +1606,56 @@ window.applyZoneBorder = function(dotEl) {
   // Update label color to match border
   if (S.selectedEl) updateShadowLabel(S.selectedEl);
 };
-window.applyZoneBorderStyle = applyZoneBorderStyle;
+/* Wrapped rather than aliased: the ui.js original reads selectedEl, and ui.js is
+   one of the unbusted files, so it cannot be fixed in place and relied on. */
+window.applyZoneBorderStyle = function(style) {
+  document.querySelectorAll('[data-zstyle]').forEach(b => b.classList.toggle('active', b.dataset.zstyle === style));
+  const el = _zoneTarget();
+  if (!el) return;
+  trackElementEdited(el.dataset.type, 'border_style');
+  const shape = el.querySelector('rect,ellipse,.freeform-shape,.pair-ellipse');
+  if (!shape) return;
+  if (style === 'solid') shape.removeAttribute('stroke-dasharray');
+  else if (style === 'dotted') shape.setAttribute('stroke-dasharray', '2,3');
+  else shape.setAttribute('stroke-dasharray', '4,3');
+};
 window.applyZoneOpacity = applyZoneOpacity;
 
 // Zone label editing. Freeform ("Custom Zone") shares the same panel + label
 // element as shadow zones — the old startsWith('shadow') guard silently ignored
 // every edit (including deleting the text) on freeform zones.
-/* state.js is imported bare, with no ?v= of its own, so for up to the ten
-   minutes an asset is cached a browser can pair this freshly-busted file with a
-   state.js from before zoneTarget existed. Calling it directly would throw on
-   every zone control; this keeps the old behaviour until the cache turns over. */
-const _zoneTarget = () => (S.zoneTarget ? S.zoneTarget() : S.selectedEl);
+/* Which zone the zone panel is editing.
+
+   The panel does double duty: it opens for a SELECTED zone, and it opens again
+   when a zone tool is armed, to show what is about to be placed. Clicking the
+   pitch places a zone and deliberately leaves the tool armed so a coach can drop
+   several in a row, which means nothing ends up selected. The panel stayed on
+   screen filled in with that zone's own label and colour while every control in
+   it wrote to selectedEl, which was null, so naming a zone, turning its label
+   off, or picking a colour did nothing and said nothing.
+
+   All of this lives here rather than in state.js or ui.js on purpose: those two
+   are imported bare, with no ?v=, and GitHub Pages serves them max-age=600. A
+   fix that depended on them would not reach anyone who had the app open in the
+   previous ten minutes — which is everyone most likely to go and check it.
+   app.js is busted on every change, so this file is always the fresh one. */
+let _placedZone = null;
+function _noteZonePlaced(el) { _placedZone = el || null; }
+window.__noteZonePlaced = _noteZonePlaced;   // Image Analysis places zones too
+function _zoneTarget() {
+  const sel = S.selectedEl;
+  if (sel) {
+    const t = sel.dataset && sel.dataset.type;
+    return (t && (t.startsWith('shadow') || t === 'freeform')) ? sel : null;
+  }
+  // Only while a zone tool is still armed, and only while that zone is still on
+  // the board: undo, Clear All and a shape change all remove it without telling
+  // us. setTool clears this outright whenever the panel is re-armed, so a
+  // control can never reach back and edit a zone from an earlier placement.
+  if (!_placedZone || !_placedZone.isConnected) return null;
+  if (S.tool !== 'shadow-rect' && S.tool !== 'shadow-circle') return null;
+  return _placedZone;
+}
 const _hasZoneLabel = t => t?.startsWith('shadow') || t === 'freeform';
 window.liveUpdateZoneLabel = function(val) {
   const el = _zoneTarget();
@@ -3498,8 +3540,8 @@ S.svg.addEventListener('click', e => {
   else if (S.tool === 'mannequin') placed = addMannequin(pt.x, pt.y);
   else if (S.tool === 'hoop') placed = addHoop(pt.x, pt.y);
   else if (S.tool === 'referee') placed = addReferee(pt.x, pt.y);
-  else if (S.tool === 'shadow-circle') { placed = addShadow(pt.x, pt.y, 'shadow-circle', { fromClick: true }); S.setLastPlacedZone?.(placed); }
-  else if (S.tool === 'shadow-rect') { placed = addShadow(pt.x, pt.y, 'shadow-rect', { fromClick: true }); window.stampZonePurpose(placed); S.setLastPlacedZone?.(placed); }
+  else if (S.tool === 'shadow-circle') { placed = addShadow(pt.x, pt.y, 'shadow-circle', { fromClick: true }); _noteZonePlaced(placed); }
+  else if (S.tool === 'shadow-rect') { placed = addShadow(pt.x, pt.y, 'shadow-rect', { fromClick: true }); window.stampZonePurpose(placed); _noteZonePlaced(placed); }
   else if (S.tool === 'spotlight') {
     // Snap the highlight beam to a detected player's feet
     const snap = _snapToDetectedPlayer(pt);
