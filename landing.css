@@ -1740,8 +1740,11 @@ html.santa .santa-hat {
   line-height: 1.05;
   color: var(--text);
 }
+/* Held narrower than the name above it. Left to the full column the role line
+   ran past the end of the heading, which made it read as the longer of the two
+   and pulled the eye the wrong way. */
 .bio-lead {
-  margin: 0 0 18px;
+  margin: 0 0 18px; max-width: 30ch;
   font-size: clamp(15px, 1.3vw, 17px); font-weight: 600;
   color: rgba(255, 255, 255, 0.88);
 }
