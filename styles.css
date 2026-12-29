@@ -6280,6 +6280,20 @@ html[data-bar="float"] .float-bar-btn {
 }
 html[data-bar="float"] .float-bar-btn .tool-label { display: none; }
 
+/* The grouped rail's paper rules reach this button as well: a float bar
+   button is still a .tool-btn, and data-rail="grouped" is still on the html
+   element while the float bar is up. One of them lands a 9px corner on the
+   chip the dark theme draws at 12px, and it outranks the rule above on
+   specificity (two attributes to one). Same 44px box either way, but the
+   squarer corner reads as a shorter, tighter chip beside dark's pill, which
+   is what made the two themes look different heights.
+
+   The float bar owns its own geometry, so it says so here at a weight the
+   grouped rail cannot outrank. */
+html[data-theme="paper"][data-bar="float"] .float-bar-btn {
+  border-radius: 12px;
+}
+
 /* ── The rail says what its tools are ──────────────────────────────────────
    Nine drawn glyphs plus two at the foot, and the ones that needed a word
    most were the abstract ones: a dashed rectangle for Zones, a bracketed
