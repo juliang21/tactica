@@ -23,7 +23,7 @@ import { setTool, setArrowType, selectTeamContext, applyKit, applyColor, placeFo
 import { getOrCreateMarker, arrowWidthOf } from './arrow-style.js';
 import { setPitch, setPitchColor, setPitchOpt, setPitchVisual, togglePitchFlip, updatePitchFromToggles, setPitchLineColor, toggleStripes, rebuildPitch, fitPitchToViewport } from './pitch.js';
 import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=33';
-import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=20';
+import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=21';
 import { findPlayerAt, detectAt, flashDetection, isDetectionReady, getDetections } from './detect.js?v=16';
 import { trackElementInserted, trackModeSwitch, trackElementEdited, trackElementDragged, trackToolActivated, trackSignIn, registerAnalysisTracker, suppressEditTracking } from './analytics.js';
 import { saveAnalysis, loadAnalysis, deleteAnalysis, duplicateAnalysis, renameAnalysis, listAnalyses, getCurrentId, clearCurrentId, formatDate, quickSave, migrateLocalToCloud, captureState, generateThumbnail, listFolders, createFolder, renameFolder, deleteFolder, moveAnalysisToFolder } from './storage.js?v=2';
@@ -1639,6 +1639,7 @@ window.applyZoneOpacity = applyZoneOpacity;
 let _placedZone = null;
 function _noteZonePlaced(el) { _placedZone = el || null; }
 window.__noteZonePlaced = _noteZonePlaced;   // Image Analysis places zones too
+window.__finishZoneInsert = el => { if (el) finishInsert(el); };
 
 /* Exactly the set of types that open this panel, copied from the isZone test in
    interaction.js. 'pair' was missing from my first pass, which broke editing a
@@ -3651,11 +3652,13 @@ S.svg.addEventListener('click', e => {
     // the flyout is to see how often it is the one that gets placed.
     if (elType === 'ball') _meta.ballStyle = placed.dataset.ballStyle || 'plain';
     if (u) logAction(u.uid, u.email, 'element_inserted', _meta).catch(() => {});
-    // Everything placed by a click stays in placement mode, the way team
-    // players and markers always have. Nothing is auto-selected any more:
-    // arming a tool clears the selection anyway, so the properties panel the
-    // old auto-select opened was gone the moment you placed the next one.
-    // Select is one click in the bar, one Escape, or one 'v' away.
+    /* Zones stay SELECTED after placing. Everything else stays in placement
+       mode, which is right for the things you lay out in rows: cones, players,
+       markers. A zone is not one of those. You place one and immediately name
+       it, colour it and size its label, and the panel that does all of that is
+       useless without a selection behind it. Staying armed left the panel on
+       screen showing the zone while every control in it wrote to nothing. */
+    if (_isZoneType(elType)) finishInsert(placed);
   }
   else if (S.tool === 'select') {
     // Only deselect if click was on empty pitch, not on an element, and no marquee just ended
@@ -3845,7 +3848,9 @@ function arrowEnd(e) {
   if (Math.sqrt(dx*dx + dy*dy) > 10) {
     S.pushUndo();
     const arrow = addArrow(S.arrowStart.x, S.arrowStart.y, pt.x, pt.y, S.arrowType);
-    if (arrow) { _logElementInserted('arrow'); finishInsert(arrow, { dragBased: true, keepTool: true }); _applyDefaultArrowStyle(arrow); }
+    // Selected, not re-armed: like a zone, an arrow is something you style the
+    // moment it lands rather than one of a row you draw and leave alone.
+    if (arrow) { _logElementInserted('arrow'); _applyDefaultArrowStyle(arrow); finishInsert(arrow, { dragBased: true }); }
   }
 }
 S.svg.addEventListener('mouseup', arrowEnd);

@@ -542,10 +542,10 @@ function _bindMiniPitchInteraction(svgEl) {
     else if (S.tool === 'ball') placed = addBall(pt.x, pt.y);
     else if (S.tool === 'cone') placed = addCone(pt.x, pt.y);
     else if (S.tool === 'referee') placed = addReferee(pt.x, pt.y);
-    else if (S.tool === 'shadow-circle') { placed = addShadow(pt.x, pt.y, 'shadow-circle', { fromClick: true }); window.__noteZonePlaced?.(placed); }
+    else if (S.tool === 'shadow-circle') { placed = addShadow(pt.x, pt.y, 'shadow-circle', { fromClick: true }); window.__noteZonePlaced?.(placed); window.__finishZoneInsert?.(placed); }
     // Same armed purpose as the board. app.js owns the purpose table, so this
     // goes through the global rather than importing it across modes.
-    else if (S.tool === 'shadow-rect') { placed = addShadow(pt.x, pt.y, 'shadow-rect', { fromClick: true }); window.stampZonePurpose?.(placed); window.__noteZonePlaced?.(placed); }
+    else if (S.tool === 'shadow-rect') { placed = addShadow(pt.x, pt.y, 'shadow-rect', { fromClick: true }); window.stampZonePurpose?.(placed); window.__noteZonePlaced?.(placed); window.__finishZoneInsert?.(placed); }
     else if (S.tool === 'spotlight') placed = addSpotlight(pt.x, pt.y);
     else if (S.tool === 'textbox') placed = addTextBox(pt.x, pt.y);
     else if (S.tool === 'headline') placed = addHeadline(pt.x, pt.y);
