@@ -1639,12 +1639,34 @@ window.applyZoneOpacity = applyZoneOpacity;
 let _placedZone = null;
 function _noteZonePlaced(el) { _placedZone = el || null; }
 window.__noteZonePlaced = _noteZonePlaced;   // Image Analysis places zones too
+
+/* Exactly the set of types that open this panel, copied from the isZone test in
+   interaction.js. 'pair' was missing from my first pass, which broke editing a
+   Space zone by selecting it: a case that used to work. Narrowing this guard is
+   how a fix turns into a regression, so it stays in step with that one line. */
+function _isZoneType(t) {
+  return !!t && (t.startsWith('shadow') || t === 'pair' || t === 'freeform');
+}
+
+/* The zone the coach last pressed on, recorded here rather than read back out of
+   the selection. Selection is set in interaction.js and held in state.js, both of
+   which are served from cache for ten minutes after a deploy, so app.js cannot
+   depend on either being the version it was written against. A capture-phase
+   listener costs nothing and gives this file its own answer. It only records. */
+let _pressedZone = null;
+document.addEventListener('pointerdown', e => {
+  const g = e.target && e.target.closest && e.target.closest('g[data-type]');
+  if (g && _isZoneType(g.dataset.type)) _pressedZone = g;
+}, true);
+
+function _zonePanelOpen() {
+  const sec = document.getElementById('zone-edit-section');
+  return !!sec && sec.style.display !== 'none' && sec.offsetParent !== null;
+}
+
 function _zoneTarget() {
   const sel = S.selectedEl;
-  if (sel) {
-    const t = sel.dataset && sel.dataset.type;
-    return (t && (t.startsWith('shadow') || t === 'freeform')) ? sel : null;
-  }
+  if (sel) return _isZoneType(sel.dataset && sel.dataset.type) ? sel : null;
   // Only while a zone tool is still armed, and only while that zone is still on
   // the board: undo, Clear All and a shape change all remove it without telling
   // us.
@@ -1656,9 +1678,15 @@ function _zoneTarget() {
   // what made the fix look like it had not worked at all: place a zone, pick the
   // tool again, and every control went dead while the panel carried on showing
   // the zone's values.
-  if (!_placedZone || !_placedZone.isConnected) return null;
-  if (S.tool !== 'shadow-rect' && S.tool !== 'shadow-circle') return null;
-  return _placedZone;
+  /* The test is whether the panel is still on screen, NOT which tool is armed.
+     Leaving the Zones tool does not close this panel: pick Select, or click the
+     zone itself (which does not select it), and the panel stays there showing
+     the placed zone's label and colour with no selection behind it. Keying off
+     the tool meant every control went dead the moment a coach stopped placing,
+     which is the first thing anyone does before typing a name. */
+  if (_placedZone && _placedZone.isConnected && _zonePanelOpen()) return _placedZone;
+  if (_pressedZone && _pressedZone.isConnected && _zonePanelOpen()) return _pressedZone;
+  return null;
 }
 const _hasZoneLabel = t => t?.startsWith('shadow') || t === 'freeform';
 window.liveUpdateZoneLabel = function(val) {
