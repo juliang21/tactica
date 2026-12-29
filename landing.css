@@ -1743,7 +1743,7 @@ html.santa .santa-hat {
 .bio-lead {
   margin: 0 0 18px;
   font-size: clamp(15px, 1.3vw, 17px); font-weight: 600;
-  color: var(--accent);
+  color: rgba(255, 255, 255, 0.88);
 }
 .bio-text {
   margin: 0 0 18px; max-width: 46ch;
@@ -1753,8 +1753,8 @@ html.santa .santa-hat {
 /* The same white pill as the hero, because it is the same action and a coach
    who has read this far should not have to scroll back up to take it. */
 .bio-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-.bio-handle { font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: none; }
-.bio-handle:hover { text-decoration: underline; }
+.bio-handle { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.55); text-decoration: none; }
+.bio-handle:hover { color: rgba(255, 255, 255, 0.9); text-decoration: underline; }
 
 /* The shot leans the same way the board above it does, so the two read as one
    product photographed twice rather than two unrelated pictures. */
@@ -1768,7 +1768,10 @@ html.santa .santa-hat {
   transform: rotateX(4deg) rotateY(-9deg) rotate(3.6deg);
 }
 .bio-figure .landing-shot { width: 100%; height: auto; display: block; }
-.bio-figure .hero-ambient { filter: blur(30px) saturate(2); }
+/* The board above blooms green because its own grass is what gets blurred. Here
+   that read as a halo stuck to the picture rather than light coming off it, so
+   the colour comes out and only the glow is left. */
+.bio-figure .hero-ambient { filter: blur(34px) saturate(0) brightness(0.75); opacity: 0.45; }
 
 @media (max-width: 860px) {
   .reviews-card { padding: 18px 18px 12px; }
