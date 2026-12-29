@@ -954,24 +954,6 @@ function buildChrome() {
     dropdown.style.display = 'block';
     _drawer.appendChild(dropdown);
   }
-  // The Beta mark used to be the only way into the light-theme feedback
-  // dialog. It is hidden in float mode, so the route is rebuilt here, next
-  // to the Light mode toggle — which is a better home for it anyway: beside
-  // the switch it asks about, rather than as a badge on the product name.
-  const themeRow = dropdown && dropdown.querySelector('.app-menu-theme');
-  if (themeRow && window.toggleThemeFeedback) {
-    const fbBtn = document.createElement('button');
-    fbBtn.type = 'button';
-    fbBtn.className = 'app-menu-item float-theme-fb-btn';
-    fbBtn.textContent = 'How does light mode feel?';
-    fbBtn.setAttribute('data-i18n', 'fb.theme-feedback');
-    fbBtn.addEventListener('click', () => {
-      toggleDrawer(false);
-      window.toggleThemeFeedback();
-    });
-    themeRow.insertAdjacentElement('afterend', fbBtn);
-  }
-
   if (social) _drawer.appendChild(social);
 
   document.body.appendChild(_scrim);

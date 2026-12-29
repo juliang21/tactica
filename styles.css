@@ -5649,99 +5649,8 @@ html[data-theme="paper"] .theme-beta {
   color: var(--accent);
   background: var(--accent-subtle);
   border: 1px solid rgba(57, 124, 76, 0.28);
-  cursor: pointer; transition: background .14s, border-color .14s, color .14s;
-}
-html[data-theme="paper"] .theme-beta:hover {
-  background: var(--accent); color: var(--on-accent); border-color: var(--accent);
-}
-/* Once they have voted the mark stops asking and just states the fact. */
-html[data-theme="paper"] .theme-beta[data-voted="love"],
-html[data-theme="paper"] .theme-beta[data-voted="down"] {
-  color: var(--text-dim); background: rgba(var(--ink-rgb), 0.06);
-  border-color: var(--border);
-}
-/* A nudge, three times, then never again (see SEEN_KEY). */
-html[data-theme="paper"] .theme-beta:not(.no-hint) { animation: betaHint 1.9s ease-out 3; }
-@keyframes betaHint {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(57, 124, 76, 0); }
-  35%      { box-shadow: 0 0 0 4px rgba(57, 124, 76, 0.18); }
-}
-@media (prefers-reduced-motion: reduce) {
-  html[data-theme="paper"] .theme-beta:not(.no-hint) { animation: none; }
 }
 
-/* ── The verdict popover ── */
-.theme-fb {
-  position: fixed; top: 46px; left: 25px; z-index: 420;
-  width: 258px; padding: 12px 13px 13px;
-  font-family: 'Google Sans', system-ui, sans-serif;
-  background: var(--panel); color: var(--text);
-  border: 1px solid var(--border-strong); border-radius: 12px;
-  box-shadow: 0 10px 34px rgba(var(--shadow-rgb), 0.22);
-  animation: menuFadeInUp .14s ease;
-}
-.theme-fb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.theme-fb-title {
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12px; font-weight: 700; letter-spacing: .2px;
-}
-.theme-fb-x {
-  flex: 0 0 auto; display: grid; place-items: center;
-  width: 20px; height: 20px; padding: 0;
-  background: none; border: none; border-radius: 5px;
-  color: var(--text-dim); cursor: pointer;
-}
-.theme-fb-x:hover { background: var(--surface-hover); color: var(--text); }
-.theme-fb-q {
-  margin: 9px 0 10px; font-size: 11.5px; line-height: 1.45;
-  color: var(--text-muted);
-}
-.theme-fb-votes { display: flex; gap: 7px; }
-.theme-fb-vote {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 8px 6px; border-radius: 8px;
-  background: var(--panel2); border: 1px solid var(--border);
-  color: var(--text-muted);
-  font-family: inherit; font-size: 11px; font-weight: 600;
-  cursor: pointer; transition: all .14s;
-}
-.theme-fb-vote svg { opacity: .65; }
-.theme-fb-vote:hover {
-  border-color: var(--border-strong); color: var(--text);
-  background: var(--panel);
-}
-.theme-fb-vote:hover svg { opacity: 1; }
-/* Only the chosen one goes accent — a "selected" state that reads as the
-   accent on both buttons at once would read as neither. */
-.theme-fb-vote.picked {
-  background: var(--accent); border-color: var(--accent); color: var(--on-accent);
-}
-.theme-fb-vote.picked svg { opacity: 1; }
-.theme-fb-note { margin-top: 10px; }
-.theme-fb-note textarea {
-  width: 100%; box-sizing: border-box; resize: vertical;
-  padding: 8px 9px; border-radius: 8px;
-  background: var(--panel2); border: 1px solid var(--border);
-  color: var(--text); font-family: inherit; font-size: 11.5px; line-height: 1.45;
-}
-.theme-fb-note textarea:focus {
-  outline: none; border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-subtle);
-}
-.theme-fb-send {
-  width: 100%; margin-top: 8px; padding: 8px;
-  border-radius: 8px; border: 1px solid var(--border-strong);
-  background: var(--border-strong); color: var(--panel);
-  font-family: inherit; font-size: 11.5px; font-weight: 700;
-  cursor: pointer; transition: opacity .14s;
-}
-.theme-fb-send:hover { opacity: .88; }
-.theme-fb-send:disabled { opacity: .55; cursor: default; }
-.theme-fb-status {
-  margin-top: 9px; font-size: 11px; line-height: 1.4;
-}
-.theme-fb-status.success { color: var(--accent); }
-.theme-fb-status.error { color: var(--danger); }
 
 /* ── Paper · Image Analysis: the photo wears a print's lift, not the board's
       ink frame ──
@@ -6669,19 +6578,6 @@ html[data-bar="float"] .topbar-right { top: 0; height: var(--topbar-inner); }
    one. */
 html[data-bar="float"] .theme-beta { display: none; }
 
-/* The dialog it used to open is anchored under that mark — fixed at
-   top:46px; left:25px, z-index 420 — which in float mode would put it behind
-   the drawer (1201) and nowhere near the control it asks about. Re-anchored
-   beside the drawer and raised above it. The drawer closes as it opens, so
-   the dialog is never addressing a covered toggle. */
-html[data-bar="float"] #theme-fb {
-  inset-inline-start: calc(288px + var(--space-4)); inset-inline-end: auto;
-  top: 64px;
-  z-index: 1300;
-}
-/* It asks how the LIGHT theme feels, so it is only offered while that theme
-   is on — the same condition the Beta mark itself carried. */
-html[data-bar="float"]:not([data-theme="paper"]) .float-theme-fb-btn { display: none; }
 
 /* .app-menu-btn-compact is the same trigger without the float bar's fixed
    corner: a page with an ordinary scrolling header carries it in the flow

@@ -46,7 +46,6 @@ import './features/feedback.js?v=2';
 import './features/bundles.js';
 import './features/zoom.js?v=20';
 import './features/notes.js';
-import './features/theme-feedback.js';
 import { maybeShowWhatsNew } from './features/whatsnew.js?v=4';
 import { refreshFocus, setFocus } from './features/focus-mode.js?v=4';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=10';
