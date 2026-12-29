@@ -127,7 +127,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Outfit:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/landing.css?v=11">
+<link rel="stylesheet" href="/landing.css?v=12">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -213,33 +213,37 @@ try {
       <div class="lstat-num"><span id="hero-coaches" data-count="600" data-prefix="+">+600</span></div>
       <div class="lstat-label" data-i18n="landing.coachesLabel">treinadores na Táctica</div>
     </div>
-    <div class="lstat lstat-quotes">
-      <div class="trust-marquee">
-        <!-- Edit testimonials here; the script below duplicates them for a seamless loop. -->
-        <div class="trust-track" id="trust-track">
-          <figure class="t-card">
-            <div class="t-stars">★★★★☆</div>
-            <blockquote>"I use Táctica to analyse teams and share my analysis on social media — very visual, with loads of teams and national sides."</blockquote>
-            <figcaption>Aitor V.</figcaption>
-          </figure>
-          <figure class="t-card">
-            <div class="t-stars">★★★★★</div>
-            <blockquote>"Excellent — thank you so much."</blockquote>
-            <figcaption>Roberto P.</figcaption>
-          </figure>
-          <figure class="t-card">
-            <div class="t-stars">★★★★★</div>
-            <blockquote>"Really useful for designing tactics."</blockquote>
-            <figcaption>Oscar</figcaption>
-          </figure>
-          <figure class="t-card">
-            <div class="t-stars">★★★★★</div>
-            <blockquote>"Amazing!"</blockquote>
-            <figcaption>Django L.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </div>
+   </div>
+
+   <!-- Reviews, in a card of their own. Edit them here; the script at the foot
+        of the page drives the swipe and builds the dots from whatever is in
+        this track, so adding a fifth needs no other change. -->
+   <div class="reviews-card">
+     <div class="rev-viewport">
+       <div class="rev-track" id="rev-track">
+         <figure class="rev">
+           <div class="rev-stars" aria-label="4 out of 5">★★★★☆</div>
+           <blockquote class="rev-quote">"I use Táctica to analyse teams and share my analysis on social media — very visual, with loads of teams and national sides."</blockquote>
+           <figcaption class="rev-who">Aitor V.</figcaption>
+         </figure>
+         <figure class="rev">
+           <div class="rev-stars" aria-label="5 out of 5">★★★★★</div>
+           <blockquote class="rev-quote">"Excellent — thank you so much."</blockquote>
+           <figcaption class="rev-who">Roberto P.</figcaption>
+         </figure>
+         <figure class="rev">
+           <div class="rev-stars" aria-label="5 out of 5">★★★★★</div>
+           <blockquote class="rev-quote">"Really useful for designing tactics."</blockquote>
+           <figcaption class="rev-who">Oscar</figcaption>
+         </figure>
+         <figure class="rev">
+           <div class="rev-stars" aria-label="5 out of 5">★★★★★</div>
+           <blockquote class="rev-quote">"Amazing!"</blockquote>
+           <figcaption class="rev-who">Django L.</figcaption>
+         </figure>
+       </div>
+     </div>
+     <div class="rev-dots" id="rev-dots"></div>
    </div>
   </section>
   </div>
@@ -289,14 +293,21 @@ try {
 })();
 </script>
 
-  <!-- Byline + terms: sits directly under the ratings card -->
-  <footer class="landing-footer">
-    <p class="landing-byline">
-      Built by <b>Julián Genoud</b> — ex-Meta · ex-Google · Tactical Analyst at Real Madrid.
-      Master in Talent Development in Football (Escuela de Real Madrid) &amp; Certified CONMEBOL Coach.
-      <a href="https://twitter.com/juliangenoud" target="_blank" rel="noopener noreferrer">@juliangenoud</a>
-    </p>
-  </footer>
+  <!-- Who makes it, as a section of its own rather than a line of small print
+       under the ratings. h2 rather than h1: the page already has one, and a
+       second would leave search engines and screen readers with two competing
+       titles for the same document. -->
+  <section class="landing-bio" id="about">
+    <h2 class="bio-title">Who builds Táctica</h2>
+    <h3 class="bio-name">Julián Genoud</h3>
+    <p class="bio-role">Tactical Analyst at Real Madrid</p>
+    <ul class="bio-creds">
+      <li>Master in Talent Development in Football, Escuela de Real Madrid</li>
+      <li>Certified CONMEBOL Coach</li>
+      <li>Previously at Meta and at Google</li>
+    </ul>
+    <p class="bio-contact"><a href="https://twitter.com/juliangenoud" target="_blank" rel="noopener noreferrer">@juliangenoud</a></p>
+  </section>
   <!-- Legal sits last so the leftover height falls between it and the byline -->
   <div class="landing-legal">
     <!-- Crawlable links to the static feature pages. Without them those pages
@@ -414,10 +425,80 @@ try {
       .catch(function () {});   // static seed already applied — nothing to do
   })();
 
-  // Duplicate testimonial cards once so the vertical marquee loops seamlessly.
+  /* Reviews: one at a time, moving sideways. It advances on its own, and a
+     drag or a swipe takes it the rest of the way. The dots are built from the
+     cards in the markup rather than written out twice. */
   (function () {
-    var track = document.getElementById('trust-track');
-    if (track) track.innerHTML += track.innerHTML;
+    var track = document.getElementById('rev-track');
+    var dotsBox = document.getElementById('rev-dots');
+    if (!track || !dotsBox) return;
+    var cards = track.querySelectorAll('.rev');
+    if (cards.length < 2) return;
+
+    var i = 0, timer = null, dots = [];
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* In Arabic the flex row is laid out from the right, so card 2 sits to the
+       LEFT of card 1 and the track has to travel the other way to reach it.
+       One sign, used by both the jump and the swipe, rather than two mirrored
+       code paths that can drift apart. */
+    var rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+    var dir = rtl ? 1 : -1;
+
+    for (var k = 0; k < cards.length; k++) (function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rev-dot';
+      b.setAttribute('aria-label', 'Review ' + (k + 1) + ' of ' + cards.length);
+      b.addEventListener('click', function () { go(k); start(); });
+      dotsBox.appendChild(b);
+      dots.push(b);
+    })(k);
+
+    function go(n) {
+      i = (n + cards.length) % cards.length;
+      track.style.transform = 'translateX(' + (dir * i * 100) + '%)';
+      for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('is-active', k === i);
+    }
+    function stop()  { if (timer) { clearInterval(timer); timer = null; } }
+    function start() { if (reduce) return; stop(); timer = setInterval(function () { go(i + 1); }, 5000); }
+
+    /* Drag and swipe are the same gesture here: pointer events cover mouse,
+       touch and pen, so there is no second touch path to keep in step. */
+    var x0 = null, dx = 0, w = 0;
+    track.addEventListener('pointerdown', function (e) {
+      x0 = e.clientX; dx = 0; w = track.clientWidth || 1;
+      track.classList.add('is-dragging');
+      if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
+      stop();
+    });
+    track.addEventListener('pointermove', function (e) {
+      if (x0 === null) return;
+      dx = e.clientX - x0;
+      track.style.transform = 'translateX(calc(' + (dir * i * 100) + '% + ' + dx + 'px))';
+    });
+    function release() {
+      if (x0 === null) return;
+      track.classList.remove('is-dragging');
+      /* A fifth of the card, or 40px on a narrow one, counts as a swipe.
+         Anything shorter snaps back rather than counting as a half-decision. */
+      if (Math.abs(dx) > Math.max(40, w * 0.2)) go(dx * dir > 0 ? i + 1 : i - 1);
+      else go(i);
+      x0 = null; dx = 0;
+      start();
+    }
+    track.addEventListener('pointerup', release);
+    track.addEventListener('pointercancel', release);
+    track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    var card = track.closest ? track.closest('.reviews-card') : null;
+    if (card) {
+      card.addEventListener('mouseenter', stop);
+      card.addEventListener('mouseleave', start);
+    }
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+
+    go(0);
+    start();
   })();
 
 </script>
