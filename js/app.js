@@ -1651,6 +1651,27 @@ function _isZoneType(t) {
   return !!t && (t.startsWith('shadow') || t === 'pair' || t === 'freeform');
 }
 
+/* Placing one of these selects it. They are exactly the tools whose properties
+   panel is already on screen while the tool is armed (the panelled entries of
+   _toolPanelMap), and a panel with nothing selected behind it is a panel whose
+   every control writes to nothing. That was the zone bug, and the same shape
+   was sitting in eight more tools: Highlight, Vision, Text, Headline, Callout,
+   Marker, Referee and Ball all showed a filled-in panel after placing and
+   ignored every change made in it.
+
+   Cones, players, pitch kit and the rest are deliberately NOT here. They show
+   no panel, nothing about them is dead, and staying armed is what you want
+   when you are laying out a row of them. Mark-Player is not here either: its
+   whole job is clicking player after player.
+
+   Element types, not tool names: 'shadow-rect' is both, but 'spotlight' places
+   a 'spotlight' while 'player-a' places a 'player'. */
+const _SELECT_ON_PLACE = new Set([
+  'shadow-rect', 'shadow-circle', 'freeform', 'pair',
+  'spotlight', 'vision', 'textbox', 'headline', 'tag',
+  'marker', 'referee', 'ball', 'zoom',
+]);
+
 /* The zone the coach last pressed on, recorded here rather than read back out of
    the selection. Selection is set in interaction.js and held in state.js, both of
    which are served from cache for ten minutes after a deploy, so app.js cannot
@@ -3647,11 +3668,8 @@ S.svg.addEventListener('click', e => {
 
     /* Selection comes FIRST, before any tracking or logging.
 
-       Zones stay SELECTED after placing. Everything else stays in placement
-       mode, which is right for the things you lay out in rows: cones, players,
-       markers. A zone is not one of those. You place one and immediately name
-       it, colour it and size its label, and the panel that does all of that is
-       useless without a selection behind it.
+       Anything in _SELECT_ON_PLACE stays SELECTED after placing; see that set
+       for which, and why the rest stay in placement mode.
 
        The order is the whole point. This sat below the snapshot and the
        Firestore write, which are no-ops when nobody is signed in and are not
@@ -3660,7 +3678,7 @@ S.svg.addEventListener('click', e => {
        the selection down with it. Nothing a coach sees on the board should wait
        on a network call, so the tracking now sits after this and inside a
        guard. */
-    if (_isZoneType(elType)) finishInsert(placed);
+    if (_SELECT_ON_PLACE.has(elType)) finishInsert(placed);
 
     try {
       trackElementInserted(elType);
