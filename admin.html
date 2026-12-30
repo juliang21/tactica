@@ -1100,7 +1100,7 @@ window.applyDateFilter = function() {
   renderSignupSources(allUsersFiltered, startMs, endMs);
   renderSignupDevices(allUsersFiltered, startMs, endMs);
   renderSignupPages();
-  renderSignupCountries();
+  renderSignupCountries(startStr, endStr, signUps);
   renderTrafficSources(startStr, endStr);
   renderWau();
   renderSignupsPerDay();
@@ -2363,24 +2363,61 @@ function renderSignupPages() {
   el.innerHTML = html;
 }
 
-// Sign-up countries, straight from the GA doc. Date-filter independent on
-// purpose: this is a map of the whole user base, not a trend, and slicing a
-// long thin tail to a fortnight leaves noise. The window is stated in the foot
-// line so it cannot be mistaken for the picker's.
-function renderSignupCountries() {
+// Sign-up countries, from the GA doc, sliced to the picker's range.
+//
+// The function writes two things: signupCountriesDaily, which is date+country
+// rows for the 60 days GA holds, and signupCountries, the all-time roll-up.
+// The daily rows are summed here for whatever window is selected. Summing
+// GA's totalUsers across days would double-count in general, but cannot here,
+// because the rows are filtered to sign_up and a coach signs up once.
+//
+// The all-time array stays as the fallback for a doc written before the daily
+// query shipped, so the panel keeps working until the next sync lands. Which
+// of the two is on screen is always stated in the foot line.
+function renderSignupCountries(startStr, endStr, realSignupsInRange) {
   const el = document.getElementById('signup-countries');
   if (!el) return;
-  const rows = (_trafficData && _trafficData.signupCountries) || [];
-  if (!rows.length) {
+  const dailyRows = (_trafficData && _trafficData.signupCountriesDaily) || [];
+  const allTime = (_trafficData && _trafficData.signupCountries) || [];
+  if (!dailyRows.length && !allTime.length) {
     el.innerHTML = `<div style="color:#777;font-size:12px;padding:6px 0">No GA sign-up country data yet &mdash; deploy refreshTrafficSources, then hit forceRefreshTraffic once. The daily sync takes over from there.</div>`;
     return;
   }
-  const gaTotal = _trafficData.signupCountriesTotal
-    || rows.reduce((n, r) => n + (r.users || 0), 0);
+
+  const startKey = (startStr || '').replaceAll('-', '');
+  const endKey = (endStr || '').replaceAll('-', '');
+  const periodic = dailyRows.length > 0;
+  let rows, clipped = false;
+  if (periodic) {
+    const by = {};
+    dailyRows.forEach(r => {
+      if (r.date >= startKey && r.date <= endKey) by[r.country] = (by[r.country] || 0) + r.users;
+    });
+    rows = Object.entries(by).map(([country, users]) => ({ country, users }))
+      .sort((a, b) => b.users - a.users);
+    const oldest = dailyRows.reduce((m, r) => (!m || r.date < m ? r.date : m), null);
+    clipped = !!(oldest && startKey && startKey < oldest);
+  } else {
+    rows = allTime;
+  }
+
+  const gaTotal = periodic
+    ? rows.reduce((n, r) => n + (r.users || 0), 0)
+    : (_trafficData.signupCountriesTotal || rows.reduce((n, r) => n + (r.users || 0), 0));
+
+  if (!rows.length) {
+    el.innerHTML = `<div style="color:#777;font-size:12px;padding:6px 0">No GA sign-ups in this date range${clipped ? ' (sync covers the last 60 days only)' : ''}.</div>`;
+    return;
+  }
+
   // The denominator is what GA saw, not the real user count: a share of all
-  // coaches would be wrong, since GA never saw most of them.
+  // coaches would be wrong, since GA never saw most of them. In a window it is
+  // the real sign-ups of that same window, passed in, so the coverage figure
+  // compares like with like instead of a slice against the whole base.
   const max = rows[0].users || 1;
-  const real = _allUsers ? _allUsers.length : 0;
+  const real = periodic
+    ? (realSignupsInRange != null ? realSignupsInRange : 0)
+    : (_allUsers ? _allUsers.length : 0);
   const coverage = real ? Math.round((gaTotal / real) * 100) : null;
   const singles = rows.filter(r => r.users === 1).length;
 
@@ -2388,7 +2425,9 @@ function renderSignupCountries() {
     + `<strong style="color:#ccc">${rows.length} countries</strong> with at least one sign-up`
     + ` &middot; ${gaTotal} sign-ups GA saw`
     + (coverage != null ? ` of ${real} real (${coverage}%)` : '')
-    + ` &middot; all time &middot; invisible to ad-blockers, so read the shares, not the counts`
+    + ` &middot; ${periodic ? 'in the selected range' : 'all time (awaiting the next GA sync for ranges)'}`
+    + (clipped ? ' &middot; range clipped to the 60-day sync window' : '')
+    + ` &middot; invisible to ad-blockers, so read the shares, not the counts`
     + (singles ? ` &middot; ${singles} ${singles === 1 ? 'country has' : 'countries have'} exactly 1` : '')
     + `</div>`;
   rows.slice(0, 20).forEach(r => {
