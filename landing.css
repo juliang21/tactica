@@ -1113,7 +1113,7 @@ body.shared-view #pitch-wrap {
 }
 .landing-logo {
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: 21px; font-weight: 700;
+  font-size: 21px; font-weight: 800;
   letter-spacing: 2.5px; text-transform: uppercase;
   color: var(--accent);
 }
@@ -1176,14 +1176,14 @@ html.santa .santa-hat {
    rather than from the browser slanting the roman by hand. */
 .landing-headline {
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: clamp(38px, 4.5vw, 67px); font-weight: 700;
+  font-size: clamp(38px, 4.5vw, 67px); font-weight: 800;
   color: var(--text); line-height: 1.05;
   letter-spacing: -2px;
   margin-bottom: clamp(16px, 2.2vh, 28px);
 }
 .landing-headline-alt {
   font-family: 'Inter', system-ui, sans-serif;
-  font-weight: 700; font-style: italic;
+  font-weight: 800; font-style: italic;
   color: var(--accent);
   letter-spacing: -1.5px;
 }
@@ -1248,7 +1248,7 @@ html.santa .santa-hat {
 .lstat + .lstat { border-left: 1px solid rgba(255,255,255,0.09); }
 .lstat-num {
   display: flex; align-items: center; gap: var(--space-1);
-  font-family: 'Inter', system-ui, sans-serif; font-weight: 700;
+  font-family: 'Inter', system-ui, sans-serif; font-weight: 800;
   font-size: 44px; line-height: 1.02; color: var(--text); letter-spacing: -1.6px;
   font-variant-numeric: tabular-nums;
 }
@@ -1648,7 +1648,7 @@ html.santa .santa-hat {
 .bio-name {
   margin: 0 0 10px;
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: clamp(28px, 3.2vw, 44px); font-weight: 700; letter-spacing: -1px;
+  font-size: clamp(28px, 3.2vw, 44px); font-weight: 800; letter-spacing: -1px;
   line-height: 1.05;
   color: var(--text);
 }
@@ -1808,7 +1808,7 @@ html.santa .santa-hat {
 .feature-title {
   margin: 0 0 16px;
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: clamp(26px, 3vw, 40px); font-weight: 700; letter-spacing: -1px;
+  font-size: clamp(26px, 3vw, 40px); font-weight: 800; letter-spacing: -1px;
   line-height: 1.05;
   color: var(--text);
 }
@@ -1904,8 +1904,11 @@ html.santa .santa-hat {
   .landing-proof .lstat-label { font-size: 11px; margin-bottom: 6px; }
   /* 7vw, not 7.6. At 375px the widest the coach count can ever get is
      "+10000", in a cell a third of the screen wide, and tabular figures fix
-     that width so the margin has to come out of the size. The number is tuned
-     to the display face: 7.6 left a single pixel spare in Space Grotesk. */
+     that width so the margin has to come out of the size. The number was
+     tuned to Space Grotesk, where 7.6 left a single pixel spare. Bricolage
+     Grotesque sets narrower even at 800: measured at 375px, "+10000" is 94px
+     in a 107px cell, so there are 13px in hand now rather than one. Left at 7
+     anyway, because the ceiling exists for the cell and not for the face. */
   .landing-proof .lstat-num { font-size: clamp(24px, 7vw, 36px); letter-spacing: -1.4px; }
 
   .landing-feature,
@@ -1943,7 +1946,7 @@ html.santa .santa-hat {
    the band above already plays that card. */
 .voices-title {
   margin: 0 0 4px;
-  font-weight: 700; line-height: 1;
+  font-weight: 800; line-height: 1;
   font-size: clamp(46px, 5.6vw, 78px); letter-spacing: -0.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text);
@@ -2100,17 +2103,20 @@ html.santa .santa-hat {
   .feature-list { gap: 20px; }
 }
 
-/* ---- Display face: Space Grotesk -----------------------------------------
-   A grotesque with the corners cut off its curves: it reads as equipment
-   rather than as branding, which suits a page whose subject is a tool. Its
-   figures are its best feature and this page is mostly figures, so the three
-   places a number carries the line all set in it.
+/* ---- Display face: Bricolage Grotesque -----------------------------------
+   A grotesque that keeps the irregularities most of them sand off: the
+   flattened curves and the cut terminals give it a worked, built quality
+   rather than a branded one, which suits a page whose subject is a tool.
 
-   Sizes are deliberately not restated here. Space Grotesk sets at roughly the
-   width the page was laid out for, so the original scale holds and only the
-   tracking needs easing: the face is wide and the old tight values crowded
-   it. Body copy, buttons and labels are Inter. The app at /app/ is untouched
-   and keeps its own stack. */
+   Only the 800 instance is requested, since every title here is 800 and the
+   variable file costs six times as much for axes the page never moves. Body
+   copy, buttons and labels are Inter. The app at /app/ is untouched and keeps
+   its own stack.
+
+   The tracking below was tuned to Space Grotesk's widths and is re-checked
+   against this face rather than carried over; the mobile coach count in
+   particular is sized with barely a pixel to spare, so see the note at
+   .lstat-num before touching its size. */
 .landing-logo,
 .landing-headline,
 .landing-headline-alt,
@@ -2118,7 +2124,7 @@ html.santa .santa-hat {
 .voices-title,
 .bio-name,
 .landing-proof .lstat-num {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
 }
 .landing-headline { letter-spacing: -1.5px; }
 .landing-headline-alt { letter-spacing: -1.5px; }
