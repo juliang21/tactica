@@ -574,6 +574,13 @@
       <div class="section-header"><span class="icon">&#128241;</span> Sign-up Device: What coaches joined on</div>
       <div id="signup-devices"></div>
     </div>
+    <!-- Where coaches sign up from. Sits above Site Traffic because it is the
+         stronger of the two: these are joins, not visits. GA-observed and
+         partial, which the foot line states rather than implies. -->
+    <div class="section" data-sec="signup-countries">
+      <div class="section-header"><span class="icon">&#127758;</span> Sign-up Countries: Where coaches join from</div>
+      <div id="signup-countries"></div>
+    </div>
     <div class="section" data-sec="traffic">
       <div class="section-header"><span class="icon">&#128268;</span> Site Traffic (GA4): New-visitor channel mix</div>
       <div id="traffic-sources"></div>
@@ -1085,6 +1092,7 @@ window.applyDateFilter = function() {
   renderLanguages(filteredSessions, filteredActions);
   renderSignupSources(allUsersFiltered, startMs, endMs);
   renderSignupDevices(allUsersFiltered, startMs, endMs);
+  renderSignupCountries();
   renderTrafficSources(startStr, endStr);
   renderWau();
   renderSignupsPerDay();
@@ -2281,6 +2289,52 @@ function foldCategories(raw) {
     cats: [...folded.entries()].sort((a, b) => b[1] - a[1]),
     foldedFrom: entries.length,
   };
+}
+
+// Sign-up countries, straight from the GA doc. Date-filter independent on
+// purpose: this is a map of the whole user base, not a trend, and slicing a
+// long thin tail to a fortnight leaves noise. The window is stated in the foot
+// line so it cannot be mistaken for the picker's.
+function renderSignupCountries() {
+  const el = document.getElementById('signup-countries');
+  if (!el) return;
+  const rows = (_trafficData && _trafficData.signupCountries) || [];
+  if (!rows.length) {
+    el.innerHTML = `<div style="color:#777;font-size:12px;padding:6px 0">No GA sign-up country data yet &mdash; deploy refreshTrafficSources, then hit forceRefreshTraffic once. The daily sync takes over from there.</div>`;
+    return;
+  }
+  const gaTotal = _trafficData.signupCountriesTotal
+    || rows.reduce((n, r) => n + (r.users || 0), 0);
+  // The denominator is what GA saw, not the real user count: a share of all
+  // coaches would be wrong, since GA never saw most of them.
+  const max = rows[0].users || 1;
+  const real = _allUsers ? _allUsers.length : 0;
+  const coverage = real ? Math.round((gaTotal / real) * 100) : null;
+  const singles = rows.filter(r => r.users === 1).length;
+
+  let html = `<div style="color:#888;font-size:11px;margin-bottom:8px">`
+    + `<strong style="color:#ccc">${rows.length} countries</strong> with at least one sign-up`
+    + ` &middot; ${gaTotal} sign-ups GA saw`
+    + (coverage != null ? ` of ${real} real (${coverage}%)` : '')
+    + ` &middot; all time &middot; invisible to ad-blockers, so read the shares, not the counts`
+    + (singles ? ` &middot; ${singles} ${singles === 1 ? 'country has' : 'countries have'} exactly 1` : '')
+    + `</div>`;
+  rows.slice(0, 20).forEach(r => {
+    const pctBar = Math.round((r.users / max) * 100);
+    const share = gaTotal ? Math.round((r.users / gaTotal) * 100) : 0;
+    html += `<div class="breakdown-bar">
+      <span class="breakdown-label">${r.country}</span>
+      <div class="breakdown-track"><div class="breakdown-fill" style="width:${pctBar}%"></div></div>
+      <span class="breakdown-count">${r.users} sign-ups</span>
+      <span class="breakdown-sessions">${share}% share</span>
+    </div>`;
+  });
+  if (rows.length > 20) {
+    html += `<div style="color:#666;font-size:11px;margin-top:8px">+ ${rows.length - 20} more countries, ${rows.slice(20).reduce((n, r) => n + r.users, 0)} sign-ups between them</div>`;
+  }
+  const upd = _trafficData.updatedAt?.toDate ? _trafficData.updatedAt.toDate() : null;
+  if (upd) html += `<div style="color:#555;font-size:10px;margin-top:10px">Synced ${upd.toLocaleString('en', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>`;
+  el.innerHTML = html;
 }
 
 function renderTrafficSources(startStr, endStr) {
