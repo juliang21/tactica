@@ -1218,34 +1218,44 @@ html.santa .santa-hat {
   box-shadow: 0 8px 24px rgba(0,0,0,0.55);
 }
 
-/* An arrow that arrives on hover. It lives in the button's own right padding,
-   which is 32px, rather than in the flow: a pseudo-element that took width
-   would widen the button on hover and shove the Sign in button beside it
-   sideways every time the pointer crossed. Here nothing reflows and the
-   label stays centred whether or not the arrow is showing.
+/* An arrow that arrives on hover. It sits in the flow rather than absolutely
+   in the right padding, so the button's 32px stays 32px: parked in the
+   padding the arrow had 13px to its right against 32px to the left of the
+   label, which read as crowded against the edge.
 
-   It inherits the button's #111111, so it is black on the white fill as
-   asked. The doubled content declaration gives it empty alt text where that
-   syntax is supported, so a screen reader reads "Get started" and not "Get
-   started right arrow"; browsers that do not support it fall back to the
-   first line and simply draw the arrow. */
-.landing-btn-primary { position: relative; }
+   The cost of honouring the padding is that the button has to grow, since
+   the arrow now takes width. It grows only on hover, so the idle row is
+   exactly as it was, and the width is transitioned rather than snapped. The
+   Sign in button beside it shifts by half that, the row being centred.
+
+   It inherits the button's #111111, so it is black on the white fill. The
+   doubled content declaration gives it empty alt text where that syntax is
+   supported, so a screen reader reads "Get started" and not "Get started
+   right arrow"; browsers without it fall back to the first line and simply
+   draw the arrow. */
 .landing-btn-primary::after {
   content: '\2192';
   content: '\2192' / '';
-  position: absolute; right: 13px;
-  opacity: 0; transform: translateX(-5px);
-  transition: opacity .18s ease, transform .18s ease;
+  max-width: 0; margin-left: 0; opacity: 0;
+  overflow: hidden;
+  transform: translateX(-4px);
+  transition: max-width .2s ease, margin-left .2s ease, opacity .18s ease, transform .2s ease;
 }
-.landing-btn-primary:hover::after { opacity: 1; transform: translateX(0); }
+.landing-btn-primary:hover::after {
+  max-width: 1.2em; margin-left: 8px; opacity: 1; transform: translateX(0);
+}
 
-/* Arabic reads the other way, so the arrow turns round and crosses over. */
+/* Arabic reads the other way, so the arrow turns round and moves to the
+   label's other side. */
 [dir="rtl"] .landing-btn-primary::after {
   content: '\2190';
   content: '\2190' / '';
-  right: auto; left: 13px; transform: translateX(5px);
+  margin-left: 0; margin-right: 0;
+  transform: translateX(4px);
 }
-[dir="rtl"] .landing-btn-primary:hover::after { transform: translateX(0); }
+[dir="rtl"] .landing-btn-primary:hover::after {
+  margin-left: 0; margin-right: 8px; transform: translateX(0);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .landing-btn-primary::after { transition: none; }
