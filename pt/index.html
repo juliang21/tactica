@@ -127,7 +127,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/landing.css?v=48">
+<link rel="stylesheet" href="/landing.css?v=50">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -177,7 +177,7 @@ try {
        other. The numbers hydrate from data/trust.json and then from the live
        Firestore doc, so never hardcode them. The band sits below the hero now,
        so the count-up waits for it to scroll into view. -->
-  <section class="landing-proof" id="landing-stats">
+  <section class="landing-proof landing-band" id="landing-stats">
    <span class="proof-pill" data-i18n="landing.trustedBy">Trusted by coaches around the world</span>
    <div class="proof-card">
     <div class="lstat">
@@ -302,7 +302,7 @@ try {
        whole set of 74; the list on the right is the ones that came with
        words, which is a small minority of them. Adding one needs an <li>
        here and nothing else. -->
-  <section class="landing-voices" id="voices" data-reveal>
+  <section class="landing-voices landing-band" id="voices" data-reveal>
     <div class="voices-summary">
       <h2 class="voices-title"><span class="voices-avg" dir="ltr"><span id="voices-rating">4.82</span>/5</span></h2>
       <p class="voices-sub"><span id="voices-count">74</span> <span data-i18n="landing.reviewsWord">avaliações</span></p>
@@ -597,6 +597,22 @@ try {
      everything rather than nothing. A scroll listener, not an
      IntersectionObserver: the gate is a fixed element scrolling its own
      contents, and an observer rooted on it has proved unreliable here. */
+  /* The section bands bleed to the full width of the scroller. That is the
+     viewport minus the gate's 4px scrollbar, and 100vw counts the scrollbar,
+     so the band overflowed the gate by a couple of pixels: enough for a
+     horizontal swipe to shift the whole page sideways. Publishing the gate's
+     own width keeps the bleed exact, and the CSS falls back to 100vw if this
+     never runs. */
+  (function () {
+    var gate = document.getElementById('landing-gate');
+    if (!gate) return;
+    function setGateWidth() {
+      document.documentElement.style.setProperty('--gate-w', gate.clientWidth + 'px');
+    }
+    setGateWidth();
+    window.addEventListener('resize', setGateWidth);
+  })();
+
   (function () {
     var gate = document.getElementById('landing-gate');
     var items = [].slice.call(document.querySelectorAll('[data-reveal]'));

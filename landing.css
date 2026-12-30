@@ -2132,3 +2132,45 @@ html.santa .santa-hat {
 .vrev-score,
 .vbar-n { font-variant-numeric: tabular-nums; }
 .landing-proof .lstat-num { letter-spacing: -2px; }
+
+
+/* ---- Alternating section bands --------------------------------------------
+   Apple's trick on a dark page is not a grey section, it is a barely lifted
+   one: #000 against #1d1d1f. Ours is the same distance, #111111 against the
+   panel tone, and it is painted as translucent white rather than a solid fill
+   so the mesh gradient and the pitch keep showing through. A solid band would
+   switch them off for a third of the page.
+
+   Full bleed, because a band that stopped at the 1200px content column would
+   read as a card. The section is the positioning context, so the fill is a
+   child stretched to the viewport width and pushed to z-index -1: that puts it
+   under the section's own content but still inside the section's stacking
+   context, which sits above the mesh. The ambient glow behind each screenshot
+   is z-index 0 in the same context, so it stays on top of the band.
+
+   Vertically the band is pulled half a gap down and half a gap past the
+   bottom, so the space above and below the content matches and consecutive
+   bands tile edge to edge with the plain sections between them. Without that
+   the band would carry the whole 190px gap above the content and nothing
+   below it. */
+.landing-band::before {
+  content: '';
+  position: absolute;
+  left: 50%; transform: translateX(-50%);
+  width: var(--gate-w, 100vw);
+  top: var(--band-bleed); bottom: calc(-1 * var(--band-bleed));
+  background: rgba(255, 255, 255, 0.032);
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  z-index: -1;
+  pointer-events: none;
+}
+/* Half the gap the sections are spaced by. Kept as its own value rather than
+   derived, because .landing-proof's gap differs by a few pixels and a band
+   that tracked both would need two rules to say one thing. */
+:root { --band-bleed: clamp(48px, 7.5vh, 95px); }
+
+@media (max-width: 860px) {
+  /* The gap drops to 76px on phones, so the bleed halves with it. */
+  :root { --band-bleed: 38px; }
+}
