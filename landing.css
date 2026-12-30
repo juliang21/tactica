@@ -1737,22 +1737,27 @@ html.santa .santa-hat {
 .bio-name {
   margin: 0 0 10px;
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: clamp(28px, 3.2vw, 44px); font-weight: 800; letter-spacing: -1px;
+  font-size: clamp(26px, 2.5vw, 34px); font-weight: 800; letter-spacing: -0.6px;
   line-height: 1.05;
   color: var(--text);
 }
 /* Held narrower than the name above it. Left to the full column the role line
    ran past the end of the heading, which made it read as the longer of the two
    and pulled the eye the wrong way. */
+/* Not bold. Three weights were stacking in this block, Bricolage 800 over
+   Inter 600 over the light paragraph, and the middle one fought the name
+   above it instead of introducing the writing below. The hierarchy is
+   carried by colour now: the lead is the brightest text here and the
+   paragraph steps down from it, so nothing has to shout to come first. */
 .bio-lead {
-  margin: 0 0 18px; max-width: 30ch;
-  font-size: clamp(15px, 1.3vw, 17px); font-weight: 600;
-  color: rgba(255, 255, 255, 0.88);
+  margin: 0 0 14px; max-width: 30ch;
+  font-size: clamp(15px, 1.25vw, 16.5px); font-weight: 400; line-height: 1.55;
+  color: rgba(255, 255, 255, 0.82);
 }
 .bio-text {
-  margin: 0 0 18px; max-width: 46ch;
-  font-size: 15px; line-height: 1.7;
-  color: rgba(255, 255, 255, 0.58);
+  margin: 0 0 22px; max-width: 46ch;
+  font-size: 14.5px; line-height: 1.6;
+  color: rgba(255, 255, 255, 0.5);
 }
 /* The same white pill as the hero, because it is the same action and a coach
    who has read this far should not have to scroll back up to take it. */
@@ -2015,8 +2020,8 @@ html.santa .santa-hat {
 /* Both were held narrow to stop them outrunning the heading when they sat in
    a left column. Centred under it they can take the room back: at 30ch the
    role line broke into two ragged halves under a single-line name. */
-.landing-bio .bio-lead { max-width: 68ch; }
-.landing-bio .bio-text { max-width: 56ch; }
+.landing-bio .bio-lead { max-width: 60ch; }
+.landing-bio .bio-text { max-width: 50ch; }
 .landing-bio .bio-lead,
 .landing-bio .bio-text { margin-left: auto; margin-right: auto; }
 .landing-bio .bio-actions { justify-content: center; }
