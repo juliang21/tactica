@@ -1938,8 +1938,11 @@ html.santa .santa-hat {
 }
 .feature-figure .landing-shot { width: 100%; height: auto; display: block; }
 
-/* The hero's drift, on the Image Analysis shot. Same keyframes and the same
-   6.25s, so the two move at one rate rather than at two that nearly match.
+/* The hero's drift, on the Image Analysis shot, but its own keyframes and
+   its own rate: 12% of travel over 4s against the hero's 6% over 6.25s, so
+   this one pushes in harder and quicker. It is a screenshot in a frame
+   rather than a backdrop behind text, and it carries the motion where the
+   hero only hints at it.
 
    It works here for the same reason it works up there: the frame clips. The
    mockup is already border-radius 14px with overflow hidden, and the shot
@@ -1952,7 +1955,11 @@ html.santa .santa-hat {
    that gains nothing from moving, and the drill below already animates
    itself, so drifting all three would be three motions competing. */
 #analysis .feature-figure .landing-shot {
-  animation: pitchDrift 6.25s ease-in-out infinite alternate;
+  animation: shotDrift 4s ease-in-out infinite alternate;
+}
+@keyframes shotDrift {
+  from { transform: scale(1); }
+  to   { transform: scale(1.12); }
 }
 @media (prefers-reduced-motion: reduce) {
   #analysis .feature-figure .landing-shot { animation: none; }
