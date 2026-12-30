@@ -1111,11 +1111,15 @@ body.shared-view #pitch-wrap {
   position: relative; z-index: 2;
   display: flex; align-items: center; justify-content: space-between;
 }
+/* The wordmark is the app's, not the page's. These five values are copied
+   from .tool-logo in styles.css and must stay copies: Google Sans 700 at
+   16px, 3px of tracking, uppercase, in --text rather than the accent. A
+   coach who signs up should meet the same mark on the other side of the
+   door, and this is the one piece of the landing that is not the landing's
+   to restyle. The display face below deliberately does not claim it. */
 .landing-logo {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 21px; font-weight: 800;
-  letter-spacing: 2.5px; text-transform: uppercase;
-  color: var(--accent);
+  font-family: 'Google Sans', system-ui, sans-serif; font-size: 16px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--text);
 }
 /* ── Seasonal: Santa hat on the wordmark (24-25 Dec) ──────────────────────
    Shown only when the early-paint script in the page head puts .santa on
@@ -1165,7 +1169,6 @@ html.santa .santa-hat {
 @media (max-width: 620px) {
 /* full-width nav labels collide with the wordmark below this */
   .landing-header { padding: 18px 20px 0; }
-.landing-logo { font-size: 16px; letter-spacing: 1.6px; }
 .landing-nav { gap: 16px; }
 .landing-nav a, .landing-nav button { font-size: 12px; }
 }
@@ -2180,7 +2183,6 @@ html.santa .santa-hat {
    against this face rather than carried over; the mobile coach count in
    particular is sized with barely a pixel to spare, so see the note at
    .lstat-num before touching its size. */
-.landing-logo,
 .landing-headline,
 .landing-headline-alt,
 .feature-title,
@@ -2193,7 +2195,6 @@ html.santa .santa-hat {
 .landing-headline-alt { letter-spacing: -1.5px; }
 .feature-title, .voices-title { letter-spacing: -1px; }
 .bio-name { letter-spacing: -0.8px; }
-.landing-logo { letter-spacing: 2.5px; }
 /* Tabular figures so a count-up cannot shuffle its own width on the way to the
    final number, and so the column of star counts lines up under itself. */
 .landing-proof .lstat-num,
