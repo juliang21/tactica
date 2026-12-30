@@ -1978,12 +1978,40 @@ html.santa .santa-hat {
 .feature-figure .hero-ambient { filter: blur(40px) saturate(1.8); opacity: 0.62; }
 
 /* ---- 6. About me ---------------------------------------------------------
-   Centred and without a picture. The three sections above have just shown the
-   product three times, and the page closes the way it opened. */
+   Centred, and now with a picture. The three sections above have just shown
+   the product three times, and the page closes the way it opened: one column
+   down the middle rather than the two the base rule sets up.
+
+   The picture stacks into that column rather than taking the second one back.
+   A portrait in a side column would push the words off centre, and the note
+   below records what that cost the role line last time. So the order is the
+   one the reference uses: face, name, handle, then the writing. */
 .landing-bio {
   grid-template-columns: minmax(0, 1fr);
   justify-items: center; text-align: center;
 }
+
+/* Round, because the source is a round avatar and a square crop of it would
+   read as a mistake. 400px of source against 140px of display, so it still
+   has something in hand on a 2x screen. The hairline is the same 10% white
+   the mockup frames use, and it is doing real work here: the photo's own
+   glacier is nearly the page's background value at the edges, and without it
+   the top of the circle dissolves. */
+.bio-photo {
+  display: block; margin: 0 auto 20px;
+  /* height: auto is load-bearing. The tag carries width/height 400 to reserve
+     the box before the file lands, and with no CSS height those attributes
+     win over aspect-ratio: the circle came out a 113 by 400 ellipse. */
+  width: clamp(104px, 11vw, 140px); height: auto; aspect-ratio: 1;
+  border-radius: 50%; object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* The handle sits under the name, where a profile puts it, rather than beside
+   the CTA. Next to the button it read as a second action competing with the
+   first; here it is what it actually is, a byline. */
+.landing-bio .bio-name { margin-bottom: 6px; }
+.landing-bio .bio-handle { display: inline-block; margin: 0 0 18px; }
 /* Both were held narrow to stop them outrunning the heading when they sat in
    a left column. Centred under it they can take the room back: at 30ch the
    role line broke into two ragged halves under a single-line name. */
