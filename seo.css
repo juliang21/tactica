@@ -10,7 +10,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
-  font-family: 'Google Sans', -apple-system, system-ui, sans-serif;
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
   line-height: 1.6; -webkit-font-smoothing: antialiased;
 }
 a { color: var(--accent); text-decoration: none; }
@@ -23,14 +23,14 @@ a:hover { text-decoration: underline; }
   backdrop-filter: blur(8px); z-index: 10;
 }
 .site-head .wrap { display: flex; align-items: center; gap: 18px; }
-.brand { font-family: 'Google Sans', system-ui, sans-serif; font-weight: 700; font-size: 19px;
+.brand { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: 19px;
   letter-spacing: 0.14em; color: var(--text); text-decoration: none; }
 .site-nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; }
 .site-nav a { color: var(--text-muted); font-size: 13.5px; }
 .site-nav a:hover { color: var(--text); text-decoration: none; }
 
 .hero { padding: 64px 0 40px; }
-h1 { font-family: 'Google Sans', system-ui, sans-serif; font-weight: 700; font-size: 44px;
+h1 { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: 44px;
   line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 16px; }
 .lede { font-size: 18px; color: var(--text-muted); margin: 0 0 28px; max-width: 42em; }
 .cta {
@@ -43,7 +43,7 @@ h1 { font-family: 'Google Sans', system-ui, sans-serif; font-weight: 700; font-s
 .shot { width: 100%; height: auto; display: block; border: 1px solid var(--line);
   border-radius: 14px; margin: 36px 0; background: var(--panel); }
 
-h2 { font-family: 'Google Sans', system-ui, sans-serif; font-weight: 700; font-size: 27px;
+h2 { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: 27px;
   letter-spacing: -0.01em; margin: 48px 0 10px; }
 h3 { font-size: 17px; font-weight: 700; margin: 28px 0 6px; }
 p { margin: 0 0 14px; color: var(--text-muted); }

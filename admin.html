@@ -574,6 +574,13 @@
       <div class="section-header"><span class="icon">&#128241;</span> Sign-up Device: What coaches joined on</div>
       <div id="signup-devices"></div>
     </div>
+    <!-- Which page the signing-up session began on. Sits first in Acquisition
+         because it is the one that decides where effort goes next. -->
+    <div class="section" data-sec="signup-pages">
+      <div class="section-header"><span class="icon">&#128196;</span> Sign-up Entry Pages: Which page they arrived on</div>
+      <div id="signup-pages"></div>
+    </div>
+
     <!-- Where coaches sign up from. Sits above Site Traffic because it is the
          stronger of the two: these are joins, not visits. GA-observed and
          partial, which the foot line states rather than implies. -->
@@ -1092,6 +1099,7 @@ window.applyDateFilter = function() {
   renderLanguages(filteredSessions, filteredActions);
   renderSignupSources(allUsersFiltered, startMs, endMs);
   renderSignupDevices(allUsersFiltered, startMs, endMs);
+  renderSignupPages();
   renderSignupCountries();
   renderTrafficSources(startStr, endStr);
   renderWau();
@@ -2289,6 +2297,70 @@ function foldCategories(raw) {
     cats: [...folded.entries()].sort((a, b) => b[1] - a[1]),
     foldedFrom: entries.length,
   };
+}
+
+// Which page the session that signed up started on. Grouped rather than listed
+// raw: ten locale homepages as separate rows would bury the one comparison that
+// matters, which is homepage against the three content pages.
+//
+// Date-filter independent, like the countries below it: this is a map of the
+// whole user base, not a trend.
+function renderSignupPages() {
+  const el = document.getElementById('signup-pages');
+  if (!el) return;
+  const rows = (_trafficData && _trafficData.signupLandingPages) || [];
+  if (!rows.length) {
+    el.innerHTML = `<div style="color:#777;font-size:12px;padding:6px 0">No GA landing-page data yet &mdash; deploy refreshTrafficSources, then hit forceRefreshTraffic once.</div>`;
+    return;
+  }
+  // A landing page arrives as a path with no trailing slash ("/tactical-board").
+  // Matched by prefix so a query string or a stray slash cannot drop a row into
+  // "Other" and silently understate the page it belongs to.
+  const BUCKETS = [
+    { key: 'home',    label: 'Homepage',              test: p => p === '/' || p.startsWith('/index.htm') },
+    { key: 'board',   label: 'Tactics Board page',    test: p => p.startsWith('/tactical-board') },
+    { key: 'session', label: 'Session Planner page',  test: p => p.startsWith('/session-planner') },
+    { key: 'match',   label: 'Match Analysis page',   test: p => p.startsWith('/match-analysis') },
+    { key: 'intl',    label: 'Homepage, translated',  test: p => /^\/(ar|de|es|fr|it|ja|ko|pt|tr)(\/|$)/.test(p) },
+    { key: 'app',     label: 'Straight into the app', test: p => p.startsWith('/app') },
+  ];
+  const tally = {};
+  BUCKETS.forEach(b => { tally[b.key] = 0; });
+  let other = 0;
+  rows.forEach(r => {
+    const b = BUCKETS.find(x => x.test(r.page));
+    if (b) tally[b.key] += r.users; else other += r.users;
+  });
+  const total = _trafficData.signupLandingTotal || rows.reduce((n, r) => n + r.users, 0);
+  const out = BUCKETS.map(b => ({ label: b.label, users: tally[b.key], key: b.key }))
+    .concat(other ? [{ label: 'Other pages', users: other, key: 'other' }] : [])
+    .filter(r => r.users > 0)
+    .sort((a, b) => b.users - a.users);
+  const max = out.length ? out[0].users : 1;
+  const content = tally.board + tally.session + tally.match;
+
+  let html = `<div style="color:#888;font-size:11px;margin-bottom:8px">`
+    + `<strong style="color:#ccc">${total} sign-ups</strong> GA saw, by the page the session started on`
+    + ` &middot; all time`
+    + `</div>`;
+  out.forEach(r => {
+    const share = total ? Math.round((r.users / total) * 100) : 0;
+    html += `<div class="breakdown-bar">
+      <span class="breakdown-label">${r.label}</span>
+      <div class="breakdown-track"><div class="breakdown-fill" style="width:${Math.round((r.users / max) * 100)}%"></div></div>
+      <span class="breakdown-count">${r.users} sign-ups</span>
+      <span class="breakdown-sessions">${share}% share</span>
+    </div>`;
+  });
+  // The caveat is the whole story for the three content pages, so it is stated
+  // in the panel rather than left for whoever remembers it.
+  html += `<div style="color:#666;font-size:11px;margin-top:10px;line-height:1.5">`
+    + `The three content pages carried no GA tag until 30 Dec 2026, so sessions that began there earlier are counted under Homepage or Straight into the app. `
+    + (content
+        ? `Their ${content} sign-ups so far are a floor, and the split only becomes true from that date on.`
+        : `They will start appearing here from that date on, and a zero above means no data yet rather than no sign-ups.`)
+    + `</div>`;
+  el.innerHTML = html;
 }
 
 // Sign-up countries, straight from the GA doc. Date-filter independent on

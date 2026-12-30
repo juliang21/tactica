@@ -23,11 +23,25 @@
 <meta name="twitter:image" content="https://tactica.football/images/screen.png">
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/seo.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/seo.css?v=3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Táctica", "url": "https://tactica.football/session-planner/", "description": "Build football training drills on a pitch, save them to a searchable library, and chain them into a session you can print as a PDF. Free for coaches.", "applicationCategory": "SportsApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "featureList": ["Draw the drill", "A library that scales", "Equipment list for free", "Build the session", "Print it properly", "Duplicate and vary"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I print a training session?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Print / PDF produces a one-page-per-few-drills sheet with the board picture next to each drill, plus its description, coaching points, progressions and equipment list."}}, {"@type": "Question", "name": "Are my drills saved?", "acceptedAnswer": {"@type": "Answer", "text": "Signed in, drills and sessions save to your account and are available on any device. Signed out, they save in that browser only."}}, {"@type": "Question", "name": "What equipment can I put on the pitch?", "acceptedAnswer": {"@type": "Answer", "text": "Balls, cones, disc cones, small goals, agility ladders, slalom poles, hoops and free-kick mannequins, alongside players, zones, arrows and text."}}, {"@type": "Question", "name": "Can I reuse a drill in several sessions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Drills live in your library independently, so the same drill can appear in as many sessions as you like, and duplicating one lets you build variations."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Táctica", "item": "https://tactica.football/"}, {"@type": "ListItem", "position": 2, "name": "Plan the session, keep every drill", "item": "https://tactica.football/session-planner/"}]}</script>
+<!-- GA4. These pages shipped without it, so the best entry point on the site
+     after the homepage was invisible in the dashboard for five weeks. Config
+     mirrors the landing's, which mirrors initGA() in js/analytics.js. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6HX9DJLME1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-6HX9DJLME1', {
+    custom_map: { dimension1: 'tool_name' },
+    tool_name: 'tactica',
+    send_page_view: true
+  });
+</script>
 </head>
 <body>
 <header class="site-head">
@@ -47,7 +61,7 @@
   <section class="hero">
     <h1>Plan the session, keep every drill</h1>
     <p class="lede">Draw a drill once and it stays in your library with its board, objectives, equipment list and coaching points. Chain drills into a session, then print the whole thing with the pictures included for the training ground.</p>
-    <a class="cta" href="/app/">Open Táctica — free</a>
+    <a class="cta" href="/app/">Open Táctica for free</a>
     <div class="cta-note">Runs in your browser. No download. No account needed to start.</div>
   </section>
 
@@ -55,7 +69,7 @@
 
   <h2>What you can do</h2>
   <div class="feature-grid">
-      <div class="feature"><h3>Draw the drill</h3><p>Players, cones, disc cones, ladders, poles, hoops, mannequins and small goals on a zoomed-in training area — not a full pitch the exercise gets lost on.</p></div>
+      <div class="feature"><h3>Draw the drill</h3><p>Players, cones, disc cones, ladders, poles, hoops, mannequins and small goals on a zoomed-in training area, not a full pitch the exercise gets lost on.</p></div>
       <div class="feature"><h3>A library that scales</h3><p>Filter by category, sort by last edited or duration, and search names, descriptions and objectives. Every drill card shows its board, length, player count and kit list.</p></div>
       <div class="feature"><h3>Equipment list for free</h3><p>Táctica counts the gear on the pitch as you draw, so each drill and each session carries its own setup checklist.</p></div>
       <div class="feature"><h3>Build the session</h3><p>Order drills warm-up to cool-down, set objectives and player counts, and see total session time update as you go.</p></div>
@@ -85,7 +99,7 @@
       <a href="/terms.html">Terms</a>
       <a href="https://tactica.football/es/planificador-entrenamientos/" hreflang="es">Español</a>
     </div>
-    <div>Built by Julián Genoud — ex-Meta, ex-Google, Tactical Analyst at Real Madrid.
+    <div>Built by Julián Genoud. Ex-Meta, ex-Google, Tactical Analyst at Real Madrid.
     Master in Talent Development in Football (Escuela de Real Madrid) &amp; Certified CONMEBOL Coach.</div>
   </div>
 </footer>

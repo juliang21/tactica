@@ -23,11 +23,25 @@
 <meta name="twitter:image" content="https://tactica.football/images/screen.png">
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/seo.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/seo.css?v=3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Táctica", "url": "https://tactica.football/match-analysis/", "description": "Annotate football match screenshots with automatic player detection, passing lanes, space and pressing traps. Free match image analysis for coaches.", "applicationCategory": "SportsApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "featureList": ["Automatic player detection", "Mark the space", "Show the options", "Keep it readable", "Side-by-side board", "Export for the meeting"]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does player detection work?", "acceptedAnswer": {"@type": "Answer", "text": "A small vision model runs inside your browser and marks the players it finds in the image. The screenshot never leaves your device for detection."}}, {"@type": "Question", "name": "What images can I use?", "acceptedAnswer": {"@type": "Answer", "text": "Any still you have the right to use — a frame from your own match footage, a training photo, or a broadcast screenshot for private coaching use."}}, {"@type": "Question", "name": "Can I annotate without detection?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Detection is a shortcut. You can place every marker, zone and arrow by hand, and adjust anything detection gets wrong."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, image analysis and export are free, and you can try it without an account."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does player detection work?", "acceptedAnswer": {"@type": "Answer", "text": "A small vision model runs inside your browser and marks the players it finds in the image. The screenshot never leaves your device for detection."}}, {"@type": "Question", "name": "What images can I use?", "acceptedAnswer": {"@type": "Answer", "text": "Any still you have the right to use: a frame from your own match footage, a training photo, or a broadcast screenshot for private coaching use."}}, {"@type": "Question", "name": "Can I annotate without detection?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Detection is a shortcut. You can place every marker, zone and arrow by hand, and adjust anything detection gets wrong."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, image analysis and export are free, and you can try it without an account."}}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Táctica", "item": "https://tactica.football/"}, {"@type": "ListItem", "position": 2, "name": "Turn a match screenshot into analysis", "item": "https://tactica.football/match-analysis/"}]}</script>
+<!-- GA4. These pages shipped without it, so the best entry point on the site
+     after the homepage was invisible in the dashboard for five weeks. Config
+     mirrors the landing's, which mirrors initGA() in js/analytics.js. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6HX9DJLME1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-6HX9DJLME1', {
+    custom_map: { dimension1: 'tool_name' },
+    tool_name: 'tactica',
+    send_page_view: true
+  });
+</script>
 </head>
 <body>
 <header class="site-head">
@@ -46,8 +60,8 @@
 <main class="wrap">
   <section class="hero">
     <h1>Turn a match screenshot into analysis</h1>
-    <p class="lede">Drop in a still from a broadcast or your own footage. Táctica finds the players for you, then you mark up the shape, the space and the options — and export it for the team meeting.</p>
-    <a class="cta" href="/app/">Open Táctica — free</a>
+    <p class="lede">Drop in a still from a broadcast or your own footage. Táctica finds the players for you, then you mark up the shape, the space and the options, then export it for the team meeting.</p>
+    <a class="cta" href="/app/">Open Táctica for free</a>
     <div class="cta-note">Runs in your browser. No download. No account needed to start.</div>
   </section>
 
@@ -56,16 +70,16 @@
   <h2>What you can do</h2>
   <div class="feature-grid">
       <div class="feature"><h3>Automatic player detection</h3><p>Táctica spots players in the image in your browser and drops a marker on each one. Nothing is uploaded to a server to do it.</p></div>
-      <div class="feature"><h3>Mark the space</h3><p>Rectangular, circular and free-form zones with perspective tilt so a shape sits flat on the pitch rather than floating over it.</p></div>
+      <div class="feature"><h3>Mark the space</h3><p>Rectangular, circular and free-form zones, plus shaded blocks that dim the rest, drawn straight onto the frame and still editable after you place them.</p></div>
       <div class="feature"><h3>Show the options</h3><p>Passing arrows, vision cones, player links and unit shapes that follow the players when you move them.</p></div>
-      <div class="feature"><h3>Keep it readable</h3><p>Spotlights to dim everything but the moment, zoom insets for a detail, and callouts with distances or notes.</p></div>
+      <div class="feature"><h3>Keep it readable</h3><p>Spotlights to dim everything but the moment, zoom insets for a detail, and callouts whose wording you set yourself.</p></div>
       <div class="feature"><h3>Side-by-side board</h3><p>Rebuild the same moment on a clean pitch next to the screenshot to show what should have happened.</p></div>
       <div class="feature"><h3>Export for the meeting</h3><p>High-resolution PNG or JPG, copy straight to the clipboard, or a public link.</p></div>
   </div>
 
   <h2>Questions coaches ask</h2>
     <details><summary>How does player detection work?</summary><p>A small vision model runs inside your browser and marks the players it finds in the image. The screenshot never leaves your device for detection.</p></details>
-    <details><summary>What images can I use?</summary><p>Any still you have the right to use — a frame from your own match footage, a training photo, or a broadcast screenshot for private coaching use.</p></details>
+    <details><summary>What images can I use?</summary><p>Any still you have the right to use: a frame from your own match footage, a training photo, or a broadcast screenshot for private coaching use.</p></details>
     <details><summary>Can I annotate without detection?</summary><p>Yes. Detection is a shortcut. You can place every marker, zone and arrow by hand, and adjust anything detection gets wrong.</p></details>
     <details><summary>Is it free?</summary><p>Yes, image analysis and export are free, and you can try it without an account.</p></details>
 
@@ -85,7 +99,7 @@
       <a href="/terms.html">Terms</a>
       <a href="https://tactica.football/es/analisis-de-partido/" hreflang="es">Español</a>
     </div>
-    <div>Built by Julián Genoud — ex-Meta, ex-Google, Tactical Analyst at Real Madrid.
+    <div>Built by Julián Genoud. Ex-Meta, ex-Google, Tactical Analyst at Real Madrid.
     Master in Talent Development in Football (Escuela de Real Madrid) &amp; Certified CONMEBOL Coach.</div>
   </div>
 </footer>
