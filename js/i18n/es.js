@@ -5,7 +5,7 @@ export default {
     'landing.getStarted': 'Empezar',
     'landing.headline1': 'Domina cada jugada',
     'landing.headline2': 'con Táctica',
-    'landing.sub': 'Lleva tu entrenamiento más lejos con la pizarra táctica profesional de Táctica. Diseña formaciones, dibuja jugadas y analiza en tiempo real.',
+    'landing.sub': 'Lleva tu entrenamiento más lejos con la pizarra táctica profesional de Táctica. Diseña formaciones, dibuja jugadas y compártelas en vídeo o con un enlace.',
     'landing.ratingLabel': 'valoración media',
     'landing.reviewsWord': 'reseñas',
     'landing.coachesLabel': 'entrenadores en Táctica',

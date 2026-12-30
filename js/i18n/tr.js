@@ -4,7 +4,7 @@ export default {
   "landing.getStarted": "Başla",
   "landing.headline1": "Her oyunu ustalıkla",
   "landing.headline2": "Táctica ile yönet",
-  "landing.sub": "Táctica'nın profesyonel ve sezgisel taktik tahtasıyla antrenörlüğünü bir üst seviyeye taşı. Dizilişler tasarla, oyunlar çiz, anlık analiz yap.",
+  "landing.sub": "Táctica'nın profesyonel ve sezgisel taktik tahtasıyla antrenörlüğünü bir üst seviyeye taşı. Dizilişler tasarla, oyunlar çiz, video veya bağlantı olarak paylaş.",
   "landing.ratingLabel": "ortalama puan",
   "landing.reviewsWord": "değerlendirme",
   "landing.coachesLabel": "antrenör Táctica kullanıyor",

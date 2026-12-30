@@ -9,7 +9,7 @@ export default {
     'landing.getStarted': '시작하기',
     'landing.headline1': '모든 플레이를 완벽하게',
     'landing.headline2': 'Táctica와 함께',
-    'landing.sub': 'Táctica의 직관적인 프로 전술 보드로 지도력을 끌어올리세요. 포메이션을 구상하고, 역동적인 플레이를 그리고, 실시간으로 분석하세요.',
+    'landing.sub': 'Táctica의 직관적인 프로 전술 보드로 지도력을 끌어올리세요. 포메이션을 구상하고, 역동적인 플레이를 그리고, 영상이나 링크로 공유하세요.',
     'landing.ratingLabel': '평균 평점',
     'landing.reviewsWord': '리뷰',
     'landing.coachesLabel': '명의 지도자가 사용 중',

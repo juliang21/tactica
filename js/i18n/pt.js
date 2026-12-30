@@ -11,7 +11,7 @@ export default {
     'landing.getStarted': 'Começar',
     'landing.headline1': 'Domine cada jogada',
     'landing.headline2': 'com a Táctica',
-    'landing.sub': 'Leve seu trabalho mais longe com a prancheta tática profissional e intuitiva da Táctica. Monte formações, desenhe jogadas e analise em tempo real.',
+    'landing.sub': 'Leve seu trabalho mais longe com a prancheta tática profissional e intuitiva da Táctica. Monte formações, desenhe jogadas e compartilhe em vídeo ou por link.',
     'landing.ratingLabel': 'avaliação média',
     'landing.reviewsWord': 'avaliações',
     'landing.coachesLabel': 'treinadores na Táctica',

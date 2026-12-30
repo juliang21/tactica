@@ -1937,6 +1937,26 @@ html.santa .santa-hat {
   position: relative; z-index: 1;
 }
 .feature-figure .landing-shot { width: 100%; height: auto; display: block; }
+
+/* The hero's drift, on the Image Analysis shot. Same keyframes and the same
+   6.25s, so the two move at one rate rather than at two that nearly match.
+
+   It works here for the same reason it works up there: the frame clips. The
+   mockup is already border-radius 14px with overflow hidden, and the shot
+   fills it exactly at scale 1, so scaling up crops a sliver at the rounded
+   edge and never pulls away from it. Transform only, so the frame, its ring
+   and the ambient glow behind all hold still while the picture moves inside
+   them.
+
+   Scoped to this one section on purpose. The board above it is a flat pitch
+   that gains nothing from moving, and the drill below already animates
+   itself, so drifting all three would be three motions competing. */
+#analysis .feature-figure .landing-shot {
+  animation: pitchDrift 6.25s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  #analysis .feature-figure .landing-shot { animation: none; }
+}
 /* Lifted further off the page than the hero's frame. The mesh behind them is
    no longer flat near black, so a dark shadow has something to darken here and
    the depth reads instead of disappearing into the background. */

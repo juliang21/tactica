@@ -4,7 +4,7 @@ export default {
   "landing.getStarted": "Loslegen",
   "landing.headline1": "Beherrsche jeden Spielzug",
   "landing.headline2": "mit Táctica",
-  "landing.sub": "Hebe dein Coaching mit der intuitiven, professionellen Taktiktafel von Táctica auf ein neues Level. Plane Formationen, zeichne Spielzüge und analysiere in Echtzeit.",
+  "landing.sub": "Hebe dein Coaching mit der intuitiven, professionellen Taktiktafel von Táctica auf ein neues Level. Plane Formationen, zeichne Spielzüge und teile sie als Video oder Link.",
   "landing.ratingLabel": "Durchschnittsbewertung",
   "landing.reviewsWord": "Bewertungen",
   "landing.coachesLabel": "Trainer auf Táctica",

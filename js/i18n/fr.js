@@ -4,7 +4,7 @@ export default {
   "landing.getStarted": "Commencer",
   "landing.headline1": "Maîtrisez chaque action",
   "landing.headline2": "avec Táctica",
-  "landing.sub": "Faites progresser votre coaching avec le tableau tactique professionnel et intuitif de Táctica. Préparez vos compositions, dessinez vos combinaisons et analysez en temps réel.",
+  "landing.sub": "Faites progresser votre coaching avec le tableau tactique professionnel et intuitif de Táctica. Préparez vos compositions, dessinez vos combinaisons et partagez-les en vidéo ou par lien.",
   "landing.ratingLabel": "note moyenne",
   "landing.reviewsWord": "avis",
   "landing.coachesLabel": "entraîneurs sur Táctica",
