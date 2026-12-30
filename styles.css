@@ -7233,16 +7233,6 @@ html:not([data-theme="paper"]) .coach-tools-panel {
 /* Title and hint, exactly as a flyout states what it is and what to do with
    it. Four rows do not need headings over them, and a sentence in the
    product's own voice is the part a grid of sections cannot have. */
-.coach-tools-title {
-  margin: 0 0 var(--space-1);
-  font-family: 'Google Sans', system-ui, sans-serif; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
-}
-.coach-tools-hint {
-  margin: 0 0 var(--space-3);
-  font-family: 'Google Sans', system-ui, sans-serif; font-size: 11px; line-height: 1.4;
-  color: var(--text-dim);
-}
 .coach-tools-divider {
   height: 1px; background: var(--border); margin: var(--space-3) 0;
 }
@@ -7302,9 +7292,9 @@ html[data-theme="paper"] .coach-tools-here { color: var(--accent-ink); }
 /* Two groups, each said out loud. The first three rows are where a coach
    makes something; the last is other coaches' work to look through. The
    divider drew the line already, but a line only says "these are apart" —
-   the headings say what each side is. Same voice as the panel's own title,
-   because they sit at the same level: the title names the menu, these name
-   its halves. */
+   the headings say what each side is. They are the only labels the panel
+   has now: its own title and hint are gone, and the button that opened it
+   already said what this is. */
 .coach-tools-sec {
   /* Flush with the title, the hint and the divider. The panel has two edges
      and only two: its own, and the one the rows' text hangs off past their
@@ -7313,12 +7303,18 @@ html[data-theme="paper"] .coach-tools-here { color: var(--accent-ink); }
 
      Twelve above, four below — a label belongs to what is under it, and
      equal air on both sides had it floating between the two groups instead
-     of naming one. The margins collapse with the hint's and the divider's,
-     so the gap is the twelve, not twelve plus theirs. */
+     of naming one. The twelve collapses with the divider's margin above
+     Explore, so the gap there is twelve rather than twelve plus it.
+
+     Create is the panel's first child now that the title and hint are gone,
+     and the panel's padding does not collapse a child's margin away: left
+     alone it would sit twenty plus twelve from the top. So the first one
+     takes its gap from the padding only. */
   margin: var(--space-3) 0 var(--space-1); padding: 0;
   font-family: 'Google Sans', system-ui, sans-serif; font-size: 11px; font-weight: 700;
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
 }
+.coach-tools-sec:first-child { margin-top: 0; }
 
 /* The coach's own work lives with their account, not in Coach Tools: that
    menu answers "where do I work", this one "what is mine". My Analyses was
