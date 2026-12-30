@@ -7214,7 +7214,7 @@ html[data-theme="paper"] .coach-tools-btn[aria-expanded="true"] {
 .coach-tools-panel {
   display: none; position: absolute; top: calc(100% + 8px); left: 50%;
   transform: translateX(-50%);
-  width: 320px; max-height: calc(100vh - 110px); overflow: auto;
+  width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 110px); overflow: auto;
   padding: var(--space-5);
   background: var(--panel); border: 1px solid var(--border);
   border-radius: 16px;
