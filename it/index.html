@@ -126,8 +126,8 @@ try {
 </script>
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Outfit:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/landing.css?v=17">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/landing.css?v=45">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -146,6 +146,10 @@ try {
 <div id="landing-gate" class="landing-gate">
   <!-- The turf. One SVG, built by scripts/build-hero-pitch.py; see the
        FULL-BLEED HERO block in landing.css for how it is placed. -->
+  <!-- The page's own light. Four soft colour fields over the near black, held
+       still while the sections scroll past them. It sits under the turf, so
+       the hero is unchanged and the wash only shows from the stats band down. -->
+  <div class="landing-mesh" aria-hidden="true"></div>
   <div class="landing-pitch" aria-hidden="true">
     <img src="/images/hero-pitch.svg?v=1" alt="" width="1600" height="900" fetchpriority="high">
   </div>
@@ -168,81 +172,215 @@ try {
   </div>
 
 
-  <!-- ── Social proof, above the fold ──
-       Rating · coaches · live review carousel. Numbers hydrate from
-       data/trust.json then the live Firestore doc — never hardcode them. -->
-  <!-- Under the hero: the product on the left, the proof of it on the
-       right. One row, so the two read as a single answer to the
-       drawing above rather than two unrelated bands. -->
-  <div class="landing-below">
-  <section class="landing-actual">
-    <div class="landing-right">
-      <div class="landing-glow"></div>
-      <div class="hero-frame">
-        <!-- Bloom: a blurred, saturated echo of the shot. On a #111 background
-             a black shadow is invisible, so elevation comes from light
-             spilling out rather than shadow going down. -->
-        <div class="hero-ambient is-active" style="background-image:url(/images/tactica-pitch.webp?v=2)"></div>
-        <div class="landing-mockup">
-          <div class="hero-slide is-active">
-            <img src="/images/tactica-pitch.webp?v=2" class="landing-shot"
-                 width="1720" height="1180" fetchpriority="high" decoding="async"
-                 alt="A Táctica tactical board: PSG against Atlético with pressing zones, a passing lane and a marked run">
-          </div>
-        </div>
+  <!-- ── 2. The proof ──
+       The rating and the coach count stacked in one column, the reviews in the
+       other. The numbers hydrate from data/trust.json and then from the live
+       Firestore doc, so never hardcode them. The band sits below the hero now,
+       so the count-up waits for it to scroll into view. -->
+  <section class="landing-proof" id="landing-stats">
+   <span class="proof-pill" data-i18n="landing.trustedBy">Trusted by coaches around the world</span>
+   <div class="proof-card">
+    <div class="lstat">
+      <div class="lstat-label" data-i18n="landing.ratingLabel">valutazione media</div>
+      <div class="lstat-num"><span id="hero-rating" data-count="4.82" data-decimals="2">4.82</span><span class="lstat-star">★</span></div>
+      <div class="lstat-sub"><span id="hero-reviews">74</span> <span data-i18n="landing.reviewsWord">recensioni</span></div>
+    </div>
+    <div class="lstat">
+      <div class="lstat-label" data-i18n="landing.coachesLabel">allenatori su Táctica</div>
+      <div class="lstat-num"><span id="hero-coaches" data-count="2000" data-prefix="+">+2000</span></div>
+    </div>
+    <div class="lstat">
+      <div class="lstat-label" data-i18n="landing.countriesLabel">countries</div>
+      <div class="lstat-num"><span id="hero-countries" data-count="111">111</span></div>
+    </div>
+   </div>
+
+  </section>
+
+
+
+
+  <!-- ── 3, 4, 5. What it does ──
+       One section per tool, alternating sides down the page. Each is the same
+       two columns: what it is in words, and the app's own output beside it.
+       The lean on the picture flips with the layout, so it always leans into
+       the words rather than away from them. -->
+  <section class="landing-feature" id="board" data-reveal>
+    <div class="feature-words">
+      <h2 class="feature-title" data-i18n="landing.boardTitle">Tactical Board</h2>
+      <p class="feature-lead" data-i18n="landing.boardLead">Set up any formation on any pitch, with real kits, badges and squads, then draw the play straight over it.</p>
+      <ul class="feature-list">
+      <li class="feature-item">
+        <svg class="feature-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4L15.4 6.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="feature-copy">
+          <strong class="feature-head" data-i18n="landing.board1t">Plays that move</strong>
+          <span class="feature-body" data-i18n="landing.board1d">Animate a run or a press, then send it out as a GIF or a video.</span>
+        </span>
+      </li>
+      <li class="feature-item">
+        <svg class="feature-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4L15.4 6.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="feature-copy">
+          <strong class="feature-head" data-i18n="landing.board2t">Share it in one tap</strong>
+          <span class="feature-body" data-i18n="landing.board2d">A link or an image your staff and players can open on any phone.</span>
+        </span>
+      </li>
+      </ul>
+      <a class="feature-cta" href="/app/?auth=signup&amp;lang=it" data-i18n="landing.boardCta">Open the board<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.6L15.4 10 11 14.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="feature-figure">
+      <div class="hero-ambient is-active" style="background-image:url(/images/tactica-pitch.webp?v=2)"></div>
+      <div class="landing-mockup">
+        <img src="/images/tactica-pitch.webp?v=2" class="landing-shot" loading="lazy" decoding="async" alt="A Táctica tactical board: PSG against Atlético with pressing zones, a passing lane and a marked run">
       </div>
     </div>
   </section>
-  <section class="landing-proof" id="landing-stats">
-   <div class="proof-card">
-    <div class="lstat">
-      <div class="lstat-num"><span id="hero-rating" data-count="4.96" data-decimals="2">4.96</span><span class="lstat-star">★</span></div>
-      <div class="lstat-label"><span data-i18n="landing.ratingLabel">valutazione media</span> · <span id="hero-reviews">24</span> <span data-i18n="landing.reviewsWord">recensioni</span></div>
-    </div>
-    <div class="lstat">
-      <div class="lstat-num"><span id="hero-coaches" data-count="600" data-prefix="+">+600</span></div>
-      <div class="lstat-label" data-i18n="landing.coachesLabel">allenatori su Táctica</div>
-    </div>
-   </div>
 
-   <!-- Reviews, in a card of their own. Edit them here; the script at the foot
-        of the page drives the swipe and builds the dots from whatever is in
-        this track, so adding a fifth needs no other change. -->
-   <div class="reviews-card">
-     <div class="rev-viewport">
-       <div class="rev-track" id="rev-track">
-         <figure class="rev">
-           <div class="rev-stars" aria-label="4 out of 5">★★★★☆</div>
-           <blockquote class="rev-quote">"I use Táctica to analyse teams and share my analysis on social media — very visual, with loads of teams and national sides."</blockquote>
-           <figcaption class="rev-who">Aitor V.</figcaption>
-         </figure>
-         <figure class="rev">
-           <div class="rev-stars" aria-label="5 out of 5">★★★★★</div>
-           <blockquote class="rev-quote">"Excellent — thank you so much."</blockquote>
-           <figcaption class="rev-who">Roberto P.</figcaption>
-         </figure>
-         <figure class="rev">
-           <div class="rev-stars" aria-label="5 out of 5">★★★★★</div>
-           <blockquote class="rev-quote">"Really useful for designing tactics."</blockquote>
-           <figcaption class="rev-who">Oscar</figcaption>
-         </figure>
-         <figure class="rev">
-           <div class="rev-stars" aria-label="5 out of 5">★★★★★</div>
-           <blockquote class="rev-quote">"Amazing!"</blockquote>
-           <figcaption class="rev-who">Django L.</figcaption>
-         </figure>
-       </div>
-     </div>
-     <div class="rev-dots" id="rev-dots"></div>
-   </div>
+  <section class="landing-feature is-flipped" id="analysis" data-reveal>
+    <div class="feature-words">
+      <h2 class="feature-title" data-i18n="landing.analysisTitle">Image Analysis</h2>
+      <p class="feature-lead" data-i18n="landing.analysisLead">Drop in a screenshot from any match and work on top of it: lines, zones, distances and the players who matter.</p>
+      <ul class="feature-list">
+      <li class="feature-item">
+        <svg class="feature-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4L15.4 6.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="feature-copy">
+          <strong class="feature-head" data-i18n="landing.analysis1t">Your own matches</strong>
+          <span class="feature-body" data-i18n="landing.analysis1d">Not a template pitch. The frame you actually watched, marked up.</span>
+        </span>
+      </li>
+      <li class="feature-item">
+        <svg class="feature-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4L15.4 6.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="feature-copy">
+          <strong class="feature-head" data-i18n="landing.analysis2t">Ready to post</strong>
+          <span class="feature-body" data-i18n="landing.analysis2d">Export the analysed frame and it is ready for your staff or your feed.</span>
+        </span>
+      </li>
+      </ul>
+      <a class="feature-cta" href="/app/?auth=signup&amp;lang=it" data-i18n="landing.analysisCta">Analyse your own match<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.6L15.4 10 11 14.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="feature-figure">
+      <div class="hero-ambient is-active" style="background-image:url(/images/tactica-analysis-hero.webp?v=2)"></div>
+      <div class="landing-mockup">
+        <img src="/images/tactica-analysis-hero.webp?v=2" class="landing-shot" loading="lazy" decoding="async" alt="A match photo analysed in Táctica: defensive line, passing lanes and a highlighted player with top speed">
+      </div>
+    </div>
   </section>
-  </div>
 
-  <!-- The bio and the second shot share a row. The board above says what the
-       tool does; this says who stands behind it, and shows the other half of
-       the product while it does. h2 rather than a second h1: the page already
-       has one on the hero. -->
-  <section class="landing-bio" id="about">
+  <section class="landing-feature" id="drills" data-reveal>
+    <div class="feature-words">
+      <h2 class="feature-title" data-i18n="landing.drillsTitle">Drill Creator</h2>
+      <p class="feature-lead" data-i18n="landing.drillsLead">Lay a drill out on the pitch yourself, or tell the Rondo Creator the numbers and let it build one for you.</p>
+      <ul class="feature-list">
+      <li class="feature-item">
+        <svg class="feature-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4L15.4 6.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="feature-copy">
+          <strong class="feature-head" data-i18n="landing.drills1t">A session in minutes</strong>
+          <span class="feature-body" data-i18n="landing.drills1d">Chain drills from warm up to cool down, with objectives and player counts.</span>
+        </span>
+      </li>
+      <li class="feature-item">
+        <svg class="feature-tick" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4L15.4 6.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="feature-copy">
+          <strong class="feature-head" data-i18n="landing.drills2t">Saved to your library</strong>
+          <span class="feature-body" data-i18n="landing.drills2d">Every drill stays in your account, ready for the next session.</span>
+        </span>
+      </li>
+      </ul>
+      <a class="feature-cta" href="/app/?auth=signup&amp;lang=it" data-i18n="landing.drillsCta">Build a drill<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.6L15.4 10 11 14.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="feature-figure">
+      <div class="hero-ambient is-active" style="background-image:url(/images/tactica-drill-still.svg?v=1)"></div>
+      <div class="landing-mockup">
+        <img src="/images/tactica-drill.svg?v=1" class="landing-shot" loading="lazy" decoding="async" alt="Loco con Progresión, a drill built in Táctica, playing: nine players and the ball moving through the session's eight steps">
+      </div>
+    </div>
+  </section>
+
+  <!-- ── What coaches say ──
+       Real reviews left inside Táctica. The names are the coaches' own, the
+       words are theirs verbatim and the star counts are honest, so none of
+       this gets rewritten to read better. The summary on the left is the
+       whole set of 74; the list on the right is the ones that came with
+       words, which is a small minority of them. Adding one needs an <li>
+       here and nothing else. -->
+  <section class="landing-voices" id="voices" data-reveal>
+    <div class="voices-summary">
+      <h2 class="voices-title"><span class="voices-avg" dir="ltr"><span id="voices-rating">4.82</span>/5</span></h2>
+      <p class="voices-sub"><span id="voices-count">74</span> <span data-i18n="landing.reviewsWord">recensioni</span></p>
+      <!-- How the 74 break down. Bars are a share of the total, so the 5 star
+           row reads as most of the page and the thin ones stay thin: a bar
+           scaled to the tallest would flatter the low scores. Widths and
+           counts are both rewritten from the stats doc, and what is baked in
+           here is the reading at build time, the same contract as the
+           numbers above. -->
+      <ul class="voices-bars" aria-hidden="true">
+      <li class="vbar">
+        <span class="vbar-stars" aria-hidden="true">★★★★★</span>
+        <span class="vbar-track"><span class="vbar-fill" data-star="5" style="width:89.2%"></span></span>
+        <span class="vbar-n" data-starcount="5">66</span>
+      </li>
+      <li class="vbar">
+        <span class="vbar-stars" aria-hidden="true">★★★★☆</span>
+        <span class="vbar-track"><span class="vbar-fill" data-star="4" style="width:6.8%"></span></span>
+        <span class="vbar-n" data-starcount="4">5</span>
+      </li>
+      <li class="vbar">
+        <span class="vbar-stars" aria-hidden="true">★★★☆☆</span>
+        <span class="vbar-track"><span class="vbar-fill" data-star="3" style="width:2.7%"></span></span>
+        <span class="vbar-n" data-starcount="3">2</span>
+      </li>
+      <li class="vbar">
+        <span class="vbar-stars" aria-hidden="true">★★☆☆☆</span>
+        <span class="vbar-track"></span>
+        <span class="vbar-n" data-starcount="2">0</span>
+      </li>
+      <li class="vbar">
+        <span class="vbar-stars" aria-hidden="true">★☆☆☆☆</span>
+        <span class="vbar-track"><span class="vbar-fill" data-star="1" style="width:1.4%"></span></span>
+        <span class="vbar-n" data-starcount="1">1</span>
+      </li>
+      </ul>
+    </div>
+    <ol class="voices-list">
+      <li class="vrev">
+        <div class="vrev-meta">
+          <p class="vrev-score" dir="ltr"><strong>4</strong><span>/5</span></p>
+          <p class="vrev-stars" aria-label="4 out of 5">★★★★☆</p>
+          <p class="vrev-name">Aitor V.</p>
+        </div>
+        <blockquote class="vrev-text">"I use Táctica to analyse teams and share my analysis on social media — very visual, with loads of teams and national sides."</blockquote>
+      </li>
+      <li class="vrev">
+        <div class="vrev-meta">
+          <p class="vrev-score" dir="ltr"><strong>5</strong><span>/5</span></p>
+          <p class="vrev-stars" aria-label="5 out of 5">★★★★★</p>
+          <p class="vrev-name">Roberto P.</p>
+        </div>
+        <blockquote class="vrev-text">"Excellent — thank you so much."</blockquote>
+      </li>
+      <li class="vrev">
+        <div class="vrev-meta">
+          <p class="vrev-score" dir="ltr"><strong>5</strong><span>/5</span></p>
+          <p class="vrev-stars" aria-label="5 out of 5">★★★★★</p>
+          <p class="vrev-name">Oscar</p>
+        </div>
+        <blockquote class="vrev-text">"Really useful for designing tactics."</blockquote>
+      </li>
+      <li class="vrev">
+        <div class="vrev-meta">
+          <p class="vrev-score" dir="ltr"><strong>5</strong><span>/5</span></p>
+          <p class="vrev-stars" aria-label="5 out of 5">★★★★★</p>
+          <p class="vrev-name">Django L.</p>
+        </div>
+        <blockquote class="vrev-text">"Amazing!"</blockquote>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ── 6. About me ──
+       Centred, with no picture: the three sections above have just shown the
+       product three times, and the page closes the way it opened. h2 rather
+       than a second h1, the hero already has one. -->
+  <section class="landing-bio" id="about" data-reveal>
     <div class="bio-words">
       <h2 class="bio-name">Hello! I'm Julián Genoud</h2>
       <p class="bio-lead">Working at Meta. Before that, Tactical Analyst at Real Madrid, and Google.</p>
@@ -250,14 +388,6 @@ try {
       <div class="bio-actions">
         <a class="landing-btn landing-btn-primary" href="/app/?auth=signup&amp;lang=it" data-i18n="landing.getStarted">Inizia</a>
         <a class="bio-handle" href="https://twitter.com/juliangenoud" target="_blank" rel="noopener noreferrer">@juliangenoud</a>
-      </div>
-    </div>
-    <div class="bio-figure">
-      <div class="hero-ambient is-active" style="background-image:url(/images/tactica-analysis-hero.webp?v=2)"></div>
-      <div class="landing-mockup">
-        <img src="/images/tactica-analysis-hero.webp?v=2" class="landing-shot"
-             width="1600" height="897" loading="lazy" decoding="async"
-             alt="A match photo analysed in Táctica: defensive line, passing lanes and a highlighted player with top speed">
       </div>
     </div>
   </section>
@@ -302,15 +432,60 @@ try {
     };
     setCoaches(document.getElementById('hero-coaches'));
     setRating(document.getElementById('hero-rating'));
-    // Review count rides in the rating's label, so it's set as plain text (no
-    // data-count) — it shouldn't count up inside a sentence.
+    // Countries sits where the review count used to. Same shape as coaches:
+    // whatever the stats doc carries, counted up to.
+    var hc = document.getElementById('hero-countries');
+    if (hc && d.countries != null) {
+      hc.setAttribute('data-count', String(d.countries));
+      hc.textContent = String(d.countries);
+    }
+    // The review count sits under the rating as plain text, not a stat of its
+    // own, so it is written straight in rather than counted up.
     var hr = document.getElementById('hero-reviews');
     if (hr && d.reviews != null) hr.textContent = String(d.reviews);
+
+    /* The reviews section repeats the same two numbers in its heading, and
+       breaks the total down by star. Written straight in rather than counted
+       up: the heading is a sentence, and a sentence whose numbers are still
+       climbing is unreadable. */
+    var vr = document.getElementById('voices-rating');
+    if (vr && d.rating != null) vr.textContent = String(d.rating);
+    var vc = document.getElementById('voices-count');
+    if (vc && d.reviews != null) vc.textContent = String(d.reviews);
+
+    /* Star breakdown. Only drawn when the stats doc carries one: a bar chart
+       is a claim about the spread, and guessing it from the average would be
+       inventing the one thing it exists to show. Absent, the markup keeps
+       whatever was baked in at build time. */
+    var rc = d.ratingCounts;
+    if (rc) {
+      var tot = 0, k;
+      for (k = 1; k <= 5; k++) tot += Number(rc[k] || rc[String(k)] || 0);
+      if (tot > 0) {
+        for (k = 1; k <= 5; k++) {
+          var n = Number(rc[k] || rc[String(k)] || 0);
+          var num = document.querySelector('.vbar-n[data-starcount="' + k + '"]');
+          if (num) num.textContent = String(n);
+          var track = num && num.parentNode.querySelector('.vbar-track');
+          if (!track) continue;
+          var fill = track.querySelector('.vbar-fill');
+          if (!n) { if (fill) track.removeChild(fill); continue; }
+          if (!fill) {
+            fill = document.createElement('span');
+            fill.className = 'vbar-fill';
+            track.appendChild(fill);
+          }
+          fill.setAttribute('data-star', String(k));
+          fill.style.width = (Math.round(n * 1000 / tot) / 10) + '%';
+        }
+      }
+    }
   };
-  // Hero stat row: reveal + count-up. Runs on LOAD — it sits above the fold, so
-  // the band's scroll trigger would never fire and the numbers would stay
-  // invisible. Waits for the hydration below so it counts to the real values
-  // rather than animating the fallbacks and then snapping.
+  // Proof band: reveal + count-up. The band sits BELOW the hero now, so it
+  // runs on scroll rather than on load. Two gates, and it needs both: the band
+  // has to be on screen, and the hydration below has to have settled, so it
+  // counts to the real values rather than animating the fallbacks and then
+  // snapping to the live ones.
   (function () {
     var row = document.getElementById('landing-stats');
     if (!row) return;
@@ -335,17 +510,41 @@ try {
       }
       requestAnimationFrame(tick);
     }
-    window.__startHeroStats = function () {
-      if (started) return;
+    var hydrated = false, onScreen = false;
+    function run() {
+      if (started || !hydrated || !onScreen) return;
       started = true;
       row.classList.add('in');
       if (reduce) return;                     // values are already correct in the DOM
       Array.prototype.forEach.call(row.querySelectorAll('[data-count]'), function (c, i) {
         window.setTimeout(function () { countUp(c); }, 90 * i + 240);
       });
-    };
-    // Safety net: reveal even if the hydration fetch never settles.
-    window.setTimeout(function () { window.__startHeroStats(); }, 1500);
+    }
+    // Kept under its old name: the hydration chain below calls it, and it now
+    // means "the numbers are final", not "start now".
+    window.__startHeroStats = function () { hydrated = true; run(); };
+
+    // A plain scroll listener, not an IntersectionObserver: the gate is a
+    // fixed element that scrolls its own contents, and an observer rooted on
+    // it has proved unreliable here.
+    var gate = document.getElementById('landing-gate');
+    function look() {
+      if (onScreen) return;
+      var r = row.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.88 && r.bottom > 0) {
+        onScreen = true;
+        if (gate) gate.removeEventListener('scroll', look);
+        window.removeEventListener('scroll', look);
+        window.removeEventListener('resize', look);
+        run();
+      }
+    }
+    if (gate) gate.addEventListener('scroll', look, { passive: true });
+    window.addEventListener('scroll', look, { passive: true });
+    window.addEventListener('resize', look);
+    look();                                   // in case it is already in view
+    // Safety net: treat the numbers as final even if the fetch never settles.
+    window.setTimeout(function () { hydrated = true; run(); }, 1500);
   })();
 
   (function () {
@@ -373,85 +572,62 @@ try {
                : x.integerValue !== undefined ? Number(x.integerValue)
                : undefined;
         };
-        window.__applyTrustStats({ coaches: v('coaches'), rating: v('rating'), reviews: v('reviews') });
+        // ratingCounts arrives as a Firestore map: { mapValue: { fields: { "5":
+        // { integerValue: "66" }, ... } } }. Unwrapped to a plain object here
+        // so the applier sees the same shape trust.json gives it.
+        var counts = null;
+        if (f.ratingCounts && f.ratingCounts.mapValue && f.ratingCounts.mapValue.fields) {
+          var mf = f.ratingCounts.mapValue.fields;
+          counts = {};
+          for (var k in mf) {
+            if (!Object.prototype.hasOwnProperty.call(mf, k)) continue;
+            var cell = mf[k];
+            counts[k] = Number(cell.integerValue !== undefined ? cell.integerValue : cell.stringValue);
+          }
+        }
+        window.__applyTrustStats({ coaches: v('coaches'), rating: v('rating'), countries: v('countries'), reviews: v('reviews'), ratingCounts: counts });
       })
       .catch(function () {});   // static seed already applied — nothing to do
   })();
 
-  /* Reviews: one at a time, moving sideways. It advances on its own, and a
-     drag or a swipe takes it the rest of the way. The dots are built from the
-     cards in the markup rather than written out twice. */
+
+
+  /* Each section fades up the first time it reaches the screen. The hiding is
+     keyed off a class this script adds, so a page whose JS never runs shows
+     everything rather than nothing. A scroll listener, not an
+     IntersectionObserver: the gate is a fixed element scrolling its own
+     contents, and an observer rooted on it has proved unreliable here. */
   (function () {
-    var track = document.getElementById('rev-track');
-    var dotsBox = document.getElementById('rev-dots');
-    if (!track || !dotsBox) return;
-    var cards = track.querySelectorAll('.rev');
-    if (cards.length < 2) return;
-
-    var i = 0, timer = null, dots = [];
+    var gate = document.getElementById('landing-gate');
+    var items = [].slice.call(document.querySelectorAll('[data-reveal]'));
+    if (!items.length) return;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    /* In Arabic the flex row is laid out from the right, so card 2 sits to the
-       LEFT of card 1 and the track has to travel the other way to reach it.
-       One sign, used by both the jump and the swipe, rather than two mirrored
-       code paths that can drift apart. */
-    var rtl = getComputedStyle(document.documentElement).direction === 'rtl';
-    var dir = rtl ? 1 : -1;
+    if (reduce) return;                       // leave them as they are
+    (gate || document.documentElement).classList.add('reveal-on');
 
-    for (var k = 0; k < cards.length; k++) (function (k) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'rev-dot';
-      b.setAttribute('aria-label', 'Review ' + (k + 1) + ' of ' + cards.length);
-      b.addEventListener('click', function () { go(k); start(); });
-      dotsBox.appendChild(b);
-      dots.push(b);
-    })(k);
-
-    function go(n) {
-      i = (n + cards.length) % cards.length;
-      track.style.transform = 'translateX(' + (dir * i * 100) + '%)';
-      for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('is-active', k === i);
+    function look() {
+      for (var k = items.length - 1; k >= 0; k--) {
+        var r = items[k].getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.86 && r.bottom > 0) {
+          items[k].classList.add('is-in');
+          items.splice(k, 1);
+        }
+      }
+      if (!items.length) {
+        if (gate) gate.removeEventListener('scroll', look);
+        window.removeEventListener('scroll', look);
+        window.removeEventListener('resize', look);
+      }
     }
-    function stop()  { if (timer) { clearInterval(timer); timer = null; } }
-    function start() { if (reduce) return; stop(); timer = setInterval(function () { go(i + 1); }, 5000); }
-
-    /* Drag and swipe are the same gesture here: pointer events cover mouse,
-       touch and pen, so there is no second touch path to keep in step. */
-    var x0 = null, dx = 0, w = 0;
-    track.addEventListener('pointerdown', function (e) {
-      x0 = e.clientX; dx = 0; w = track.clientWidth || 1;
-      track.classList.add('is-dragging');
-      if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
-      stop();
-    });
-    track.addEventListener('pointermove', function (e) {
-      if (x0 === null) return;
-      dx = e.clientX - x0;
-      track.style.transform = 'translateX(calc(' + (dir * i * 100) + '% + ' + dx + 'px))';
-    });
-    function release() {
-      if (x0 === null) return;
-      track.classList.remove('is-dragging');
-      /* A fifth of the card, or 40px on a narrow one, counts as a swipe.
-         Anything shorter snaps back rather than counting as a half-decision. */
-      if (Math.abs(dx) > Math.max(40, w * 0.2)) go(dx * dir > 0 ? i + 1 : i - 1);
-      else go(i);
-      x0 = null; dx = 0;
-      start();
-    }
-    track.addEventListener('pointerup', release);
-    track.addEventListener('pointercancel', release);
-    track.addEventListener('dragstart', function (e) { e.preventDefault(); });
-
-    var card = track.closest ? track.closest('.reviews-card') : null;
-    if (card) {
-      card.addEventListener('mouseenter', stop);
-      card.addEventListener('mouseleave', start);
-    }
-    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
-
-    go(0);
-    start();
+    if (gate) gate.addEventListener('scroll', look, { passive: true });
+    window.addEventListener('scroll', look, { passive: true });
+    window.addEventListener('resize', look);
+    look();
+    /* Safety net: never leave a section invisible because a scroll event was
+       missed or the page was restored mid-way down. */
+    window.setTimeout(function () {
+      while (items.length) items.pop().classList.add('is-in');
+    }, 4000);
   })();
 
 </script>

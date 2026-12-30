@@ -53,7 +53,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  font-family: 'Google Sans', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   background: var(--bg); color: var(--text);
   height: 100vh; display: flex; overflow: hidden; user-select: none;
 }
@@ -301,7 +301,7 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
   position: fixed; display: none;
   padding: 5px 9px;
   background: #0b0b0b; color: #fff;
-  font-family: 'Google Sans', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 11px; font-weight: 500; letter-spacing: 0.01em;
   border-radius: 6px;
   border: 1px solid rgba(255,255,255,0.08);
@@ -421,7 +421,7 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
   display: flex; align-items: center; justify-content: center; gap: var(--space-2);
   padding-top: var(--space-3);
   border-top: 1px solid var(--border);
-  font-family: 'Google Sans', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 12px; color: var(--text-muted);
   cursor: pointer; user-select: none;
   transition: color 0.15s;
@@ -438,7 +438,7 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
   border-radius: 16px; padding: var(--space-8) var(--space-6) var(--space-6); width: 340px;
   text-align: center; position: relative;
   box-shadow: 0 24px 80px rgba(0,0,0,0.6);
-  font-family: 'Google Sans', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   animation: reviewSlideIn 0.35s ease-out;
 }
 @keyframes reviewSlideIn {
@@ -475,14 +475,14 @@ body:not(.mobile-layout) .rondos-brand { display: none; }
   width: 100%; margin-top: 8px; padding: 6px 0;
   border: 1px solid var(--border); border-radius: var(--radius-sm);
   background: transparent; color: var(--text-dim);
-  font-family: 'Google Sans', system-ui, sans-serif; font-size: 12px; font-weight: 500;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 12px; font-weight: 500;
   cursor: pointer; transition: all 0.15s;
 }
 /* ── Pitch Switch Rows (checkbox toggles) ── */
 .pitch-switch-row {
   display: flex; align-items: center; gap: 10px;
   padding: 6px 0; cursor: pointer;
-  font-family: 'Google Sans', system-ui, sans-serif; font-size: 12px; color: var(--text-muted);
+  font-family: 'Inter', system-ui, sans-serif; font-size: 12px; color: var(--text-muted);
 }
 /* ── Pitch Color Dots ── */
 .pitch-color-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -533,7 +533,7 @@ body.tool-net-zone #pitch-svg { cursor: crosshair; }
   background: rgba(15,15,15,0.85); backdrop-filter: blur(12px);
   border: 1px solid rgba(216,255,60,0.4);
   color: #d8ff3c;
-  font-family: 'Google Sans', system-ui, sans-serif; font-size: 12px; font-weight: 600;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 12px; font-weight: 600;
   cursor: pointer; transition: all 0.15s;
   white-space: nowrap; flex-shrink: 0;
 }
@@ -549,7 +549,7 @@ body.tool-net-zone #pitch-svg { cursor: crosshair; }
   background: var(--panel2); border: 1px solid var(--border);
   color: var(--text-muted); cursor: pointer;
   display: flex; align-items: center; gap: var(--space-1);
-  font-family: 'Google Sans', system-ui, sans-serif; font-size: 12px; font-weight: 600;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 12px; font-weight: 600;
   letter-spacing: 0.3px;
   transition: all 0.2s; box-shadow: 0 2px 12px rgba(0,0,0,0.3);
 }
@@ -880,7 +880,7 @@ body.image-mode #pitch-wrap::-webkit-scrollbar-thumb:hover { background: rgba(25
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 24px;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  font-family: 'Google Sans', system-ui, sans-serif; font-size: 12.5px;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 12.5px;
   color: rgba(255,255,255,0.92);
   box-shadow: 0 8px 28px rgba(0,0,0,0.45);
   backdrop-filter: blur(6px);
@@ -1038,7 +1038,7 @@ body.shared-view #pitch-wrap {
 .folder-empty {
   grid-column: 1 / -1;
   text-align: center; padding: 20px;
-  font-family: 'Google Sans', system-ui, sans-serif; font-size: 12px;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 12px;
   color: var(--text-dim);
   border: 1.5px dashed var(--border); border-radius: 8px;
 }
@@ -1047,7 +1047,7 @@ body.shared-view #pitch-wrap {
   position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
   padding: var(--space-2) var(--space-6); border-radius: 8px;
   background: var(--panel2); border: 1px solid var(--accent);
-  color: var(--accent); font-family: 'Google Sans', system-ui, sans-serif;
+  color: var(--accent); font-family: 'Inter', system-ui, sans-serif;
   font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
   z-index: 700; opacity: 0; pointer-events: none;
   transition: opacity 0.25s, transform 0.25s;
@@ -1112,7 +1112,7 @@ body.shared-view #pitch-wrap {
   display: flex; align-items: center; justify-content: space-between;
 }
 .landing-logo {
-  font-family: 'Google Sans', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 21px; font-weight: 700;
   letter-spacing: 2.5px; text-transform: uppercase;
   color: var(--accent);
@@ -1139,7 +1139,7 @@ html.santa .santa-hat {
 
 .landing-nav { display: flex; align-items: center; gap: 28px; }
 .landing-nav a, .landing-nav button {
-  font-family: 'Google Sans', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 13.5px; font-weight: 600;
   color: rgba(255,255,255,0.55); text-decoration: none;
   background: none; border: none; padding: 0; cursor: pointer;
@@ -1171,25 +1171,24 @@ html.santa .santa-hat {
 }
 .landing-logo, .landing-nav a, .landing-nav button { white-space: nowrap; }
 /* Headline */
-/* The one place that is not Google Sans. Everything else on the site is, but
-   Google Sans stops at 700 and this line wants the weight only Outfit 900
-   gives it. The second line has to name its family back, or it would inherit
-   Outfit, which has no italic, and the browser would slant it by hand. */
+/* The display face, set with the rest of them at the foot of this file. The
+   second line names its family as well, so its italic comes from the font
+   rather than from the browser slanting the roman by hand. */
 .landing-headline {
-  font-family: 'Outfit', sans-serif;
-  font-size: clamp(38px, 4.5vw, 67px); font-weight: 900;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(38px, 4.5vw, 67px); font-weight: 700;
   color: var(--text); line-height: 1.05;
   letter-spacing: -2px;
   margin-bottom: clamp(16px, 2.2vh, 28px);
 }
 .landing-headline-alt {
-  font-family: 'Google Sans', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-weight: 700; font-style: italic;
   color: var(--accent);
   letter-spacing: -1.5px;
 }
 .landing-sub {
-  font-family: 'Google Sans', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(15px, 1.15vw, 18px); font-weight: 400;
   color: var(--text-muted); margin-bottom: clamp(28px, 4vh, 48px);
   line-height: 1.65; max-width: 30em;
@@ -1202,7 +1201,7 @@ html.santa .santa-hat {
   display: inline-flex; align-items: center; justify-content: center;
   text-decoration: none;            /* these are <a> now, not <button> */
   padding: var(--space-4) var(--space-8); border-radius: 24px;
-  font-family: 'Google Sans', system-ui, sans-serif; font-size: 14px; font-weight: 700;
+  font-family: 'Inter', system-ui, sans-serif; font-size: 14px; font-weight: 700;
   cursor: pointer; transition: all 0.15s;
   letter-spacing: 0.3px;
 }
@@ -1249,7 +1248,7 @@ html.santa .santa-hat {
 .lstat + .lstat { border-left: 1px solid rgba(255,255,255,0.09); }
 .lstat-num {
   display: flex; align-items: center; gap: var(--space-1);
-  font-family: 'Google Sans', system-ui, sans-serif; font-weight: 700;
+  font-family: 'Inter', system-ui, sans-serif; font-weight: 700;
   font-size: 44px; line-height: 1.02; color: var(--text); letter-spacing: -1.6px;
   font-variant-numeric: tabular-nums;
 }
@@ -1578,7 +1577,7 @@ html.santa .santa-hat {
     linear-gradient(260deg, rgba(17,17,17,.97) 0%, rgba(17,17,17,.90) 26%, rgba(17,17,17,.42) 50%, rgba(17,17,17,0) 74%),
     linear-gradient(to bottom, rgba(17,17,17,.70) 0%, rgba(17,17,17,0) 22%, rgba(17,17,17,0) 52%, rgba(17,17,17,.97) 100%);
 }
-.landing-header, .landing-split, .landing-actual, .landing-proof,
+.landing-header, .landing-split, .landing-feature, .landing-proof,
 .landing-bio, .landing-legal { position: relative; z-index: 1; }
 
 .landing-split {
@@ -1593,37 +1592,6 @@ html.santa .santa-hat {
 .landing-headline { font-size: clamp(42px, 5.6vw, 84px); line-height: .98; }
 .landing-sub { max-width: 34ch; }
 
-/* Under the hero, one row: the product on the left, the proof of it on the
-   right. The drawing above sells the idea; these two together are what it
-   has to answer to, so they share a row rather than stacking as two bands. */
-.landing-below {
-  width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
-  box-sizing: border-box; position: relative; z-index: 1;
-  padding: clamp(64px, 10vh, 132px) clamp(24px, 5vw, 92px) clamp(40px, 5vh, 72px);
-  display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  gap: clamp(26px, 3.2vw, 48px); align-items: center;
-}
-.landing-actual, .landing-below .landing-proof {
-  width: 100%; max-width: none; margin: 0; padding: 0;
-}
-.landing-actual .landing-right { width: 100%; }
-.landing-actual .landing-glow { display: none; }
-.landing-actual .hero-ambient { filter: blur(30px) saturate(2); }
-/* The hero's board leans AND steps toward the gutter. In a column there is no
-   gutter to step into, so the lean stays and the step goes. */
-.landing-below .hero-frame {
-  max-width: none; width: 100%;
-  transform: rotateX(4deg) rotateY(9deg) rotate(-3.6deg);
-}
-[dir="rtl"] .landing-below .hero-frame {
-  transform: rotateX(4deg) rotateY(-9deg) rotate(3.6deg);
-}
-/* Half the width cannot hold three stats in a row. The reviews moved out to a
-   card of their own, so what is left is the rating and the coach count, side
-   by side. */
-.landing-below .proof-card { grid-template-columns: auto auto; gap: 14px 0; padding: 16px 18px; }
-.landing-below .lstat { padding: 0 18px; }
-.landing-below .lstat:first-child { padding-left: 6px; }
 /* A landscape pitch cannot sit BEHIND text on a portrait phone: the copy lands
    on top of players and stops being readable. So on a phone the turf drops to
    the lower half of the first screen and the words keep the top, on black. */
@@ -1642,14 +1610,6 @@ html.santa .santa-hat {
     background: linear-gradient(to bottom, #111111 0%, rgba(17,17,17,.46) 26%,
       rgba(17,17,17,.22) 58%, rgba(17,17,17,.90) 100%);
   }
-  /* minmax(0,...) rather than 1fr: a bare 1fr will not shrink below its
-     content's minimum, and the stats card's labels were pushing the whole
-     column wider than the phone. */
-  .landing-below { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 26px 24px 20px; }
-  .landing-below .proof-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .landing-below .lstat { padding: 0 12px; }
-  .landing-below .lstat:first-child { padding-left: 4px; }
-  .landing-actual .landing-right { width: min(380px, 86vw); margin: 0 auto; }
 }
 
 /* The wordmark and the headline start on the same line. The hero went
@@ -1667,54 +1627,6 @@ html.santa .santa-hat {
 .hero-ambient { transition: opacity 0.45s ease; }
 @media (prefers-reduced-motion: reduce) {
   .hero-slide, .hero-ambient { transition: none; }
-}
-
-/* ---- Reviews, with the room they were short of ----------------------------
-   They were a 118px window with four cards crawling upward behind it: a lot
-   of motion for something a coach is trying to read, and never more than a
-   line and a half of any one review. One at a time now, the width of the
-   column, moving sideways on a swipe or on their own. */
-.reviews-card {
-  margin-top: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.038);
-  padding: 20px 22px 14px;
-  box-sizing: border-box;
-}
-.rev-viewport { overflow: hidden; }
-.rev-track {
-  display: flex; min-width: 0;
-  transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
-  will-change: transform;
-  /* Horizontal drags are the carousel's; vertical ones stay the page's, so a
-     thumb travelling down the page never gets caught by the reviews. */
-  touch-action: pan-y;
-  cursor: grab;
-}
-.rev-track.is-dragging { transition: none; cursor: grabbing; }
-.rev {
-  flex: 0 0 100%; min-width: 0; margin: 0;
-  user-select: none; -webkit-user-select: none;
-}
-.rev-stars { color: #FBBF24; font-size: 15px; letter-spacing: 2.5px; margin-bottom: 10px; }
-.rev-quote {
-  margin: 0 0 12px;
-  font-size: 17px; font-weight: 500; line-height: 1.5;
-  color: rgba(255, 255, 255, 0.9);
-}
-.rev-who { font-size: 13px; font-weight: 700; color: var(--accent); }
-.rev-dots { display: flex; gap: 6px; justify-content: center; margin-top: 16px; }
-.rev-dot {
-  width: 6px; height: 6px; padding: 0; border: none; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22); cursor: pointer;
-  transition: background 0.2s, width 0.2s;
-}
-.rev-dot.is-active { background: var(--accent); width: 18px; }
-.rev-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) {
-  .rev-track { transition: none; }
-  .rev-dot { transition: none; }
 }
 
 /* ---- Who builds it -------------------------------------------------------
@@ -1735,8 +1647,8 @@ html.santa .santa-hat {
 .bio-words { min-width: 0; }
 .bio-name {
   margin: 0 0 10px;
-  font-family: 'Outfit', sans-serif;
-  font-size: clamp(28px, 3.2vw, 44px); font-weight: 900; letter-spacing: -1px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(28px, 3.2vw, 44px); font-weight: 700; letter-spacing: -1px;
   line-height: 1.05;
   color: var(--text);
 }
@@ -1759,31 +1671,481 @@ html.santa .santa-hat {
 .bio-handle { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.55); text-decoration: none; }
 .bio-handle:hover { color: rgba(255, 255, 255, 0.9); text-decoration: underline; }
 
-/* The shot leans the same way the board above it does, so the two read as one
-   product photographed twice rather than two unrelated pictures. */
-.bio-figure { position: relative; min-width: 0; }
-.bio-figure .landing-mockup {
-  position: relative; z-index: 1;
-  transform: rotateX(4deg) rotateY(9deg) rotate(-3.6deg);
-  transform-style: preserve-3d;
-}
-[dir="rtl"] .bio-figure .landing-mockup {
-  transform: rotateX(4deg) rotateY(-9deg) rotate(3.6deg);
-}
-.bio-figure .landing-shot { width: 100%; height: auto; display: block; }
-/* The board above blooms green because its own grass is what gets blurred. Here
-   that read as a halo stuck to the picture rather than light coming off it, so
-   the colour comes out and only the glow is left. */
-.bio-figure .hero-ambient { filter: blur(34px) saturate(0) brightness(0.75); opacity: 0.45; }
 
 @media (max-width: 860px) {
-  .reviews-card { padding: 18px 18px 12px; }
-  .rev-quote { font-size: 16px; }
   .landing-bio {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px; padding: 32px 24px 0;
   }
   .bio-text { max-width: 100%; }
-  .bio-figure .landing-mockup { transform: rotateY(5deg) rotate(-2.2deg); }
-  [dir="rtl"] .bio-figure .landing-mockup { transform: rotateY(-5deg) rotate(2.2deg); }
 }
+
+/* ---- Hero, centred -------------------------------------------------------
+   The words come off the left edge and stand in the middle of the pitch.
+   The scrim has to travel with them: the 100deg wash above quietens the left
+   third, which is exactly where the words no longer are, so a centred ellipse
+   takes its place. An ellipse rather than a straight band because the
+   projection was built to fill the corners, and a band would flatten them.
+
+   Appended last so it wins over the full-bleed block above without
+   !important. Desktop only: the phone keeps its own hero, where the words sit
+   on black above the turf rather than on it. */
+@media (min-width: 861px) {
+  .landing-split { justify-content: center; }
+  .landing-left {
+    flex: 0 1 880px; max-width: 880px;
+    align-items: center; text-align: center;
+  }
+  /* A flat 18px, not the clamp's 1.15vw: that only reached 18 past a 1565px
+     window, so every normal laptop was reading it at 16. */
+  .landing-sub { font-size: 18px; max-width: 54ch; margin-left: auto; margin-right: auto; }
+  .landing-actions { justify-content: center; }
+
+  .landing-pitch::after,
+  [dir="rtl"] .landing-pitch::after {
+    background:
+      radial-gradient(ellipse 46% 44% at 50% 50%,
+        rgba(17, 17, 17, .95) 0%, rgba(17, 17, 17, .88) 42%,
+        rgba(17, 17, 17, .38) 76%, rgba(17, 17, 17, 0) 100%),
+      linear-gradient(to bottom, rgba(17, 17, 17, .70) 0%, rgba(17, 17, 17, 0) 22%,
+        rgba(17, 17, 17, 0) 52%, rgba(17, 17, 17, .97) 100%);
+  }
+}
+
+/* ---- 2. The proof band ---------------------------------------------------
+   Three numbers in a row, each with its label above it, in one card that is
+   only as tall as the numbers need. The earlier version stacked two of them in
+   a half-width card beside the reviews, which forced both cards to the height
+   of the taller one and left a lot of nothing inside each.
+
+   The reviews drop underneath at a readable width instead of fighting the
+   stats for the row. Appended last, so these win over the above-the-fold
+   rules further up without needing !important. */
+.landing-proof {
+  width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
+  box-sizing: border-box; flex: 0 0 auto;
+  padding: clamp(104px, 15vh, 190px) clamp(24px, 5vw, 92px) 0;
+  display: flex; flex-direction: column; align-items: center;
+}
+/* Sentence case, not a tracked-out all-caps eyebrow: it is a quiet caption,
+   and the numbers under it are what the eye is meant to land on. */
+.proof-pill {
+  display: inline-block; margin-bottom: 18px;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.62);
+}
+.landing-proof .proof-card {
+  width: 100%; max-width: 1000px;
+  /* No frame around them. A panel here punched a hole in the mesh behind it,
+     and the hairlines between the cells already say these are three readings
+     of one thing. */
+  border: 0; border-radius: 0; background: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Top aligned, not centred: only the rating carries a line under its number,
+     and centring would push the other two numbers off its line to pay for it. */
+  align-items: start; gap: 0;
+  padding: 26px 20px;
+  text-align: center;
+}
+/* How many reviews the average is drawn from. Small and quiet: it qualifies
+   the number above it rather than competing with it. */
+.landing-proof .lstat-sub {
+  margin-top: 6px;
+  font-size: 12.5px; font-weight: 500;
+  color: rgba(255, 255, 255, 0.38);
+}
+.landing-proof .lstat { padding: 0 16px; }
+.landing-proof .lstat:first-child { padding-left: 16px; }
+.landing-proof .lstat + .lstat {
+  border-left: 1px solid rgba(255, 255, 255, 0.09);
+  border-right: none; border-top: none;
+  margin-top: 0; padding-top: 0;
+}
+[dir="rtl"] .landing-proof .lstat + .lstat {
+  border-left: none; border-right: 1px solid rgba(255, 255, 255, 0.09);
+}
+[dir="rtl"] .landing-proof .lstat:first-child { padding-right: 16px; }
+/* Label above the number, so the number is the last thing read and the one
+   that carries the size. */
+.landing-proof .lstat-label {
+  margin: 0 0 10px;
+  font-size: 12.5px; letter-spacing: 0.2px;
+  color: rgba(255, 255, 255, 0.42);
+}
+.landing-proof .lstat-num {
+  justify-content: center; gap: 2px;
+  /* The ceiling is set by the coach count, not by the look: it is the widest
+     of the three and it only grows. At 76px a six-figure "+10000" still has
+     room in its cell, which 86px did not. The phone block below buys its own
+     room for the same case by narrowing the gutters rather than the type. */
+  font-size: clamp(48px, 5.6vw, 76px); letter-spacing: -2.5px;
+}
+.landing-proof .lstat-star { font-size: 0.56em; }
+
+/* ---- 3, 4, 5. What it does ----------------------------------------------
+   One section per tool: what it is in words, and the app's own output beside
+   it. Every other section swaps sides, so the page steps down the screen
+   rather than running in one straight line.
+
+   The picture leans into the words rather than away from them, so the lean
+   has to flip with the layout, and flip again under [dir="rtl"]. */
+.landing-feature {
+  width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
+  box-sizing: border-box; flex: 0 0 auto;
+  padding: clamp(64px, 10vh, 132px) clamp(24px, 5vw, 92px) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+}
+.landing-feature.is-flipped { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); }
+.landing-feature.is-flipped .feature-words { order: 2; }
+.landing-feature.is-flipped .feature-figure { order: 1; }
+
+.feature-words { min-width: 0; }
+.feature-title {
+  margin: 0 0 16px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(26px, 3vw, 40px); font-weight: 700; letter-spacing: -1px;
+  line-height: 1.05;
+  color: var(--text);
+}
+.feature-lead {
+  /* It was 17px against heads of 15.5 and body of 14.5: three sizes inside
+     2.5px of each other, under a 40px title. The column read as one grey slab
+     with no way into it. The intro steps up so it is clearly the intro. */
+  margin: 0 0 34px; max-width: 38ch;
+  font-size: clamp(16px, 1.45vw, 19.5px); font-weight: 500; line-height: 1.55;
+  color: rgba(255, 255, 255, 0.68);
+}
+/* 24 inside the list against 34 above it. It was 14 against 22, close enough
+   that the list never separated from the lead it hangs under. */
+.feature-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
+.feature-item { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+/* Nudged to sit on the cap height of the label beside it, not its baseline,
+   so a tick never looks like it has slipped a line. */
+.feature-tick { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; color: var(--accent); }
+.feature-copy { min-width: 0; }
+.feature-head {
+  display: block; margin-bottom: 5px;
+  font-size: 16.5px; font-weight: 700; line-height: 1.3;
+  color: var(--text);
+}
+/* Both of these broke with one word alone on the last line. A narrower
+   measure gives the two lines something to balance, and text-wrap: pretty
+   pulls a word down with it where the browser supports it. */
+.feature-body {
+  display: block; max-width: 36ch;
+  font-size: 14.5px; line-height: 1.6;
+  color: rgba(255, 255, 255, 0.55);
+  text-wrap: pretty;
+}
+
+.feature-figure { position: relative; min-width: 0; }
+.feature-figure .landing-mockup {
+  position: relative; z-index: 1;
+  transform: rotateX(4deg) rotateY(9deg) rotate(-3.6deg);
+  transform-style: preserve-3d;
+}
+.landing-feature.is-flipped .feature-figure .landing-mockup,
+[dir="rtl"] .feature-figure .landing-mockup {
+  transform: rotateX(4deg) rotateY(-9deg) rotate(3.6deg);
+}
+[dir="rtl"] .landing-feature.is-flipped .feature-figure .landing-mockup {
+  transform: rotateX(4deg) rotateY(9deg) rotate(-3.6deg);
+}
+.feature-figure .landing-shot { width: 100%; height: auto; display: block; }
+/* Lifted further off the page than the hero's frame. The mesh behind them is
+   no longer flat near black, so a dark shadow has something to darken here and
+   the depth reads instead of disappearing into the background. */
+.feature-figure .landing-mockup {
+  box-shadow:
+    0 64px 96px -34px rgba(0, 0, 0, 0.95),
+    0 28px 52px -18px rgba(0, 0, 0, 0.82),
+    0 10px 20px -8px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.feature-figure .hero-ambient { filter: blur(40px) saturate(1.8); opacity: 0.62; }
+
+/* ---- 6. About me ---------------------------------------------------------
+   Centred and without a picture. The three sections above have just shown the
+   product three times, and the page closes the way it opened. */
+.landing-bio {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center; text-align: center;
+}
+/* Both were held narrow to stop them outrunning the heading when they sat in
+   a left column. Centred under it they can take the room back: at 30ch the
+   role line broke into two ragged halves under a single-line name. */
+.landing-bio .bio-lead { max-width: 68ch; }
+.landing-bio .bio-text { max-width: 56ch; }
+.landing-bio .bio-lead,
+.landing-bio .bio-text { margin-left: auto; margin-right: auto; }
+.landing-bio .bio-actions { justify-content: center; }
+
+@media (max-width: 860px) {
+  /* The turf runs the full first screen on a phone and the hero's text stops
+     about 90px short of its bottom edge, so the first band below it needs to
+     clear the grass before it starts, with room to spare after that. */
+  /* 14px of gutter, not 24: at this size the three cells are a third of the
+     screen each, and the bigger numbers need that width more than the band
+     needs breathing room at its edges. "+10000" measures 94px in a 95px cell. */
+  .landing-proof { padding: 150px 14px 0; }
+  .landing-proof .proof-card { padding: 18px 2px; }
+  /* 6px of gutter, not 8: "+2000" already fills its cell at this size, and the
+     coach count only grows. */
+  .landing-proof .lstat { padding: 0 6px; }
+  .landing-proof .lstat:first-child { padding-left: 6px; }
+  [dir="rtl"] .landing-proof .lstat:first-child { padding-right: 6px; }
+  /* On a phone the number goes first and the label hangs under it. Above the
+     number, the label decides where the number sits, and the labels are not
+     the same height: "coaches on Táctica" wraps to two lines here and its
+     Turkish translation to three, which stepped the three numbers down the row
+     one cell at a time. Underneath, every number starts at the top of its cell
+     and the labels are free to wrap as far as they like. */
+  .landing-proof .lstat { display: flex; flex-direction: column; }
+  .landing-proof .lstat-num   { order: 1; }
+  .landing-proof .lstat-label { order: 2; margin: 6px 0 0; }
+  .landing-proof .lstat-sub   { order: 3; font-size: 10.5px; margin-top: 2px; }
+  .landing-proof .lstat-label { font-size: 11px; margin-bottom: 6px; }
+  /* 7vw, not 7.6. At 375px the widest the coach count can ever get is
+     "+10000", in a cell a third of the screen wide, and tabular figures fix
+     that width so the margin has to come out of the size. The number is tuned
+     to the display face: 7.6 left a single pixel spare in Space Grotesk. */
+  .landing-proof .lstat-num { font-size: clamp(24px, 7vw, 36px); letter-spacing: -1.4px; }
+
+  .landing-feature,
+  .landing-feature.is-flipped { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 48px 24px 0; }
+  .landing-feature.is-flipped .feature-words { order: 1; }
+  .landing-feature.is-flipped .feature-figure { order: 2; }
+  .feature-title { font-size: clamp(24px, 7.4vw, 32px); }
+  .feature-lead, .feature-body { max-width: 100%; }
+  .feature-figure .landing-mockup,
+  .landing-feature.is-flipped .feature-figure .landing-mockup {
+    transform: rotateY(5deg) rotate(-2.2deg);
+  }
+  [dir="rtl"] .feature-figure .landing-mockup,
+  [dir="rtl"] .landing-feature.is-flipped .feature-figure .landing-mockup {
+    transform: rotateY(-5deg) rotate(2.2deg);
+  }
+}
+
+/* ---- What coaches say ----------------------------------------------------
+   A list of the coaches who reviewed it, and the one you picked, read full
+   size beside them. It replaces a carousel that showed a line and a half at a
+   time and moved while you were reading it.
+
+   The heading sits top left over both columns rather than centred, so the
+   eye starts at the words and travels into the list under them. */
+/* ---- What coaches say ----------------------------------------------------
+   A summary of every review on the left, the ones that came with words on the
+   right. The split is deliberate: 74 coaches rated it and only a handful wrote
+   anything, so the bars carry the weight of the number and the quotes carry
+   the voice. Neither pretends to be the other. */
+.landing-voices {
+  width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
+  box-sizing: border-box; flex: 0 0 auto;
+  position: relative; z-index: 1;
+  padding: clamp(64px, 10vh, 132px) clamp(24px, 5vw, 92px) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: start;
+}
+/* The heading is the number. Sized off the feature titles rather than up with
+   the stat band: this is a sentence to read, not a figure to be struck by, and
+   the band above already plays that card. */
+.voices-title {
+  margin: 0 0 4px;
+  font-weight: 700; line-height: 1;
+  font-size: clamp(46px, 5.6vw, 78px); letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+/* The qualifier under the figure. Small and quiet: it says what the number is
+   drawn from, the same job the line under the rating in the band above does. */
+.voices-sub {
+  margin: 0 0 clamp(22px, 3vh, 30px);
+  font-size: 14px; font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+}
+/* Latin digits and the slash keep their order on the Arabic page. */
+.voices-avg { unicode-bidi: isolate; }
+
+.voices-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.vbar { display: flex; align-items: center; gap: 11px; }
+.vbar-stars { flex: 0 0 auto; font-size: 12px; letter-spacing: 1.2px; color: #FBBF24; }
+.vbar-track {
+  flex: 1 1 auto; min-width: 0; height: 7px; border-radius: 4px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+/* A star nobody gave gets no bar: the fill element is left out of the markup
+   entirely, rather than drawn at zero width. One that somebody gave always
+   gets a sliver, because at 1.4% of the total a row reading "1" beside an
+   empty track looks like a rendering fault instead of the data. */
+.vbar-fill {
+  display: block; height: 100%; min-width: 3px; border-radius: 4px;
+  background: var(--accent);
+  transition: width 0.5s ease;
+}
+/* Tabular so the column of counts lines up under itself. */
+.vbar-n {
+  flex: 0 0 auto; min-width: 2.2ch; text-align: end;
+  font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* The written ones. Hairlines rather than cards: four boxes stacked down the
+   page would be four more frames on a page that already has plenty, and a rule
+   separates them for nothing. */
+.voices-list { list-style: none; margin: 0; padding: 0; }
+.vrev {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: clamp(16px, 2.6vw, 40px);
+  padding: clamp(22px, 2.6vw, 30px) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.vrev:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.vrev-meta { min-width: 0; }
+.vrev-score { margin: 0; font-size: 21px; line-height: 1; color: var(--text); unicode-bidi: isolate; }
+.vrev-score strong { font-weight: 700; }
+/* The "/5" is the unit, not the score: it stays small so the number reads on
+   its own at a glance down the column. */
+.vrev-score span { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.45); }
+.vrev-stars { margin: 9px 0 0; font-size: 13px; letter-spacing: 2px; color: #FBBF24; }
+.vrev-name { margin: 16px 0 0; font-size: 14.5px; font-weight: 600; color: var(--text); }
+.vrev-text {
+  margin: 0; max-width: 46ch;
+  font-size: clamp(15px, 1.25vw, 16.5px); font-weight: 500; line-height: 1.55;
+  color: rgba(255, 255, 255, 0.86);
+  text-wrap: pretty;
+}
+
+@media (max-width: 860px) {
+  .landing-voices {
+    padding: 48px 24px 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .vrev {
+    /* Score and stars side by side above the quote: at this width the meta
+       column would be a third of the screen holding three short lines. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 20px 0;
+  }
+  .vrev-meta { display: flex; align-items: baseline; gap: 12px; }
+  .vrev-stars, .vrev-name { margin: 0; }
+  .vrev-name { margin-inline-start: auto; }
+  .vrev-text { max-width: 100%; }
+}
+
+/* ---- Sections arriving ---------------------------------------------------
+   Each one fades up the first time it reaches the screen. The hiding hangs off
+   .reveal-on, which the script adds to the gate, so a page whose JS never ran
+   shows everything instead of nothing. */
+/* The section's own columns are what move, one just behind the other, so a
+   two-column band arrives as one gesture rather than as a single flat block. */
+.reveal-on [data-reveal] > * {
+  opacity: 0; transform: translateY(26px);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.reveal-on [data-reveal].is-in > * { opacity: 1; transform: none; }
+.reveal-on [data-reveal].is-in > :nth-child(2) { transition-delay: 0.13s; }
+.reveal-on [data-reveal].is-in > :nth-child(3) { transition-delay: 0.26s; }
+/* A flipped section puts the picture first in the source, so without this the
+   delay would land on the words and the pair would arrive back to front. */
+.reveal-on .landing-feature.is-flipped.is-in > .feature-figure { transition-delay: 0s; }
+.reveal-on .landing-feature.is-flipped.is-in > .feature-words { transition-delay: 0.13s; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on [data-reveal] > * { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---- Mesh background -----------------------------------------------------
+   Four radial fields that overlap into one another over --bg, rather than a
+   flat panel of near black. Fixed, not absolute: the gate is a fixed element
+   scrolling its own contents, so an absolute layer would only ever cover the
+   first screen.
+
+   The alphas are low on purpose. Everything on this page is light text on
+   near black, and a wash heavy enough to read as a colour would eat the
+   contrast the copy depends on. Greens carry it, with one cool field at the
+   top right so the whole thing is not a single hue, and one violet at the
+   bottom to stop the page closing on flat black. */
+.landing-mesh {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(58% 44% at 12% 18%, rgba(52, 211, 153, 0.17) 0%, rgba(52, 211, 153, 0) 70%),
+    radial-gradient(52% 40% at 88% 26%, rgba(34, 211, 238, 0.12) 0%, rgba(34, 211, 238, 0) 72%),
+    radial-gradient(60% 46% at 78% 70%, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0) 72%),
+    radial-gradient(54% 42% at 20% 88%, rgba(129, 92, 255, 0.11) 0%, rgba(129, 92, 255, 0) 70%),
+    var(--bg);
+}
+/* Arabic reads from the other side, so the fields swap with it and the warm
+   corner stays on the same side of the reader. */
+[dir="rtl"] .landing-mesh {
+  background:
+    radial-gradient(58% 44% at 88% 18%, rgba(52, 211, 153, 0.17) 0%, rgba(52, 211, 153, 0) 70%),
+    radial-gradient(52% 40% at 12% 26%, rgba(34, 211, 238, 0.12) 0%, rgba(34, 211, 238, 0) 72%),
+    radial-gradient(60% 46% at 22% 70%, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0) 72%),
+    radial-gradient(54% 42% at 80% 88%, rgba(129, 92, 255, 0.11) 0%, rgba(129, 92, 255, 0) 70%),
+    var(--bg);
+}
+
+/* The way out of the section. Each one sold a feature and then left the reader
+   with nowhere to go but further down the page. A quiet link, not a third
+   button: the hero already owns the loud one. */
+.feature-cta {
+  display: inline-flex; align-items: center; gap: 7px;
+  margin-top: 30px;
+  font-size: 15px; font-weight: 600; text-decoration: none;
+  color: var(--accent);
+}
+.feature-cta svg { width: 17px; height: 17px; transition: transform 0.2s ease; }
+.feature-cta:hover svg { transform: translateX(3px); }
+[dir="rtl"] .feature-cta svg { transform: scaleX(-1); }
+[dir="rtl"] .feature-cta:hover svg { transform: scaleX(-1) translateX(3px); }
+.feature-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+@media (max-width: 860px) {
+  .feature-cta { margin-top: 22px; }
+  .feature-lead { margin-bottom: 26px; }
+  .feature-list { gap: 20px; }
+}
+
+/* ---- Display face: Space Grotesk -----------------------------------------
+   A grotesque with the corners cut off its curves: it reads as equipment
+   rather than as branding, which suits a page whose subject is a tool. Its
+   figures are its best feature and this page is mostly figures, so the three
+   places a number carries the line all set in it.
+
+   Sizes are deliberately not restated here. Space Grotesk sets at roughly the
+   width the page was laid out for, so the original scale holds and only the
+   tracking needs easing: the face is wide and the old tight values crowded
+   it. Body copy, buttons and labels are Inter. The app at /app/ is untouched
+   and keeps its own stack. */
+.landing-logo,
+.landing-headline,
+.landing-headline-alt,
+.feature-title,
+.voices-title,
+.bio-name,
+.landing-proof .lstat-num {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+.landing-headline { letter-spacing: -1.5px; }
+.landing-headline-alt { letter-spacing: -1.5px; }
+.feature-title, .voices-title { letter-spacing: -1px; }
+.bio-name { letter-spacing: -0.8px; }
+.landing-logo { letter-spacing: 2.5px; }
+/* Tabular figures so a count-up cannot shuffle its own width on the way to the
+   final number, and so the column of star counts lines up under itself. */
+.landing-proof .lstat-num,
+.voices-title,
+.vrev-score,
+.vbar-n { font-variant-numeric: tabular-nums; }
+.landing-proof .lstat-num { letter-spacing: -2px; }

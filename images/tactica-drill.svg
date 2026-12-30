@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Loco con Progresion: a real drill built in Tactica, replayed here.
+     The eight positions each player holds are the drill's own saved frames,
+     read from the board that the shared link serves, and the timing matches
+     the app's player: 1.2s to move, 0.3s to settle, with the same ease. The
+     last step returns to the first so the loop joins without a cut, which is
+     the one place this differs from the app, where the coach presses play.
+     Animated with SMIL, so it plays inside a plain <img> with no script. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" width="840" height="560">
+  <defs>
+    <pattern id="stripes" patternUnits="userSpaceOnUse" width="72" height="420">
+      <rect shape-rendering="crispEdges" width="36" height="420" fill="#3a7a38"/>
+      <rect shape-rendering="crispEdges" x="36" width="36" height="420" fill="#367035"/>
+    </pattern>
+    <filter id="player-shadow" x="-30%" y="-20%" width="160%" height="200%">
+      <feDropShadow dx="0" dy="7" stdDeviation="3.5" flood-color="rgba(0,0,0,0.38)"/>
+    </filter>
+  </defs>
+  <rect width="420" height="280" fill="url(#stripes)"/>
+  <rect x="52.6" y="25" width="325.7" height="233.8" rx="4" fill="rgba(255,255,255,0)" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-dasharray="4,3"/>
+  <rect x="140.7" y="81.5" width="145.7" height="110.5" rx="4" fill="rgba(216,255,60,0.08)" stroke="rgba(216,255,60,0.4)" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <g transform="translate(53.5,25) scale(0.5)"><ellipse cy="8" rx="7" ry="2.5" fill="rgba(0,0,0,0.3)"/><polygon points="0,-10 8,8 -8,8" fill="#ff8c00" stroke="#cc6600" stroke-width="1.5"/><line x1="-5" y1="2" x2="5" y2="2" stroke="#ffb84d" stroke-width="1.5"/></g>
+  <g transform="translate(53,255.5) scale(0.5)"><ellipse cy="8" rx="7" ry="2.5" fill="rgba(0,0,0,0.3)"/><polygon points="0,-10 8,8 -8,8" fill="#ff8c00" stroke="#cc6600" stroke-width="1.5"/><line x1="-5" y1="2" x2="5" y2="2" stroke="#ffb84d" stroke-width="1.5"/></g>
+  <g transform="translate(377.3,24) scale(0.54)"><ellipse cy="8" rx="7" ry="2.5" fill="rgba(0,0,0,0.3)"/><polygon points="0,-10 8,8 -8,8" fill="#ff8c00" stroke="#cc6600" stroke-width="1.5"/><line x1="-5" y1="2" x2="5" y2="2" stroke="#ffb84d" stroke-width="1.5"/></g>
+  <g transform="translate(378.8,257.4) scale(0.5)"><ellipse cy="8" rx="7" ry="2.5" fill="rgba(0,0,0,0.3)"/><polygon points="0,-10 8,8 -8,8" fill="#ff8c00" stroke="#cc6600" stroke-width="1.5"/><line x1="-5" y1="2" x2="5" y2="2" stroke="#ffb84d" stroke-width="1.5"/></g>
+  <g transform="translate(141.2,82.5) scale(0.5)"><ellipse cy="3" rx="9" ry="2.2" fill="rgba(0,0,0,0.28)"/><ellipse rx="8" ry="3.2" fill="#E63946" stroke="#A8222E" stroke-width="1"/><ellipse cy="-1.2" rx="2.6" ry="0.9" fill="rgba(0,0,0,0.45)"/></g>
+  <g transform="translate(141.6,192.3) scale(0.5)"><ellipse cy="3" rx="9" ry="2.2" fill="rgba(0,0,0,0.28)"/><ellipse rx="8" ry="3.2" fill="#E63946" stroke="#A8222E" stroke-width="1"/><ellipse cy="-1.2" rx="2.6" ry="0.9" fill="rgba(0,0,0,0.45)"/></g>
+  <g transform="translate(285.4,192.3) scale(0.5)"><ellipse cy="3" rx="9" ry="2.2" fill="rgba(0,0,0,0.28)"/><ellipse rx="8" ry="3.2" fill="#E63946" stroke="#A8222E" stroke-width="1"/><ellipse cy="-1.2" rx="2.6" ry="0.9" fill="rgba(0,0,0,0.45)"/></g>
+  <g transform="translate(286.4,82) scale(0.5)"><ellipse cy="3" rx="9" ry="2.2" fill="rgba(0,0,0,0.28)"/><ellipse rx="8" ry="3.2" fill="#E63946" stroke="#A8222E" stroke-width="1"/><ellipse cy="-1.2" rx="2.6" ry="0.9" fill="rgba(0,0,0,0.45)"/></g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="12.0s"
+      repeatCount="indefinite" calcMode="spline" keyTimes="0;0.1;0.125;0.225;0.25;0.35;0.375;0.475;0.5;0.6;0.625;0.725;0.75;0.85;0.875;0.975;1" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1"
+      values="94,61.8;94,61.8;94,61.8;94,61.8;94,61.8;94,61.8;94,61.8;134.5,51.8;134.5,51.8;134.5,51.8;134.5,51.8;164.5,51.8;164.5,51.8;181.7,50.3;181.7,50.3;94,61.8;94,61.8"/>
+    <g transform="scale(0.5)"><circle cy="2" r="12" fill="#38BDF8" filter="url(#player-shadow)"/><circle r="16" fill="#38BDF8" stroke="rgba(0,0,0,0.15)" stroke-width="2.5"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="12.0s"
+      repeatCount="indefinite" calcMode="spline" keyTimes="0;0.1;0.125;0.225;0.25;0.35;0.375;0.475;0.5;0.6;0.625;0.725;0.75;0.85;0.875;0.975;1" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1"
+      values="95,216.4;95,216.4;95,216.4;95,216.4;95,216.4;95,216.4;95,216.4;117.4,234;117.4,234;117.4,234;117.4,234;116.9,193.5;116.9,193.5;103.1,165.9;103.1,165.9;95,216.4;95,216.4"/>
+    <g transform="scale(0.5)"><circle cy="2" r="12" fill="#38BDF8" filter="url(#player-shadow)"/><circle r="16" fill="#38BDF8" stroke="rgba(0,0,0,0.15)" stroke-width="2.5"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="12.0s"
+      repeatCount="indefinite" calcMode="spline" keyTimes="0;0.1;0.125;0.225;0.25;0.35;0.375;0.475;0.5;0.6;0.625;0.725;0.75;0.85;0.875;0.975;1" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1"
+      values="309.5,218.2;309.5,218.2;309.5,218.2;309.5,218.2;309.5,218.2;309.5,218.2;309.5,218.2;342.8,187.3;342.8,187.3;342.8,187.3;342.8,187.3;342.8,187.3;342.8,187.3;342.8,187.3;342.8,187.3;309.5,218.2;309.5,218.2"/>
+    <g transform="scale(0.5)"><circle cy="2" r="12" fill="#38BDF8" filter="url(#player-shadow)"/><circle r="16" fill="#38BDF8" stroke="rgba(0,0,0,0.15)" stroke-width="2.5"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="12.0s"
+      repeatCount="indefinite" calcMode="spline" keyTimes="0;0.1;0.125;0.225;0.25;0.35;0.375;0.475;0.5;0.6;0.625;0.725;0.75;0.85;0.875;0.975;1" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1"
+      values="321.7,66.9;321.7,66.9;321.7,66.9;321.7,66.9;321.7,66.9;321.7,66.9;321.7,66.9;344.6,72.7;344.6,72.7;344.6,72.7;344.6,72.7;344.6,72.7;344.6,72.7;344.6,72.7;344.6,72.7;321.7,66.9;321.7,66.9"/>
+    <g transform="scale(0.5)"><circle cy="2" r="12" fill="#38BDF8" filter="url(#player-shadow)"/><circle r="16" fill="#38BDF8" stroke="rgba(0,0,0,0.15)" stroke-width="2.5"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="12.0s"
+      repeatCount="indefinite" calcMode="spline" keyTimes="0;0.1;0.125;0.225;0.25;0.35;0.375;0.475;0.5;0.6;0.625;0.725;0.75;0.85;0.875;0.975;1" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1"
+      values="139.3,132.5;139.3,132.5;139.3,132.5;139.3,132.5;139.3,132.5;139.3,141;139.3,141;164.5,147.7;164.5,147.7;214.1,136.7;214.1,136.7;234.1,129.6;234.1,129.6;215,128.2;215,128.2;139.3,132.5;139.3,132.5"/>
+    <g transform="scale(0.5)"><circle cy="2" r="12" fill="#FBBF24" filter="url(#player-shadow)"/><circle r="16" fill="#FBBF24" stroke="rgba(0,0,0,0.15)" stroke-width="2.5"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="12.0s"
+      repeatCount="indefinite" calcMode="spline" keyTimes="0;0.1;0.125;0.225;0.25;0.35;0.375;0.475;0.5;0.6;0.625;0.725;0.75;0.85;0.875;0.975;1" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1"
+      values="218,190.9;218,190.9;218,190.9;228,191.4;228,191.4;236.6,191.4;236.6,191.4;246.1,190.9;246.1,190.9;251.8,185.2;251.8,185.2;223.3,178.1;223.3,178.1;181.3,168.5;181.3,168.5;218,190.9;218,190.9"/>
+    <g transform="scale(0.5)"><circle cy="2" r="12" fill="#FBBF24" filter="url(#player-shadow)"/><circle r="16" fill="#FBBF24" stroke="rgba(0,0,0,0.15)" stroke-width="2.5"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="12.0s"
+      repeatCount="indefinite" calcMode="spline" keyTimes="0;0.1;0.125;0.225;0.25;0.35;0.375;0.475;0.5;0.6;0.625;0.725;0.75;0.85;0.875;0.975;1" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1"
+      values="215.2,82;215.2,82;215.2,82;215.2,82;215.2,82;229.5,82;229.5,82;229.5,82;229.5,82;253.3,73.9;253.3,73.9;253.3,73.9;253.3,73.9;227.1,74.9;227.1,74.9;215.2,82;215.2,82"/>
+    <g transform="scale(0.5)"><circle cy="2" r="12" fill="#FBBF24" filter="url(#player-shadow)"/><circle r="16" fill="#FBBF24" stroke="rgba(0,0,0,0.15)" stroke-width="2.5"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="12.0s"
+      repeatCount="indefinite" calcMode="spline" keyTimes="0;0.1;0.125;0.225;0.25;0.35;0.375;0.475;0.5;0.6;0.625;0.725;0.75;0.85;0.875;0.975;1" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1"
+      values="287.3,133.4;286.8,118.2;286.8,118.2;286.8,118.2;286.8,118.2;286.8,118.2;286.8,118.2;294.4,125.8;294.4,125.8;322.1,130.5;322.1,130.5;315.4,120.5;315.4,120.5;291.1,131;291.1,131;287.3,133.4;287.3,133.4"/>
+    <g transform="scale(0.5)"><circle cy="2" r="12" fill="#FBBF24" filter="url(#player-shadow)"/><circle r="16" fill="#FBBF24" stroke="rgba(0,0,0,0.15)" stroke-width="2.5"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="12.0s"
+      repeatCount="indefinite" calcMode="spline" keyTimes="0;0.1;0.125;0.225;0.25;0.35;0.375;0.475;0.5;0.6;0.625;0.725;0.75;0.85;0.875;0.975;1" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1"
+      values="220.4,136.2;211.3,136.7;211.3,136.7;222.8,147.2;222.8,147.2;242.3,154.8;242.3,154.8;242.3,154.8;242.3,154.8;250.4,130.5;250.4,130.5;250.4,130.5;250.4,130.5;250.4,130.5;250.4,130.5;220.4,136.2;220.4,136.2"/>
+    <g transform="scale(0.5)"><circle cy="2" r="12" fill="#38BDF8" filter="url(#player-shadow)"/><circle r="16" fill="#38BDF8" stroke="rgba(0,0,0,0.15)" stroke-width="2.5"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="12.0s"
+      repeatCount="indefinite" calcMode="spline" keyTimes="0;0.1;0.125;0.225;0.25;0.35;0.375;0.475;0.5;0.6;0.625;0.725;0.75;0.85;0.875;0.975;1" keySplines="0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1;0.65 0 0.35 1;0 0 1 1"
+      values="156.7,128.7;204.4,100.6;204.4,100.6;269.6,129.2;269.6,129.2;258.2,153;258.2,153;330.5,177.7;330.5,177.7;330.1,83.4;330.1,83.4;262,121.1;262,121.1;196.3,62;196.3,62;156.7,128.7;156.7,128.7"/>
+    <g transform="scale(0.5)"><circle r="10" fill="#ffffff" stroke="#333333" stroke-width="1.5"/></g>
+  </g>
+</svg>

@@ -1,6 +1,15 @@
 {
-  "coaches": "+1300",
-  "rating": "4.80",
-  "reviews": 54,
-  "updatedAt": "2026-11-28"
+  "coaches": "+2000",
+  "rating": "4.82",
+  "reviews": 74,
+  "updatedAt": "2026-12-30",
+  "countries": 111,
+  "ratingCounts": {
+    "5": 66,
+    "4": 5,
+    "3": 2,
+    "2": 0,
+    "1": 1
+  },
+  "_ratingCountsNote": "Static fallback only. refreshLandingStats writes countries and ratingCounts into tactica_public/stats daily; the live layer wins over this file."
 }
