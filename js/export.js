@@ -2,8 +2,11 @@ import * as S from './state.js';
 import { deselectVisual, select } from './interaction.js';
 import { trackExportClicked, trackExportCompleted } from './analytics.js';
 import { canAccess } from './subscription.js';
-import { t } from './i18n.js?v=45';   // same ?v everywhere — i18n is stateful
+import { t } from './i18n.js?v=46';   // same ?v everywhere — i18n is stateful
 import { arrowWidthOf } from './arrow-style.js';
+// The pitch's own size and orientation, taken from the board rather than
+// restated here, so the exporter cannot drift from what it is copying.
+import { naturalPitchSize, PITCH_IS_VERTICAL } from './pitch.js';
 // Focus geometry is imported, never restated: the veil in the export has to
 // land exactly where the veil on screen does, and the only way to guarantee
 // that is for both to read the same constants.
@@ -284,6 +287,10 @@ let _exportAction = 'download';
 
 export function doExport(action) {
   _exportAction = action === 'copy' ? 'copy' : 'download';
+  // Cleared per export. Image mode returns before the pitch branch sets it,
+  // and a value left over from a previous framed pitch export would shift
+  // that export's watermark.
+  _frameOffset = null;
   trackExportCompleted(S.exportFmt || 'png');
   closeExport();
   const prevSelected = S.selectedEl;
@@ -299,7 +306,10 @@ export function doExport(action) {
   const S1 = S.pitchColors.s1;
   const S2 = S.pitchColors.s2;
   const PL = S.pitchColors.line;
-  const isV = (/full-v|half-v/).test(S.currentPitchLayout);  // full-v or half-v
+  // Shared with the board. The old regex here listed only full-v and half-v,
+  // so middle-v, 3q-v and plain-v exported with their stripes running the
+  // wrong way and their markings drawn on the horizontal branch.
+  const isV = PITCH_IS_VERTICAL.test(S.currentPitchLayout);
   const isHalf = S.currentPitchLayout.startsWith('half');
   const hasGoals = !S.currentPitchLayout.includes('-ng');
   const hasGridBoth = S.currentPitchLayout.includes('-grid') && !S.currentPitchLayout.includes('-gridh') && !S.currentPitchLayout.includes('-gridv');
@@ -404,19 +414,44 @@ export function doExport(action) {
     return;
   }
 
+  // ── Crop and frame ──────────────────────────────────────────────────────
+  // W and H above come from the viewBox, which is the WINDOW onto the pitch:
+  // a crop narrows it, a 16:9 / 9:16 frame widens it. The markings below are
+  // drawn in the pitch's own coordinates and need its natural size. This used
+  // to feed the window size straight into that geometry, so the pitch was
+  // stretched to fill the frame and a tall frame drew a horizontal pitch down
+  // a portrait canvas.
+  //
+  // The canvas keeps the window's size. Moving the origin to the window's
+  // top-left puts every later natural-coordinate draw in the right place —
+  // the markings here and the players and arrows in renderOverlays alike.
+  const _vb = svgExport.viewBox.baseVal;
+  const VX = _vb.x, VY = _vb.y, VW = _vb.width, VH = _vb.height;
+  const _nat = naturalPitchSize(S.currentPitchLayout);
+  const PW = _nat.w, PH = _nat.h;
+  _frameOffset = (VX || VY) ? { x: VX, y: VY } : null;
+  ctx.translate(-VX, -VY);
+
   // Pitch stripes — 9 per half within the boundary lines (18 on a full pitch).
   // Width based on full-pitch interior (640px) so it's consistent across layouts.
   const fullFieldLen = isV ? (680 - 40) : (700 - 60);  // = 640
   const stripeW = Math.round(fullFieldLen / 18);         // ~36px
+  // Painted across the window rather than the pitch: a 16:9 or 9:16 frame
+  // opens up grass beyond the drawing, and a crop can start part-way in. The
+  // loop is anchored to multiples of the stripe pair from origin 0, so the
+  // phase matches the SVG pattern on the board exactly.
+  const _pair = stripeW * 2;
+  const _x0 = Math.floor(VX / _pair) * _pair, _x1 = VX + VW;
+  const _y0 = Math.floor(VY / _pair) * _pair, _y1 = VY + VH;
   if (isV) {
-    for (let y = 0; y < H; y += stripeW * 2) {
-      ctx.fillStyle = S1; ctx.fillRect(0, y, W, stripeW);
-      ctx.fillStyle = S2; ctx.fillRect(0, y+stripeW, W, stripeW);
+    for (let y = _y0; y < _y1; y += _pair) {
+      ctx.fillStyle = S1; ctx.fillRect(VX, y, VW, stripeW);
+      ctx.fillStyle = S2; ctx.fillRect(VX, y + stripeW, VW, stripeW);
     }
   } else {
-    for (let x = 0; x < W; x += stripeW * 2) {
-      ctx.fillStyle = S1; ctx.fillRect(x, 0, stripeW, H);
-      ctx.fillStyle = S2; ctx.fillRect(x+stripeW, 0, stripeW, H);
+    for (let x = _x0; x < _x1; x += _pair) {
+      ctx.fillStyle = S1; ctx.fillRect(x, VY, stripeW, VH);
+      ctx.fillStyle = S2; ctx.fillRect(x + stripeW, VY, stripeW, VH);
     }
   }
 
@@ -424,7 +459,7 @@ export function doExport(action) {
 
   if (isHalf && !isV) {
     // ── Horizontal half pitch (goal on right) ──
-    const pad=20, py=20, pw=W-pad*2, ph=H-py*2, cy=H/2;
+    const pad=20, py=20, pw=PW-pad*2, ph=PH-py*2, cy=PH/2;
     const right = pad + pw;
     pl(() => { ctx.strokeRect(pad,py,pw,ph); });
     pl(() => { ctx.strokeRect(right-105,cy-pbHW,105,pbHW*2); });
@@ -442,7 +477,7 @@ export function doExport(action) {
     }
   } else if (isHalf && isV) {
     // ── Vertical half pitch (goal at bottom) ──
-    const pad=20, py=20, pw=W-pad*2, ph=H-py*2, cx=W/2;
+    const pad=20, py=20, pw=PW-pad*2, ph=PH-py*2, cx=PW/2;
     const bot = py + ph;
     pl(() => { ctx.strokeRect(pad,py,pw,ph); });
     pl(() => { ctx.strokeRect(cx-pbHW,bot-105,pbHW*2,105); });
@@ -460,7 +495,7 @@ export function doExport(action) {
     }
   } else if (!isV) {
     // ── Full horizontal pitch ──
-    const pad=30, py=20, pw=W-pad*2, ph=H-py*2, cx=W/2, cy=H/2;
+    const pad=30, py=20, pw=PW-pad*2, ph=PH-py*2, cx=PW/2, cy=PH/2;
     pl(() => { ctx.strokeRect(pad,py,pw,ph); });
     pl(() => { ctx.beginPath(); ctx.moveTo(cx,py); ctx.lineTo(cx,py+ph); ctx.stroke(); });
     pl(() => { ctx.beginPath(); ctx.arc(cx,cy,55,0,Math.PI*2); ctx.stroke(); });
@@ -485,7 +520,7 @@ export function doExport(action) {
     }
   } else {
     // ── Full vertical pitch ──
-    const pad=20, px=20, pw=W-pad*2, ph=H-px*2, cx=W/2, cy=H/2;
+    const pad=20, px=20, pw=PW-pad*2, ph=PH-px*2, cx=PW/2, cy=PH/2;
     pl(() => { ctx.strokeRect(pad,px,pw,ph); });
     pl(() => { ctx.beginPath(); ctx.moveTo(pad,cy); ctx.lineTo(pad+pw,cy); ctx.stroke(); });
     pl(() => { ctx.beginPath(); ctx.arc(cx,cy,55,0,Math.PI*2); ctx.stroke(); });
@@ -522,19 +557,19 @@ export function doExport(action) {
     const gV = isV ? hasGridV : hasGridH;  // vertical screen lines
 
     if (isHalf && !isV) {
-      const pad=20, py=20, pw=W-pad*2, ph=H-py*2, cy=H/2;
+      const pad=20, py=20, pw=PW-pad*2, ph=PH-py*2, cy=PH/2;
       if (gH) [cy-pbHW, cy-gaHW, cy+gaHW, cy+pbHW].forEach(y => gl(pad, y, pad+pw, y));
       if (gV) for (let i=1; i<=2; i++) gl(pad+pw*i/3, py, pad+pw*i/3, py+ph);
     } else if (isHalf && isV) {
-      const pad=20, py=20, pw=W-pad*2, ph=H-py*2, cx=W/2;
+      const pad=20, py=20, pw=PW-pad*2, ph=PH-py*2, cx=PW/2;
       if (gH) for (let i=1; i<=2; i++) gl(pad, py+ph*i/3, pad+pw, py+ph*i/3);
       if (gV) [cx-pbHW, cx-gaHW, cx+gaHW, cx+pbHW].forEach(x => gl(x, py, x, py+ph));
     } else if (isV) {
-      const pad=20, px=20, pw=W-pad*2, ph=H-px*2, cx=W/2;
+      const pad=20, px=20, pw=PW-pad*2, ph=PH-px*2, cx=PW/2;
       if (gH) for (let i=1; i<=2; i++) gl(pad, px+ph*i/3, pad+pw, px+ph*i/3);
       if (gV) [cx-pbHW, cx-gaHW, cx+gaHW, cx+pbHW].forEach(x => gl(x, px, x, px+ph));
     } else {
-      const pad=30, py=20, pw=W-pad*2, ph=H-py*2, cy=H/2;
+      const pad=30, py=20, pw=PW-pad*2, ph=PH-py*2, cy=PH/2;
       if (gH) [cy-pbHW, cy-gaHW, cy+gaHW, cy+pbHW].forEach(y => gl(pad, y, pad+pw, y));
       if (gV) for (let i=1; i<=2; i++) gl(pad+pw*i/3, py, pad+pw*i/3, py+ph);
     }
@@ -546,6 +581,9 @@ export function doExport(action) {
   renderOverlays(ctx, W, H, SCALE, canvas, prevSelected);
 }
 
+// Set by the pitch branch of doExport when a crop or frame moves the origin;
+// read by the watermark, which has to draw in window coordinates.
+let _frameOffset = null;
 let _exportBgImg = null;   // decoded photo, set by the image-mode export paths
 
 function renderOverlays(ctx, W, H, SCALE, canvas, prevSelected, onDone) {
@@ -1846,7 +1884,12 @@ function renderOverlays(ctx, W, H, SCALE, canvas, prevSelected, onDone) {
   // The ctx is already scaled by SCALE (see doExport), so pass logical W/H —
   // passing W*SCALE put the watermark off the visible canvas.
   if (S.watermarkVisible) {
+    // Undo the frame shift first: the mark sits in the exported image's
+    // corner, not the pitch's, so on a framed export it belongs to the window.
+    ctx.save();
+    if (_frameOffset) ctx.translate(_frameOffset.x, _frameOffset.y);
     drawWatermark(ctx, W, H, null);
+    ctx.restore();
   }
 
   function finalizeExport() {

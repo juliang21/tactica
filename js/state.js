@@ -53,6 +53,10 @@ export let pitchFlipped = false;
 // with nothing moved. Changing layout drops it — a crop of a full pitch
 // means nothing on a half one.
 export let pitchCrop = null;
+// Social frame: null (the pitch's own shape), '16:9' or '9:16'. It never
+// crops. The drawing keeps its size and the box grows around it, so the two
+// ratios reframe the same pitch rather than cutting it down.
+export let frameRatio = null;
 export let pitchColors = { s1: '#3a7a38', s2: '#367035', line: 'rgba(255,255,255,0.55)' };
 export let exportFmt = 'png';
 
@@ -133,6 +137,7 @@ export function setArrowPreview(v) { arrowPreview = v; }
 export function setCurrentPitchLayout(v) { currentPitchLayout = v; }
 export function setPitchFlipped(v) { pitchFlipped = v; }
 export function setPitchCropState(v) { pitchCrop = v; }
+export function setFrameRatioState(v) { frameRatio = v; }
 export function setExportFmt(v) { exportFmt = v; }
 export let dragSvg = null;
 export function setDragSvg(v) { dragSvg = v; }

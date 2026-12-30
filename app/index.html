@@ -80,7 +80,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=257">
+<link rel="stylesheet" href="/styles.css?v=263">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -1865,6 +1865,18 @@ try {
       <button class="pitch-opt" data-opt="size" data-val="half" style="display:none"></button>
       <button class="pitch-opt" data-opt="size" data-val="plain" style="display:none"></button>
 
+      <!-- Frame leads: the shape the board is posted in, picked before the
+           shape of the pitch. A coach knows where it is going before they
+           know what to show, and this choice reframes whatever they pick
+           below, so it reads top-down. Picking one also turns the pitch to
+           face it. It never crops: the frame grows around the pitch, so the
+           whole pitch stays on screen whichever ratio is chosen. -->
+      <div class="pitch-frame-row">
+        <button class="frame-opt active" data-ratio="" onclick="setBoardFrame('')" title="The pitch's own shape">Normal view</button>
+        <button class="frame-opt" data-ratio="16:9" onclick="setBoardFrame('16:9')" title="Widescreen, for video">16:9 Video</button>
+        <button class="frame-opt" data-ratio="9:16" onclick="setBoardFrame('9:16')" title="Vertical, for Stories and Shorts">9:16 Short</button>
+      </div>
+
       <div class="pitch-visual-grid">
         <!-- Row 1: Horizontal -->
         <button class="pitch-visual-btn active" data-pv-orient="horizontal" data-pv-size="full" onclick="setPitchVisual(this)" title="Full · Horizontal">
@@ -3601,57 +3613,46 @@ try {
   <div class="whatsnew-card">
     <button type="button" class="whatsnew-close" onclick="closeWhatsNew('close')" aria-label="Close">&times;</button>
 
-    <span class="whatsnew-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="9.2"/>
-        <path d="M12 6.6 15.6 9.2 14.2 13.4H9.8L8.4 9.2 12 6.6Z" fill="currentColor" stroke="none"/>
-        <path d="M12 2.8v3.8M4.1 9.2l4.3 0M19.9 9.2l-4.3 0M7.1 20.2l2.7-6.8M16.9 20.2l-2.7-6.8"/>
+    <!-- The feature, drawn rather than described. A wide board and the same
+         board as a story, side by side, which is the whole update in one
+         look. Approximate ratios on purpose: it has to read as "wide" and
+         "tall" at 176px, not survive a measurement. -->
+    <span class="whatsnew-art" aria-hidden="true">
+      <svg viewBox="0 0 176 96" fill="none">
+        <rect class="wn-art-frame" x="4" y="18" width="108" height="60" rx="7"/>
+        <rect class="wn-art-line" x="11" y="25" width="94" height="46" rx="2"/>
+        <path class="wn-art-line" d="M58 25V71"/>
+        <circle class="wn-art-line" cx="58" cy="48" r="9"/>
+        <rect class="wn-art-line" x="11" y="36" width="14" height="24"/>
+        <rect class="wn-art-line" x="91" y="36" width="14" height="24"/>
+
+        <rect class="wn-art-hero" x="128" y="10" width="44" height="76" rx="8"/>
+        <rect class="wn-art-line-hero" x="134" y="16" width="32" height="64" rx="2"/>
+        <path class="wn-art-line-hero" d="M134 48H166"/>
+        <circle class="wn-art-line-hero" cx="150" cy="48" r="8"/>
+        <rect class="wn-art-line-hero" x="140" y="16" width="20" height="11"/>
+        <rect class="wn-art-line-hero" x="140" y="69" width="20" height="11"/>
+
+        <path class="wn-art-spark" d="M120 14 121.4 18.2 125.6 19.6 121.4 21 120 25.2 118.6 21 114.4 19.6 118.6 18.2Z"/>
+        <path class="wn-art-spark" d="M166 82 166.9 84.6 169.5 85.5 166.9 86.4 166 89 165.1 86.4 162.5 85.5 165.1 84.6Z"/>
       </svg>
     </span>
 
     <h3 class="whatsnew-title" id="whatsnew-title" data-i18n="wn.title">What&rsquo;s new in T&aacute;ctica</h3>
 
-    <div class="whatsnew-list">
-        <section class="whatsnew-group">
-          <h4 class="whatsnew-group-head" data-i18n="nav.board">Tactical Board</h4>
-          <ul class="whatsnew-rows">
-          <li class="whatsnew-row">
-            <span class="whatsnew-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></span>
-            <span class="whatsnew-text" data-i18n="wn.i3">Crop the pitch to any area and work inside it.</span>
-          </li>
-          <li class="whatsnew-row">
-            <span class="whatsnew-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7h12M9 12h12M9 17h12"/><circle cx="4.5" cy="7" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17" r="1.4" fill="currentColor" stroke="none"/></svg></span>
-            <span class="whatsnew-text" data-i18n="wn.i4">Paste a team sheet and name a whole squad in one pass.</span>
-          </li>
-          </ul>
-        </section>
-        <section class="whatsnew-group">
-          <h4 class="whatsnew-group-head" data-i18n="nav.image">Image Analysis</h4>
-          <ul class="whatsnew-rows">
-          <li class="whatsnew-row">
-            <span class="whatsnew-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.6" cy="17" r="2.8"/><circle cx="18.4" cy="7" r="2.8"/><path d="M7.8 15.3 16.2 8.7"/></svg></span>
-            <span class="whatsnew-text" data-i18n="wn.i6">Connect now links the players it finds in your photo, without marking them first.</span>
-          </li>
-          </ul>
-        </section>
-        <section class="whatsnew-group">
-          <h4 class="whatsnew-group-head" data-i18n="nav.session">Session Builder</h4>
-          <ul class="whatsnew-rows">
-          <li class="whatsnew-row">
-            <span class="whatsnew-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></span>
-            <span class="whatsnew-text" data-i18n="wn.i1">Pick the numbers, the jokers and the pitch, and a rondo lands on the board ready to adjust.</span>
-          </li>
-          </ul>
-        </section>
-        <section class="whatsnew-group">
-          <h4 class="whatsnew-group-head" data-i18n="wn.gAll">Everywhere</h4>
-          <ul class="whatsnew-rows">
-          <li class="whatsnew-row">
-            <span class="whatsnew-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></svg></span>
-            <span class="whatsnew-text" data-i18n="wn.i5">Try the new light theme. It is a switch in your Coach menu.</span>
-          </li>
-          </ul>
-        </section>
+    <p class="whatsnew-lead" data-i18n="wn.i7">Post straight to Instagram Stories, TikTok and Reels. Pick video or story and your boards and drills come out the right shape, with no extra work.</p>
+
+    <!-- Where to find it. A release note that does not say where the thing
+         lives sends the coach hunting, so the control is reproduced here
+         wearing its own classes rather than redrawn: if the panel's styling
+         changes, this changes with it. Spans, not buttons, and
+         pointer-events off, so it reads as a picture and never takes a
+         click that would do nothing. -->
+    <p class="whatsnew-where" data-i18n="wn.where">Find it in the Pitch panel</p>
+    <div class="pitch-frame-row whatsnew-demo" aria-hidden="true">
+      <span class="frame-opt">Normal view</span>
+      <span class="frame-opt">16:9 Video</span>
+      <span class="frame-opt active">9:16 Short</span>
     </div>
 
     <button type="button" class="btn-primary whatsnew-cta" onclick="closeWhatsNew('continue')" data-i18n="wn.continue">Continue</button>
@@ -3740,7 +3741,7 @@ try {
 </div>
 
 <script type="module" src="/js/i18n.js?v=43"></script>
-<script type="module" src="/js/app.js?v=239"></script>
+<script type="module" src="/js/app.js?v=251"></script>
 <script type="module">
   // Deliberately NOT an import inside app.js: this is an experiment, and
   // keeping it out of the module graph means deleting it is deleting one

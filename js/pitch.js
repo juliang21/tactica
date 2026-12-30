@@ -290,6 +290,129 @@ function applyCropToSvg(svgEl, fullW, fullH) {
   svgEl.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
 }
 
+// ─── Social frame (16:9 / 9:16) ────────────────────────────────────────────
+// Widens or heightens the window onto the drawing until the box matches a
+// video ratio. It never crops: the drawing keeps its size and the box grows
+// around it, so the markings keep their true proportions and the grass fills
+// whatever opens up at the sides or ends.
+//
+// Growing rather than stretching is the whole point. The penalty box is a
+// fixed 105 deep and the centre circle a fixed r55, so a pitch drawn into a
+// wider box would read as a stretched pitch rather than a wider frame.
+//
+// Do not "fix" the grass bands by closing the window in instead. That was
+// tried: it makes players about 30% bigger on screen at 9:16 and 21% at
+// 16:9, and it costs the touchlines, because the pitch only carries 20 units
+// of margin inside its own box and there is nothing spare to reclaim. The
+// bands are not slack in the layout, they are the gap between a pitch, about
+// 0.65 wide to tall, and the ratio being targeted. Something has to fill it,
+// and the only choices are grass or pitch. Grass is the right one: a coach
+// posting a Short still needs to see where the touchline is.
+//
+// If elements read too small inside a frame, make the elements bigger
+// (BOARD_SPAWN in elements.js) rather than making the frame smaller.
+//
+// It runs after applyCropToSvg and reads whatever box that left, so a coach
+// can crop to an area and still post it as a Short.
+export function applyFrameToSvg(svgEl) {
+  const vb = svgEl.viewBox.baseVal;
+  const box = { x: vb.x, y: vb.y, w: vb.width, h: vb.height };
+  const r = S.frameRatio;
+  if (!r) return box;
+  const target = r === '16:9' ? 16 / 9 : 9 / 16;
+  const cur = box.w / box.h;
+  if (cur < target - 0.0001) {
+    const w = box.h * target;
+    box.x -= (w - box.w) / 2; box.w = w;
+  } else if (cur > target + 0.0001) {
+    const h = box.w / target;
+    box.y -= (h - box.h) / 2; box.h = h;
+  }
+  svgEl.setAttribute('width', Math.round(box.w));
+  svgEl.setAttribute('height', Math.round(box.h));
+  svgEl.setAttribute('viewBox', `${box.x} ${box.y} ${box.w} ${box.h}`);
+  return box;
+}
+
+// The layout the pitch had before a frame first turned it, and what the
+// frame turned it into. Both are needed on the way back: the first says what
+// to restore, the second says whether restoring is still the right thing. A
+// coach who picks a different shape while framed has overruled the turn, and
+// Normal view must not undo their choice.
+let _turnedFrom = null;
+let _turnedTo = null;
+
+// Picking a ratio also turns the pitch to face it, which is what a coach
+// means by "make it a Short": a wide pitch stranded in a tall frame with
+// grass above and below is not what they asked for. The orientation toggle
+// stays live afterwards, so they can still overrule it.
+//
+// Going back to Normal view turns it back. The turn is the frame's doing, so
+// it is the frame's to undo; leaving the pitch vertical after the reason for
+// it is gone strands the coach on a shape they never picked, with the
+// horizontal thumbnail still showing as selected.
+export function setFrameRatio(ratio) {
+  // Only a real change counts. Clicking the ratio you are already on is not
+  // a second use of the feature, and counting it would flatter the numbers.
+  // mode (pitch / training) is attached by logAction, so the Board and the
+  // Drill Creator split themselves across the admin's per-mode tabs.
+  if ((ratio || '') !== (S.frameRatio || '')) {
+    try { window._trackFeatureEvent?.('feature_frame', { ratio: ratio || 'normal' }); }
+    catch (e) { /* a count must never break the board */ }
+  }
+  S.setFrameRatioState(ratio || null);
+  const lay = S.currentPitchLayout;
+  let next = lay;
+
+  if (ratio === '9:16') next = lay.replace(/^(full|half|middle|3q|plain)-h(?![a-z])/, '$1-v');
+  else if (ratio === '16:9') next = lay.replace(/^(full|half|middle|3q|plain)-v(?![a-z])/, '$1-h');
+  else if (_turnedFrom) {
+    // Back to Normal. Restore only if the pitch is still sitting on the shape
+    // the frame put it on; if it has moved since, that was the coach.
+    if (lay === _turnedTo) next = _turnedFrom;
+    _turnedFrom = _turnedTo = null;
+  }
+
+  if (next !== lay) {
+    // Only the FIRST turn is recorded. Going 9:16 then 16:9 turns the pitch
+    // twice, and it is the orientation from before either of them that
+    // Normal view owes the coach, not the one in between.
+    if (ratio && !_turnedFrom) { _turnedFrom = lay; _turnedTo = next; }
+    applyLayout(next);
+  } else {
+    rebuildPitch();
+  }
+  syncFrameUI();
+}
+
+export function syncFrameUI() {
+  // Scoped past the What's New card's copy of this row. Those spans wear
+  // .frame-opt so they cannot drift from the real control's styling, but
+  // they carry no data-ratio, so an unscoped query read them as the Normal
+  // option and lit all three of them whenever the board was unframed.
+  document.querySelectorAll('.pitch-frame-row:not(.whatsnew-demo) .frame-opt').forEach(b => {
+    b.classList.toggle('active', (b.dataset.ratio || '') === (S.frameRatio || ''));
+  });
+  document.querySelectorAll('.pitch-opt[data-opt="orientation"]').forEach(b => {
+    b.classList.toggle('active', b.dataset.val === (/-v(?![a-z])/.test(S.currentPitchLayout) ? 'vertical' : 'horizontal'));
+  });
+
+  // The thumbnail grid too. It is the only orientation a coach can actually
+  // see (the toggles above it are hidden), and when the frame turned the
+  // pitch it kept showing the shape they had picked rather than the one on
+  // screen. The grid's job is to say what the pitch IS, so it follows.
+  //
+  // The guard keeps the legacy half-half layout out of this: without it the
+  // 'h' of its second half matches and lights up the horizontal half thumb.
+  const m = /^(full|half|middle|3q|plain)-(h|v)(?![a-z])/.exec(S.currentPitchLayout);
+  if (m) {
+    const size = m[1], orient = m[2] === 'v' ? 'vertical' : 'horizontal';
+    document.querySelectorAll('.pitch-visual-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.pvSize === size && b.dataset.pvOrient === orient);
+    });
+  }
+}
+
 // Set or clear the crop and redraw. Pass null to go back to the full pitch:
 // nothing on the board moves, the window just widens again.
 export function setPitchCrop(rect) {
@@ -307,6 +430,26 @@ export function syncCropUI() {
   btn.classList.toggle('active', on);
   const label = btn.querySelector('.pitch-crop-label');
   if (label) label.textContent = on ? 'Reset crop' : 'Crop pitch';
+}
+
+// One definition of vertical. There were three different regexes for this
+// across pitch.js, ui.js, app.js and export.js, and the short ones omitted
+// middle-v, 3q-v and plain-v, which is why those layouts exported with
+// their stripes running the wrong way.
+export const PITCH_IS_VERTICAL = /^(full|half|middle|3q|plain)-v(?![a-z])/;
+
+// The size the pitch is DRAWN at, before any crop or frame narrows or widens
+// the window onto it. Exported because the canvas exporter has to draw the
+// same markings at the same size: it used to take its dimensions from the
+// viewBox, which is the window rather than the drawing, so a crop or a 16:9
+// frame made it stretch the pitch to fill the new box.
+export function naturalPitchSize(layout) {
+  const v = PITCH_IS_VERTICAL.test(layout);
+  if (layout.startsWith('plain'))  return v ? { w: 280, h: 420 } : { w: 420, h: 280 };
+  if (layout.startsWith('middle')) return v ? { w: 480, h: 350 } : { w: 350, h: 480 };
+  if (layout.startsWith('3q'))     return v ? { w: 480, h: 550 } : { w: 550, h: 480 };
+  if (layout.startsWith('half'))   return v ? { w: 480, h: 400 } : { w: 400, h: 480 };
+  return v ? { w: 480, h: 680 } : { w: 700, h: 480 };
 }
 
 export function rebuildPitch() {
@@ -327,28 +470,7 @@ export function rebuildPitch() {
   const pbHW = 130;  // penalty box half-width (~59% of pitch width, realistic proportions)
   const gaHW = 60;   // goal area half-width
 
-  let W, H;
-  if (isPlain && !isVertical) {
-    W = 420; H = 280;   // zoomed-in plain training area (no markings)
-  } else if (isPlain && isVertical) {
-    W = 280; H = 420;
-  } else if (isMiddle && !isVertical) {
-    W = 350; H = 480;
-  } else if (isMiddle && isVertical) {
-    W = 480; H = 350;
-  } else if (is3Q && !isVertical) {
-    W = 550; H = 480;
-  } else if (is3Q && isVertical) {
-    W = 480; H = 550;
-  } else if (isHalf && !isVertical) {
-    W = 400; H = 480;  // horizontal half pitch (goal on right)
-  } else if (isHalf && isVertical) {
-    W = 480; H = 400;  // vertical half pitch (goal at bottom)
-  } else if (isVertical) {
-    W = 480; H = 680;
-  } else {
-    W = 700; H = 480;
-  }
+  const { w: W, h: H } = naturalPitchSize(lay);
 
   svgEl.setAttribute('width', W);
   svgEl.setAttribute('height', H);
@@ -357,6 +479,9 @@ export function rebuildPitch() {
   // layout sets the full box, because rebuildPitch runs on every colour,
   // grid and goal change and would otherwise silently undo the crop.
   applyCropToSvg(svgEl, W, H);
+  // The frame goes on last so it reads the cropped box, and before the fit so
+  // the viewport scales the framed box rather than the bare pitch.
+  const FB = applyFrameToSvg(svgEl);
   fitPitchToViewport();
 
   // Update stripe pattern — 9 stripes per half (18 total on a full pitch).
@@ -402,7 +527,10 @@ export function rebuildPitch() {
 
   // Update background rect
   const pitchBg = svgEl.querySelector('rect[fill="url(#stripes)"]');
-  if (pitchBg) { pitchBg.setAttribute('width', W); pitchBg.setAttribute('height', H); }
+  if (pitchBg) {
+    pitchBg.setAttribute('x', FB.x); pitchBg.setAttribute('y', FB.y);
+    pitchBg.setAttribute('width', FB.w); pitchBg.setAttribute('height', FB.h);
+  }
 
   // Remove old markings (keep defs, objects-layer, players-layer)
   Array.from(svgEl.children).forEach(child => {
@@ -415,7 +543,10 @@ export function rebuildPitch() {
   // boundaries into faint bands even when both stripe rects share a colour.
   const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   const solidBg = S.pitchColors.s1 === S.pitchColors.s2;
-  bg.setAttribute('width', W); bg.setAttribute('height', H);
+  // Covers the framed box: at 16:9 or 9:16 the grass has to reach the new
+  // edges, or the page shows through where the frame opened up.
+  bg.setAttribute('x', FB.x); bg.setAttribute('y', FB.y);
+  bg.setAttribute('width', FB.w); bg.setAttribute('height', FB.h);
   bg.setAttribute('fill', solidBg ? S.pitchColors.s1 : 'url(#stripes)');
   svgEl.insertBefore(bg, document.getElementById('objects-layer'));
 

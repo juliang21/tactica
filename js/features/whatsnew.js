@@ -27,7 +27,7 @@
 // one and stands down in turn. Moving any of the three means rechecking all
 // three.
 
-const RELEASE_ID = 'whatsnew-2026-12-19';
+const RELEASE_ID = 'whatsnew-2026-12-30';
 const SEEN_KEY = 'tactica_whatsnew_seen';
 const MIN_TENURE_MS = 3 * 24 * 60 * 60 * 1000;
 const DELAY_MS = 5000;

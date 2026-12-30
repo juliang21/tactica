@@ -37,6 +37,8 @@ export default {
   "wn.i4": "Collez une feuille de match et nommez tout l’effectif d’un coup.",
   "wn.i5": "Essayez le nouveau thème clair. C’est un interrupteur dans votre menu Coach.",
   "wn.i6": "Relier connecte maintenant les joueurs trouvés sur votre photo, sans les marquer avant.",
+  'wn.i7': 'Publiez directement sur Instagram Stories, TikTok et Reels. Choisissez vidéo ou story et vos tableaux et exercices sortent au bon format, sans effort en plus.',
+  'wn.where': 'À trouver dans le panneau Pitch',
   "wn.gAll": "Partout",
   "wn.continue": "Continuer",
   "wn.love": "Táctica vous plaît ? Laissez une note",

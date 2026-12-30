@@ -1735,8 +1735,40 @@ html.santa .santa-hat {
   cursor: pointer; transition: all .15s;
 }
 .whatsnew-close:hover { color: var(--text); border-color: var(--border-strong); }
-.whatsnew-mark { color: var(--accent); flex: 0 0 auto; }
-.whatsnew-mark svg { width: 46px; height: 46px; display: block; }
+/* The release art. One picture doing the job the icon row used to: a board,
+   and the same board as a story. It is the only loud thing on the card, so
+   everything under it stays quiet. */
+.whatsnew-art { display: block; width: 176px; max-width: 100%; margin: 0 auto; }
+.whatsnew-art svg { width: 100%; height: auto; display: block; }
+.wn-art-frame { stroke: var(--border); stroke-width: 2; }
+.wn-art-line { stroke: var(--text-dim); stroke-width: 1.2; opacity: 0.75; }
+/* The story frame is the new thing, so it carries the accent and the wide
+   board beside it stays in the panel's own greys. */
+.wn-art-hero { stroke: var(--accent); stroke-width: 2; }
+.wn-art-line-hero { stroke: var(--accent); stroke-width: 1.2; opacity: 0.6; }
+.wn-art-spark { fill: var(--accent); }
+
+/* "Find it in the Pitch panel", in the panel's own label style: uppercase
+   and tracked out, because that is what every section header in the real
+   panel looks like and this is pointing at one. */
+.whatsnew-where {
+  margin: 18px 0 0; text-align: center;
+  font-family: 'Google Sans', system-ui, sans-serif;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-dim);
+}
+/* The control, borrowed whole. Only two things are its own here: it cannot
+   be clicked, and spans need the centring a button gets for free. */
+.whatsnew-demo { pointer-events: none; max-width: 300px; margin-inline: auto; }
+.whatsnew-demo .frame-opt { text-align: center; }
+
+/* One update, one sentence. Centred under the art rather than set as a row
+   with an icon, which would put a second small picture next to a big one. */
+.whatsnew-lead {
+  margin: 4px 0 2px; text-align: center; max-width: 42ch; margin-inline: auto;
+  font-family: 'Google Sans', system-ui, sans-serif;
+  font-size: 14px; line-height: 1.55; color: var(--text-muted);
+}
 .whatsnew-title {
   margin: 0; text-align: center;
   font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: var(--text);
@@ -1847,14 +1879,17 @@ html[data-theme="paper"] .btn-ghost { border-color: var(--border-strong); }
 .pitch-toggle-row {
   display: flex; gap: 4px;
 }
-.pitch-opt {
+.pitch-opt,
+.frame-opt {
   flex: 1; padding: 7px 0; border: 1px solid var(--border);
   border-radius: var(--radius-sm); background: transparent;
   color: var(--text-dim); font-family: 'Google Sans', system-ui, sans-serif; font-size: 12px; font-weight: 500;
   cursor: pointer; transition: all 0.15s;
 }
-.pitch-opt:hover { border-color: var(--text-dim); color: var(--text-muted); }
-.pitch-opt.active {
+.pitch-opt:hover,
+.frame-opt:hover { border-color: var(--text-dim); color: var(--text-muted); }
+.pitch-opt.active,
+.frame-opt.active {
   background: var(--text); border-color: transparent;
   color: var(--bg); font-weight: 600;
 }
@@ -1915,8 +1950,25 @@ html[data-theme="paper"] .btn-ghost { border-color: var(--border-strong); }
 .pitch-flip-btn.active { background: var(--surface-hover); border-color: var(--text); color: var(--text); }
 /* Crop and Flip are both one-line actions on the same object — side by side
    they say the same thing in half the height. */
-.pitch-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 8px; }
-.pitch-btn-row .pitch-flip-btn { width: auto; margin-top: 0; gap: 5px; padding: 6px 4px; white-space: nowrap; }
+/* Frame picker. Wears the same segmented-control styling as the size
+   options above, so the panel reads as one system: no colour of its own, and
+   the selected state is the app's existing inversion rather than an accent
+   fill. Only the spacing is its own, because these are words rather than
+   icons and sat too tight at the thumbnails' padding. */
+.pitch-frame-row { display: flex; gap: 8px; margin: 12px 0; }
+.frame-opt {
+  padding: 10px 4px; line-height: 1.25;
+  /* "Normal view" and "16:9 Video" are two words in a third of a narrow
+     panel. Wrapping to a second line keeps all three slots equal and legible
+     rather than clipping or forcing the row wider than the panel. */
+  white-space: normal; word-break: keep-all;
+}
+
+/* Same padding and gap as .pitch-frame-row above. These two rows stack in
+   one panel, so a 6px button under a 10px one reads as a slip rather
+   than a hierarchy. Change one, change the other. */
+.pitch-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.pitch-btn-row .pitch-flip-btn { width: auto; margin-top: 0; gap: 5px; padding: 10px 4px; white-space: nowrap; }
 
 /* ── Pitch Switch Rows (checkbox toggles) ── */
 .pitch-switch-row {

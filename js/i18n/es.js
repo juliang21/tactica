@@ -41,6 +41,8 @@ export default {
     'wn.i4': 'Pega una lista de jugadores y nombra a toda la plantilla de una vez.',
     'wn.i5': 'Prueba el nuevo tema claro. Es un interruptor en tu menú de Entrenador.',
     'wn.i6': 'Conectar ahora une a los jugadores que encuentra en tu foto, sin marcarlos antes.',
+    'wn.i7': 'Publica directo en Instagram Stories, TikTok y Reels. Elige vídeo o historia y tus pizarras y ejercicios salen con la forma correcta, sin trabajo extra.',
+    'wn.where': 'Lo encuentras en el panel Campo',
     'wn.gAll': 'En toda la app',
     'wn.continue': 'Continuar',
     'wn.love': '¿Te gusta Táctica? Déjanos tu valoración',

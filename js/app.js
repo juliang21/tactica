@@ -21,7 +21,7 @@ import { setTool, setArrowType, selectTeamContext, applyKit, applyColor, placeFo
          applyLadderRungs, applyLadderColor, applyPoleColor, applyHoopColor, applyMannequinColor,
          applySize, applyRotation, clearAll } from './ui.js';
 import { getOrCreateMarker, arrowWidthOf } from './arrow-style.js';
-import { setPitch, setPitchColor, setPitchOpt, setPitchVisual, togglePitchFlip, updatePitchFromToggles, setPitchLineColor, toggleStripes, rebuildPitch, fitPitchToViewport } from './pitch.js';
+import { setPitch, setPitchColor, setPitchOpt, setPitchVisual, togglePitchFlip, setFrameRatio, updatePitchFromToggles, setPitchLineColor, toggleStripes, rebuildPitch, fitPitchToViewport } from './pitch.js';
 import { exportImage, selectFmt, closeExport, doExport, drawWatermark } from './export.js?v=33';
 import { triggerImageUpload, handleImageUpload, enterImageMode, exitImageMode, toggleMiniPitch, setMiniPitchType, setMiniPitchColor, setMiniPitchLine, updateMiniPitch } from './imagemode.js?v=21';
 import { findPlayerAt, detectAt, flashDetection, isDetectionReady, getDetections } from './detect.js?v=16';
@@ -46,7 +46,7 @@ import './features/feedback.js?v=2';
 import './features/bundles.js';
 import './features/zoom.js?v=20';
 import './features/notes.js';
-import { maybeShowWhatsNew } from './features/whatsnew.js?v=4';
+import { maybeShowWhatsNew } from './features/whatsnew.js?v=5';
 import { refreshFocus, setFocus } from './features/focus-mode.js?v=4';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=10';
 import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
@@ -56,7 +56,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js?v=2';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=45';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=46';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
@@ -1603,6 +1603,12 @@ window.setPitchVisual = function(el) {
   if (u) logAction(u.uid, u.email, 'feature_pitch_change', parsePitchLayout(S.currentPitchLayout)).catch(() => {});
   if (typeof window.gtag === 'function') window.gtag('event', 'feature_pitch_type', { pitch_type: S.currentPitchLayout, tool_name: 'tactica' });
 };
+// The board's output shape. Delegates straight to pitch.js, which also turns
+// the pitch to face the frame and keeps both toggles in step.
+window.setBoardFrame = function (ratio) {
+  setFrameRatio(ratio || null);
+};
+
 window.togglePitchFlip = function() {
   togglePitchFlip();
   const u = getCurrentUser();

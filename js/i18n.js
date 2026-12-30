@@ -106,6 +106,8 @@ const STRINGS = {
     'wn.i4': 'Paste a team sheet and name a whole squad in one pass.',
     'wn.i5': 'Try the new light theme. It is a switch in your Coach menu.',
     'wn.i6': 'Connect now links the players it finds in your photo, without marking them first.',
+    'wn.i7': 'Post straight to Instagram Stories, TikTok and Reels. Pick video or story and your boards and drills come out the right shape, with no extra work.',
+    'wn.where': 'Find it in the Pitch panel',
     'wn.gAll': 'Everywhere',
     'wn.continue': 'Continue',
     'wn.love': 'Enjoying Táctica? Leave a rating',
@@ -708,7 +710,7 @@ const _loading = new Map();
 export function loadLang(lang) {
   if (lang === 'en' || STRINGS[lang]) return Promise.resolve(STRINGS[lang]);
   if (_loading.has(lang)) return _loading.get(lang);
-  const p = import(`./i18n/${lang}.js?v=44`)
+  const p = import(`./i18n/${lang}.js?v=45`)
     .then(m => { STRINGS[lang] = m.default; return STRINGS[lang]; })
     .catch(e => { console.warn('[i18n] could not load', lang, e); return null; });
   _loading.set(lang, p);

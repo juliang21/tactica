@@ -1099,7 +1099,7 @@ window.applyDateFilter = function() {
   renderLanguages(filteredSessions, filteredActions);
   renderSignupSources(allUsersFiltered, startMs, endMs);
   renderSignupDevices(allUsersFiltered, startMs, endMs);
-  renderSignupPages();
+  renderSignupPages(startStr, endStr);
   renderSignupCountries(startStr, endStr, signUps);
   renderTrafficSources(startStr, endStr);
   renderWau();
@@ -1590,6 +1590,15 @@ const FEATURE_CONFIGS_TACTICAL = [
     { label: 'Names entered', action: 'squad_list_named', metaKey: null, filterFn: inMode('pitch') },
     { label: 'Team sheet pasted', action: 'squad_list_paste', metaKey: null, filterFn: inMode('pitch') },
   ]},
+  // Which output shape coaches actually pick. Normal is counted too, so the
+  // denominator is every deliberate choice rather than only the social ones:
+  // 16:9 and 9:16 against a large Normal means the feature is being tried and
+  // backed out of. Counts start at zero on 30 Dec 2026, no backfill.
+  { label: 'Social Frame', isGroup: true, children: [
+    { label: '16:9 Video', action: 'feature_frame', metaKey: null, filterFn: a => inMode('pitch')(a) && a.meta && a.meta.ratio === '16:9' },
+    { label: '9:16 Short', action: 'feature_frame', metaKey: null, filterFn: a => inMode('pitch')(a) && a.meta && a.meta.ratio === '9:16' },
+    { label: 'Back to Normal', action: 'feature_frame', metaKey: null, filterFn: a => inMode('pitch')(a) && a.meta && a.meta.ratio === 'normal' },
+  ]},
   { label: 'Toolbar Toggle', action: 'feature_toolbar_toggle', metaKey: 'type', filterFn: inMode('pitch') },
 ];
 
@@ -1621,6 +1630,15 @@ const FEATURE_CONFIGS_IMAGE = [
 ];
 
 const FEATURE_CONFIGS_TRAINING = [
+  // Which output shape coaches actually pick. Normal is counted too, so the
+  // denominator is every deliberate choice rather than only the social ones:
+  // 16:9 and 9:16 against a large Normal means the feature is being tried and
+  // backed out of. Counts start at zero on 30 Dec 2026, no backfill.
+  { label: 'Social Frame', isGroup: true, children: [
+    { label: '16:9 Video', action: 'feature_frame', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.ratio === '16:9' },
+    { label: '9:16 Short', action: 'feature_frame', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.ratio === '9:16' },
+    { label: 'Back to Normal', action: 'feature_frame', metaKey: null, filterFn: a => inMode('training')(a) && a.meta && a.meta.ratio === 'normal' },
+  ]},
   { label: 'Drills', isGroup: true, children: [
     { label: 'Drill Started', action: 'training_drill_started', metaKey: null },
     { label: 'Drill Saved', action: 'training_drill_saved', metaKey: null },
@@ -2303,14 +2321,38 @@ function foldCategories(raw) {
 // raw: ten locale homepages as separate rows would bury the one comparison that
 // matters, which is homepage against the three content pages.
 //
-// Date-filter independent, like the countries below it: this is a map of the
-// whole user base, not a trend.
-function renderSignupPages() {
+// Sliced to the picker's range, the same way the countries panel below is.
+// The function writes signupLandingDaily (date+page rows for the 60 days GA
+// holds) alongside the all-time roll-up; the all-time array stays as the
+// fallback for a doc written before the daily query shipped, so the panel
+// keeps working until the next sync lands. Which of the two is on screen is
+// always stated in the foot line.
+function renderSignupPages(startStr, endStr) {
   const el = document.getElementById('signup-pages');
   if (!el) return;
-  const rows = (_trafficData && _trafficData.signupLandingPages) || [];
+  const dailyRows = (_trafficData && _trafficData.signupLandingDaily) || [];
+  const allTime = (_trafficData && _trafficData.signupLandingPages) || [];
+  const startKey = (startStr || '').replaceAll('-', '');
+  const endKey = (endStr || '').replaceAll('-', '');
+  const periodic = dailyRows.length > 0 && !!startKey && !!endKey;
+  let rows, clipped = false;
+  if (periodic) {
+    const by = {};
+    dailyRows.forEach(r => {
+      if (r.date >= startKey && r.date <= endKey) by[r.page] = (by[r.page] || 0) + r.users;
+    });
+    rows = Object.entries(by).map(([page, users]) => ({ page, users }));
+    const oldest = dailyRows.reduce((m, r) => (!m || r.date < m ? r.date : m), null);
+    clipped = !!(oldest && startKey < oldest);
+  } else {
+    rows = allTime;
+  }
   if (!rows.length) {
-    el.innerHTML = `<div style="color:#777;font-size:12px;padding:6px 0">No GA landing-page data yet &mdash; deploy refreshTrafficSources, then hit forceRefreshTraffic once.</div>`;
+    el.innerHTML = `<div style="color:#777;font-size:12px;padding:6px 0">`
+      + (periodic
+          ? `No GA sign-ups in this date range${clipped ? ' (sync covers the last 60 days only)' : ''}.`
+          : `No GA landing-page data yet &mdash; deploy refreshTrafficSources, then hit forceRefreshTraffic once.`)
+      + `</div>`;
     return;
   }
   // A landing page arrives as a path with no trailing slash ("/tactical-board").
@@ -2331,7 +2373,9 @@ function renderSignupPages() {
     const b = BUCKETS.find(x => x.test(r.page));
     if (b) tally[b.key] += r.users; else other += r.users;
   });
-  const total = _trafficData.signupLandingTotal || rows.reduce((n, r) => n + r.users, 0);
+  const total = periodic
+    ? rows.reduce((n, r) => n + r.users, 0)
+    : (_trafficData.signupLandingTotal || rows.reduce((n, r) => n + r.users, 0));
   const out = BUCKETS.map(b => ({ label: b.label, users: tally[b.key], key: b.key }))
     .concat(other ? [{ label: 'Other pages', users: other, key: 'other' }] : [])
     .filter(r => r.users > 0)
@@ -2341,7 +2385,8 @@ function renderSignupPages() {
 
   let html = `<div style="color:#888;font-size:11px;margin-bottom:8px">`
     + `<strong style="color:#ccc">${total} sign-ups</strong> GA saw, by the page the session started on`
-    + ` &middot; all time`
+    + (periodic ? ` &middot; in the selected range` : ` &middot; all time (awaiting the next GA sync for ranges)`)
+    + (clipped ? ` &middot; range clipped to the 60-day sync window` : ``)
     + `</div>`;
   out.forEach(r => {
     const share = total ? Math.round((r.users / total) * 100) : 0;

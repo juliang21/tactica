@@ -37,6 +37,8 @@ export default {
   "wn.i4": "Kadro listesini yapıştır, tüm takımı tek seferde isimlendir.",
   "wn.i5": "Yeni açık temayı dene. Antrenör menündeki bir düğme.",
   "wn.i6": "Bağla artık fotoğraftaki oyuncuları bulup birleştiriyor, önceden işaretlemeden.",
+  'wn.i7': 'Doğrudan Instagram Stories, TikTok ve Reels için paylaş. Video ya da hikâye seç, tahtaların ve çalışmaların doğru formatta çıksın, ekstra iş yok.',
+  'wn.where': 'Pitch panelinde bulabilirsin',
   "wn.gAll": "Her yerde",
   "wn.continue": "Devam",
   "wn.love": "Táctica’yı beğendin mi? Puan ver",
