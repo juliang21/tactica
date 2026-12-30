@@ -1135,12 +1135,14 @@ body.shared-view #pitch-wrap {
      synthesise one here. So the extra weight is drawn instead: a hairline
      stroke in the same colour thickens every stem evenly.
 
-     0.3px because a 100 step thickens stems by around a twentieth, which at
-     this size is about that. It does not touch the advance width, measured
-     at 120.41px with and without, so nothing reflows and the mark keeps the
-     app's spacing. Where the property is unsupported it simply does not
-     apply and the wordmark stays at a clean 700. */
-  -webkit-text-stroke: 0.3px currentColor;
+     0.6px, which is two such steps: a 100 step thickens stems by around a
+     twentieth, 0.3px covered the first and this doubles it, so the mark now
+     sits roughly where a 900 would if the family had one. It does not touch
+     the advance width, measured at 120.41px at every stroke value, so
+     nothing reflows and the mark keeps the app's spacing. Where the property
+     is unsupported it simply does not apply and the wordmark stays at a
+     clean 700. */
+  -webkit-text-stroke: 0.6px currentColor;
 }
 /* ── Seasonal: Santa hat on the wordmark (24-25 Dec) ──────────────────────
    Shown only when the early-paint script in the page head puts .santa on
