@@ -1846,15 +1846,6 @@ html.santa .santa-hat {
 .feature-figure { position: relative; min-width: 0; }
 .feature-figure .landing-mockup {
   position: relative; z-index: 1;
-  transform: rotateX(4deg) rotateY(9deg) rotate(-3.6deg);
-  transform-style: preserve-3d;
-}
-.landing-feature.is-flipped .feature-figure .landing-mockup,
-[dir="rtl"] .feature-figure .landing-mockup {
-  transform: rotateX(4deg) rotateY(-9deg) rotate(3.6deg);
-}
-[dir="rtl"] .landing-feature.is-flipped .feature-figure .landing-mockup {
-  transform: rotateX(4deg) rotateY(9deg) rotate(-3.6deg);
 }
 .feature-figure .landing-shot { width: 100%; height: auto; display: block; }
 /* Lifted further off the page than the hero's frame. The mesh behind them is
@@ -1923,14 +1914,6 @@ html.santa .santa-hat {
   .landing-feature.is-flipped .feature-figure { order: 2; }
   .feature-title { font-size: clamp(24px, 7.4vw, 32px); }
   .feature-lead, .feature-body { max-width: 100%; }
-  .feature-figure .landing-mockup,
-  .landing-feature.is-flipped .feature-figure .landing-mockup {
-    transform: rotateY(5deg) rotate(-2.2deg);
-  }
-  [dir="rtl"] .feature-figure .landing-mockup,
-  [dir="rtl"] .landing-feature.is-flipped .feature-figure .landing-mockup {
-    transform: rotateY(-5deg) rotate(2.2deg);
-  }
 }
 
 /* ---- What coaches say ----------------------------------------------------
