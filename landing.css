@@ -1564,17 +1564,18 @@ html.santa .santa-hat {
   z-index: 0; overflow: hidden; pointer-events: none;
 }
 .landing-pitch img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; display: block;
-  /* A slow drift, so the first screen is never quite still. 40s each way and
-     6% of travel: about one pixel every two seconds at this size, which is
-     under what the eye catches looking straight at it. It reads as depth
-     rather than as an animation, which is the point. Transform only, so it
-     composites on the GPU and costs nothing per frame.
+  /* A slow drift, so the first screen is never quite still. 25s each way and
+     6% of travel, which measures 31px at the edges on a 1024px viewport, or
+     about a pixel a second. Slow enough to read as depth rather than as an
+     animation, which is the point, and the rate is the whole design: it was
+     40s first and that was too close to standing still. Transform only, so
+     it composites on the GPU and costs nothing per frame.
 
      It scales up and never down. The picture is object-fit: cover, so 1 is
      already the smallest scale that fills the box and anything below it would
      show the page behind at the edges. The gradient wash lives on the parent
      rather than here, so it holds still while the picture moves under it. */
-  animation: pitchDrift 40s ease-in-out infinite alternate;
+  animation: pitchDrift 25s ease-in-out infinite alternate;
 }
 @keyframes pitchDrift {
   from { transform: scale(1); }
