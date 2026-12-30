@@ -1638,7 +1638,7 @@ html.santa .santa-hat {
 .landing-bio {
   width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
   box-sizing: border-box; flex: 0 0 auto;
-  padding: clamp(64px, 10vh, 132px) clamp(24px, 5vw, 92px) clamp(24px, 3vh, 44px);
+  padding: clamp(96px, 15vh, 190px) clamp(24px, 5vw, 92px) clamp(24px, 3vh, 44px);
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: clamp(28px, 4vw, 64px);
@@ -1794,7 +1794,7 @@ html.santa .santa-hat {
 .landing-feature {
   width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
   box-sizing: border-box; flex: 0 0 auto;
-  padding: clamp(64px, 10vh, 132px) clamp(24px, 5vw, 92px) 0;
+  padding: clamp(96px, 15vh, 190px) clamp(24px, 5vw, 92px) 0;
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: clamp(28px, 4vw, 64px);
@@ -1918,7 +1918,7 @@ html.santa .santa-hat {
   .landing-proof .lstat-num { font-size: clamp(24px, 7vw, 36px); letter-spacing: -1.4px; }
 
   .landing-feature,
-  .landing-feature.is-flipped { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 48px 24px 0; }
+  .landing-feature.is-flipped { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 76px 24px 0; }
   .landing-feature.is-flipped .feature-words { order: 1; }
   .landing-feature.is-flipped .feature-figure { order: 2; }
   .feature-title { font-size: clamp(24px, 7.4vw, 32px); }
@@ -1949,7 +1949,7 @@ html.santa .santa-hat {
   width: 100%; max-width: var(--landing-max, 1200px); margin: 0 auto;
   box-sizing: border-box; flex: 0 0 auto;
   position: relative; z-index: 1;
-  padding: clamp(64px, 10vh, 132px) clamp(24px, 5vw, 92px) 0;
+  padding: clamp(96px, 15vh, 190px) clamp(24px, 5vw, 92px) 0;
   display: grid;
   grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
   gap: clamp(28px, 5vw, 80px);
@@ -2028,7 +2028,7 @@ html.santa .santa-hat {
 
 @media (max-width: 860px) {
   .landing-voices {
-    padding: 48px 24px 0;
+    padding: 76px 24px 0;
     grid-template-columns: minmax(0, 1fr);
     gap: 30px;
   }
