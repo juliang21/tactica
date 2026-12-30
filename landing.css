@@ -1129,6 +1129,18 @@ body.shared-view #pitch-wrap {
 .landing-logo {
   font-family: 'Google Sans', system-ui, sans-serif; font-size: 19px; font-weight: 700;
   letter-spacing: 0.1875em; text-transform: uppercase; color: var(--text);
+  /* Google Sans stops at 700. font-weight: 800 is accepted silently and
+     renders identically, pixel for pixel and 298px wide either way at 46px,
+     because there is no heavier face to reach for and the browser does not
+     synthesise one here. So the extra weight is drawn instead: a hairline
+     stroke in the same colour thickens every stem evenly.
+
+     0.3px because a 100 step thickens stems by around a twentieth, which at
+     this size is about that. It does not touch the advance width, measured
+     at 120.41px with and without, so nothing reflows and the mark keeps the
+     app's spacing. Where the property is unsupported it simply does not
+     apply and the wordmark stays at a clean 700. */
+  -webkit-text-stroke: 0.3px currentColor;
 }
 /* ── Seasonal: Santa hat on the wordmark (24-25 Dec) ──────────────────────
    Shown only when the early-paint script in the page head puts .santa on
