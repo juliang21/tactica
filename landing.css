@@ -1111,15 +1111,24 @@ body.shared-view #pitch-wrap {
   position: relative; z-index: 2;
   display: flex; align-items: center; justify-content: space-between;
 }
-/* The wordmark is the app's, not the page's. These five values are copied
-   from .tool-logo in styles.css and must stay copies: Google Sans 700 at
-   16px, 3px of tracking, uppercase, in --text rather than the accent. A
-   coach who signs up should meet the same mark on the other side of the
-   door, and this is the one piece of the landing that is not the landing's
-   to restyle. The display face below deliberately does not claim it. */
+/* The wordmark is the app's, not the page's. Face, weight, case and colour
+   are copied from .tool-logo in styles.css and must stay copies: Google Sans
+   700, uppercase, --text rather than the accent. A coach who signs up should
+   meet the same mark on the other side of the door, and the display face
+   below deliberately does not claim it.
+
+   Size is the one value that is ours. The app's 16px is set against dense
+   chrome a few pixels from the pitch; this header is wide and nearly empty,
+   and the same 16px read as small in it. 19px, which is a step up without
+   going back to the 21px it was before.
+
+   So the tracking is written as a ratio rather than a number: 0.1875em is
+   the app's own 3px over its own 16px, which keeps the letters spaced the
+   way the app spaces them at whatever size this ends up. Change the size and
+   the spacing follows by itself. */
 .landing-logo {
-  font-family: 'Google Sans', system-ui, sans-serif; font-size: 16px; font-weight: 700;
-  letter-spacing: 3px; text-transform: uppercase; color: var(--text);
+  font-family: 'Google Sans', system-ui, sans-serif; font-size: 19px; font-weight: 700;
+  letter-spacing: 0.1875em; text-transform: uppercase; color: var(--text);
 }
 /* ── Seasonal: Santa hat on the wordmark (24-25 Dec) ──────────────────────
    Shown only when the early-paint script in the page head puts .santa on
