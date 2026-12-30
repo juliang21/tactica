@@ -7215,7 +7215,7 @@ html[data-theme="paper"] .coach-tools-btn[aria-expanded="true"] {
   display: none; position: absolute; top: calc(100% + 8px); left: 50%;
   transform: translateX(-50%);
   width: 320px; max-height: calc(100vh - 110px); overflow: auto;
-  padding: var(--space-4);
+  padding: var(--space-5);
   background: var(--panel); border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--float-shadow, 0 8px 28px rgba(0, 0, 0, 0.12));
@@ -7248,8 +7248,8 @@ html:not([data-theme="paper"]) .coach-tools-panel {
 }
 .coach-tools-row {
   display: flex; gap: var(--space-3); width: 100%; text-align: left;
-  align-items: flex-start; padding: var(--space-2);
-  margin-bottom: var(--space-0);
+  align-items: flex-start; padding: var(--space-3);
+  margin-bottom: var(--space-1);
   background: none; border: none; border-radius: 12px;
   color: inherit; font-family: 'Google Sans', system-ui, sans-serif; cursor: pointer;
   text-decoration: none;
@@ -7291,8 +7291,8 @@ html:not([data-theme="paper"]) .coach-tools-row.is-here:hover {
   font-size: 14px; font-weight: 700; color: var(--text);
 }
 .coach-tools-desc {
-  display: block; margin-top: 2px; line-height: 1.4;
-  font-size: 12.5px; font-weight: 500; color: var(--text-muted);
+  display: block; margin-top: 3px; line-height: 1.4;
+  font-size: 12.5px; font-weight: 400; color: var(--text-muted);
 }
 /* Only the row you are on says so. */
 .coach-tools-here { display: none; font-size: 11px; font-weight: 700; color: var(--accent); }
