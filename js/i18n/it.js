@@ -4,7 +4,7 @@ export default {
   "landing.getStarted": "Inizia",
   "landing.headline1": "Domina ogni giocata",
   "landing.headline2": "con Táctica",
-  "landing.sub": "Porta il tuo lavoro da allenatore a un altro livello con la lavagna tattica professionale e intuitiva di Táctica. Progetta moduli, disegna giocate e condividile come video o con un link.",
+  "landing.sub": "Porta il tuo lavoro da allenatore a un altro livello con un unico kit per analizzare le partite e preparare la squadra per la prossima. Condividi tutto come video, immagine o con un link.",
   "landing.ratingLabel": "valutazione media",
   "landing.reviewsWord": "recensioni",
   "landing.coachesLabel": "allenatori su Táctica",

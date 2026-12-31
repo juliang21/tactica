@@ -13,7 +13,7 @@ export default {
     'landing.getStarted': 'ابدأ الآن',
     'landing.headline1': 'أتقن كل لعبة',
     'landing.headline2': 'مع Táctica',
-    'landing.sub': 'ارتقِ بتدريبك مع اللوحة التكتيكية الاحترافية وسهلة الاستخدام من Táctica. خطّط التشكيلات، وارسم اللعبات المتحركة، وشاركها كفيديو أو عبر رابط.',
+    'landing.sub': 'ارتقِ بتدريبك مع مجموعة أدوات واحدة لتحليل مبارياتك وتجهيز الفريق للمباراة القادمة. شارك كل ذلك كفيديو أو صورة أو رابط.',
     'landing.ratingLabel': 'متوسط التقييم',
     'landing.reviewsWord': 'تقييمات',
     'landing.coachesLabel': 'مدرب على Táctica',

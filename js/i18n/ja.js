@@ -9,7 +9,7 @@ export default {
     'landing.getStarted': 'はじめる',
     'landing.headline1': 'すべてのプレーを極める',
     'landing.headline2': 'Táctica とともに',
-    'landing.sub': 'Táctica の直感的なプロ仕様戦術ボードで指導の質を高めましょう。フォーメーションを設計し、動きのあるプレーを描き、動画やリンクで共有できます。',
+    'landing.sub': 'ひとつのツールキットで試合を分析し、次の一戦に向けてチームを仕上げましょう。作ったものは動画、画像、リンクで共有できます。',
     'landing.ratingLabel': '平均評価',
     'landing.reviewsWord': 'レビュー',
     'landing.coachesLabel': '人の指導者が利用中',

@@ -68,7 +68,7 @@ const STRINGS = {
     'landing.getStarted': 'Get started',
     'landing.headline1': 'Master Every Play',
     'landing.headline2': 'with Táctica',
-    'landing.sub': "Elevate your coaching with Táctica's intuitive professional tactical board. Plan formations, draw dynamic plays, and share them as a video or a link.",
+    'landing.sub': "Elevate your coaching with one toolkit to analyse your matches and get the team ready for the next game. Share it as a video, an image or a link.",
     'landing.ratingLabel': 'average rating',
     'landing.reviewsWord': 'reviews',
     'landing.coachesLabel': 'coaches on Táctica',
