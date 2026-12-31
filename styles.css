@@ -1738,29 +1738,22 @@ html.santa .santa-hat {
 /* The release art. One picture doing the job the icon row used to: a board,
    and the same board as a story. It is the only loud thing on the card, so
    everything under it stays quiet. */
-.whatsnew-art { display: block; width: 176px; max-width: 100%; margin: 0 auto; }
-.whatsnew-art svg { width: 100%; height: auto; display: block; }
-.wn-art-frame { stroke: var(--border); stroke-width: 2; }
-.wn-art-line { stroke: var(--text-dim); stroke-width: 1.2; opacity: 0.75; }
-/* The story frame is the new thing, so it carries the accent and the wide
-   board beside it stays in the panel's own greys. */
-.wn-art-hero { stroke: var(--accent); stroke-width: 2; }
-.wn-art-line-hero { stroke: var(--accent); stroke-width: 1.2; opacity: 0.6; }
-.wn-art-spark { fill: var(--accent); }
+/* Wider than the old drawing, because the picture carries a board, a phone
+   and three logos rather than two outlines, and it has to stay readable at
+   440px of card. The aspect ratio is held by the width/height attributes, so
+   the card does not jump when the lazy image arrives. */
+.whatsnew-art { display: block; width: min(380px, 100%); margin: 0 auto; }
+.whatsnew-art img { width: 100%; height: auto; display: block; }
 
-/* "Find it in the Pitch panel", in the panel's own label style: uppercase
-   and tracked out, because that is what every section header in the real
-   panel looks like and this is pointing at one. */
+/* "Find it in the Pitch panel!", as a sentence. It was set in the panel's
+   uppercase label style, which made a signpost look like a section header
+   for the row of buttons that used to sit beneath it. With the buttons gone
+   it is just a line of prose and is set like one. */
 .whatsnew-where {
-  margin: 18px 0 0; text-align: center;
+  margin: 0; text-align: center;
   font-family: 'Google Sans', system-ui, sans-serif;
-  font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--text-dim);
+  font-size: 14px; font-weight: 500; color: var(--text-muted);
 }
-/* The control, borrowed whole. Only two things are its own here: it cannot
-   be clicked, and spans need the centring a button gets for free. */
-.whatsnew-demo { pointer-events: none; max-width: 300px; margin-inline: auto; }
-.whatsnew-demo .frame-opt { text-align: center; }
 
 /* One update, one sentence. Centred under the art rather than set as a row
    with an icon, which would put a second small picture next to a big one. */
@@ -1798,6 +1791,9 @@ html.santa .santa-hat {
 .whatsnew-text { font-size: 13.5px; line-height: 1.45; color: var(--text); }
 /* Full width, so the way out is the biggest thing on the card — same as the
    reference. .btn-primary carries the ink treatment and flips with the theme. */
+/* It is the focus target, so it must not draw anything when it takes focus:
+   it is a container, and a ring around the whole card says nothing. */
+.whatsnew-card:focus, .whatsnew-card:focus-visible { outline: none; }
 .whatsnew-card .whatsnew-cta { width: 100%; height: 44px; flex: 0 0 auto; font-size: 14px; }
 /* The ask, under the way out rather than beside it: it is an invitation, not
    a second decision competing with Continue. */

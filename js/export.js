@@ -2,7 +2,7 @@ import * as S from './state.js';
 import { deselectVisual, select } from './interaction.js';
 import { trackExportClicked, trackExportCompleted } from './analytics.js';
 import { canAccess } from './subscription.js';
-import { t } from './i18n.js?v=46';   // same ?v everywhere — i18n is stateful
+import { t } from './i18n.js?v=47';   // same ?v everywhere — i18n is stateful
 import { arrowWidthOf } from './arrow-style.js';
 // The pitch's own size and orientation, taken from the board rather than
 // restated here, so the exporter cannot drift from what it is copying.

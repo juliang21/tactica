@@ -38,7 +38,7 @@ export default {
   "wn.i5": "Probiere das neue helle Design. Ein Schalter in deinem Trainermenü.",
   "wn.i6": "Verbinden verknüpft jetzt die erkannten Spieler im Foto, ganz ohne sie vorher zu markieren.",
   'wn.i7': 'Poste direkt auf Instagram Stories, TikTok und Reels. Wähle Video oder Story, und deine Taktiktafeln und Übungen kommen im richtigen Format heraus, ganz ohne Mehraufwand.',
-  'wn.where': 'Zu finden im Pitch Panel',
+  'wn.where': 'Zu finden im Pitch Panel!',
   "wn.gAll": "Überall",
   "wn.continue": "Weiter",
   "wn.love": "Gefällt dir Táctica? Bewerte es",

@@ -386,11 +386,11 @@ export function setFrameRatio(ratio) {
 }
 
 export function syncFrameUI() {
-  // Scoped past the What's New card's copy of this row. Those spans wear
-  // .frame-opt so they cannot drift from the real control's styling, but
-  // they carry no data-ratio, so an unscoped query read them as the Normal
-  // option and lit all three of them whenever the board was unframed.
-  document.querySelectorAll('.pitch-frame-row:not(.whatsnew-demo) .frame-opt').forEach(b => {
+  // Anything wearing .frame-opt must carry a data-ratio. The What's New card
+  // once held a copy of this row without one, and an unscoped query read all
+  // three of its spans as the Normal option and lit them whenever the board
+  // was unframed. The copy is gone; the rule it taught is not.
+  document.querySelectorAll('.pitch-frame-row .frame-opt').forEach(b => {
     b.classList.toggle('active', (b.dataset.ratio || '') === (S.frameRatio || ''));
   });
   document.querySelectorAll('.pitch-opt[data-opt="orientation"]').forEach(b => {

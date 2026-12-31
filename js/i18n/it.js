@@ -38,7 +38,7 @@ export default {
   "wn.i5": "Prova il nuovo tema chiaro. È un interruttore nel menu Allenatore.",
   "wn.i6": "Collega ora unisce i giocatori che trova nella tua foto, senza segnarli prima.",
   'wn.i7': 'Pubblica direttamente su Instagram Stories, TikTok e Reels. Scegli video o storia e le tue lavagne ed esercizi escono nel formato giusto, senza lavoro extra.',
-  'wn.where': 'Lo trovi nel pannello Pitch',
+  'wn.where': 'Lo trovi nel pannello Pitch!',
   "wn.gAll": "Ovunque",
   "wn.continue": "Continua",
   "wn.love": "Ti piace Táctica? Lascia una valutazione",

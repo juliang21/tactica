@@ -45,7 +45,7 @@ export default {
     'wn.i5': 'Experimente o novo tema claro. É um botão no seu menu de Treinador.',
     'wn.i6': 'Conectar agora liga os jogadores que encontra na sua foto, sem precisar marcar antes.',
     'wn.i7': 'Publique direto no Instagram Stories, TikTok e Reels. Escolha vídeo ou story e seus quadros e exercícios saem no formato certo, sem trabalho extra.',
-    'wn.where': 'Você encontra no painel Campo',
+    'wn.where': 'Você encontra no painel Campo!',
     'wn.gAll': 'Em todo o app',
     'wn.continue': 'Continuar',
     'wn.love': 'Gostando do Táctica? Deixe sua avaliação',

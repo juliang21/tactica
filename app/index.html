@@ -80,7 +80,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=263">
+<link rel="stylesheet" href="/styles.css?v=267">
 <script>
 /* Paper theme — OPT-IN while it is being tested. Nobody gets it by accident:
    not from prefers-color-scheme, not by default. Turn it on with ?theme=paper
@@ -3610,50 +3610,34 @@ try {
      board; the point is to be read in a few seconds and dismissed. -->
 <div id="whatsnew-modal" class="modal-backdrop whatsnew-backdrop" style="display:none"
      role="dialog" aria-modal="true" aria-labelledby="whatsnew-title">
-  <div class="whatsnew-card">
+  <div class="whatsnew-card" tabindex="-1">
     <button type="button" class="whatsnew-close" onclick="closeWhatsNew('close')" aria-label="Close">&times;</button>
 
-    <!-- The feature, drawn rather than described. A wide board and the same
-         board as a story, side by side, which is the whole update in one
-         look. Approximate ratios on purpose: it has to read as "wide" and
-         "tall" at 176px, not survive a measurement. -->
-    <span class="whatsnew-art" aria-hidden="true">
-      <svg viewBox="0 0 176 96" fill="none">
-        <rect class="wn-art-frame" x="4" y="18" width="108" height="60" rx="7"/>
-        <rect class="wn-art-line" x="11" y="25" width="94" height="46" rx="2"/>
-        <path class="wn-art-line" d="M58 25V71"/>
-        <circle class="wn-art-line" cx="58" cy="48" r="9"/>
-        <rect class="wn-art-line" x="11" y="36" width="14" height="24"/>
-        <rect class="wn-art-line" x="91" y="36" width="14" height="24"/>
-
-        <rect class="wn-art-hero" x="128" y="10" width="44" height="76" rx="8"/>
-        <rect class="wn-art-line-hero" x="134" y="16" width="32" height="64" rx="2"/>
-        <path class="wn-art-line-hero" d="M134 48H166"/>
-        <circle class="wn-art-line-hero" cx="150" cy="48" r="8"/>
-        <rect class="wn-art-line-hero" x="140" y="16" width="20" height="11"/>
-        <rect class="wn-art-line-hero" x="140" y="69" width="20" height="11"/>
-
-        <path class="wn-art-spark" d="M120 14 121.4 18.2 125.6 19.6 121.4 21 120 25.2 118.6 21 114.4 19.6 118.6 18.2Z"/>
-        <path class="wn-art-spark" d="M166 82 166.9 84.6 169.5 85.5 166.9 86.4 166 89 165.1 86.4 162.5 85.5 165.1 84.6Z"/>
-      </svg>
-    </span>
-
     <h3 class="whatsnew-title" id="whatsnew-title" data-i18n="wn.title">What&rsquo;s new in T&aacute;ctica</h3>
+
+    <!-- The feature, as one picture: the board at 16:9, the same board on a
+         phone at 9:16, and the places it is going. Supplied as artwork
+         rather than drawn in SVG here, so it is edited where it was made.
+
+         The PNG carries real transparency, so it sits on the card in either
+         theme without a plate behind it. Both were checked: the only element
+         that suffers is the thin "16:9" measure, which is dark grey and goes
+         quiet on #1a1a1a.
+
+         Lazily loaded on purpose. It is 227KB and most coaches never open
+         this card, so it must not be on the critical path of the app; it is
+         in a display:none dialog, which is exactly the case lazy loading
+         defers. -->
+    <span class="whatsnew-art" aria-hidden="true">
+      <img src="/images/whatsnew-social.webp?v=1" alt="" width="1344" height="756" loading="lazy" decoding="async">
+    </span>
 
     <p class="whatsnew-lead" data-i18n="wn.i7">Post straight to Instagram Stories, TikTok and Reels. Pick video or story and your boards and drills come out the right shape, with no extra work.</p>
 
     <!-- Where to find it. A release note that does not say where the thing
-         lives sends the coach hunting, so the control is reproduced here
-         wearing its own classes rather than redrawn: if the panel's styling
-         changes, this changes with it. Spans, not buttons, and
-         pointer-events off, so it reads as a picture and never takes a
-         click that would do nothing. -->
-    <p class="whatsnew-where" data-i18n="wn.where">Find it in the Pitch panel</p>
-    <div class="pitch-frame-row whatsnew-demo" aria-hidden="true">
-      <span class="frame-opt">Normal view</span>
-      <span class="frame-opt">16:9 Video</span>
-      <span class="frame-opt active">9:16 Short</span>
-    </div>
+         lives sends the coach hunting. It used to reproduce the three
+         buttons; the sentence does the same job in a third of the height. -->
+    <p class="whatsnew-where" data-i18n="wn.where">Find it in the Pitch panel!</p>
 
     <button type="button" class="btn-primary whatsnew-cta" onclick="closeWhatsNew('continue')" data-i18n="wn.continue">Continue</button>
 

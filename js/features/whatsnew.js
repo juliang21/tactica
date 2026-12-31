@@ -106,6 +106,19 @@ function wireStars() {
 
 function onKey(e) { if (e.key === 'Escape') closeWhatsNew('escape'); }
 
+// The artwork is marked lazy in the markup, because it is 227KB and most
+// coaches never open this card. Once we know it IS going to open, the fetch
+// has to start during the delay rather than at the moment the card appears,
+// or the words arrive first and the picture drops in under them a beat
+// later. Flipping loading to eager is what starts it: the image sits in a
+// display:none dialog, so nothing else ever brings it near the viewport.
+function warmArt() {
+  try {
+    const img = el()?.querySelector('.whatsnew-art img');
+    if (img && img.loading === 'lazy') img.loading = 'eager';
+  } catch (e) { /* a picture is never worth breaking the board for */ }
+}
+
 function open() {
   const m = el();
   if (!m) return;
@@ -117,7 +130,13 @@ function open() {
   m.style.display = 'flex';
   wireStars();
   document.addEventListener('keydown', onKey);
-  m.querySelector('.whatsnew-cta')?.focus();
+  // The dialog takes focus, not the button inside it. Focusing Continue drew
+  // the app's green :focus-visible ring the instant the card appeared, on a
+  // button nobody had touched, which read as a border rather than as focus.
+  // Moving focus to the card is what a dialog is supposed to do anyway:
+  // Escape still closes, and the first Tab still lands on Continue, where
+  // the ring belongs because by then it was asked for.
+  m.querySelector('.whatsnew-card')?.focus();
   track('whatsnew_shown');
 }
 
@@ -155,13 +174,14 @@ export function maybeShowWhatsNew(firstSeen) {
   try {
     if (started) return;
     started = true;
-    if (forced()) { setTimeout(open, 1200); return; }
+    if (forced()) { warmArt(); setTimeout(open, 1200); return; }
     if (!el()) return;
     if (localStorage.getItem(SEEN_KEY) === RELEASE_ID) return;
     // Undated accounts are old ones, not new: firstSeen was added long after
     // the first coaches signed up, and the people most worth telling about
     // two weeks of work are exactly the ones who predate the field.
     if (firstSeen && Date.now() - firstSeen < MIN_TENURE_MS) return;
+    warmArt();
     setTimeout(open, DELAY_MS);
   } catch (e) { /* never break the board */ }
 }

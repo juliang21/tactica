@@ -46,7 +46,7 @@ import './features/feedback.js?v=2';
 import './features/bundles.js';
 import './features/zoom.js?v=20';
 import './features/notes.js';
-import { maybeShowWhatsNew } from './features/whatsnew.js?v=5';
+import { maybeShowWhatsNew } from './features/whatsnew.js?v=7';
 import { refreshFocus, setFocus } from './features/focus-mode.js?v=4';
 import { updateAuthUI, openAuthModal, closeAuthModal } from './features/auth-ui.js?v=10';
 import { initSquadList, renderSquadList } from './features/squad-list.js?v=6';
@@ -56,7 +56,7 @@ import { pitchMode } from './modes/pitch/config.js?v=2';
 import { imageMode } from './modes/image/config.js';
 import { trainingMode } from './modes/training/config.js?v=2';
 import { migrateTrainingLocalToCloud } from './modes/training/training-storage.js';
-import { t, tf } from './i18n.js?v=46';   // same ?v everywhere — i18n is stateful
+import { t, tf } from './i18n.js?v=47';   // same ?v everywhere — i18n is stateful
 
 // ─── Register Modes & activate default ─────────────────────────────────────
 registerMode('pitch', pitchMode);
