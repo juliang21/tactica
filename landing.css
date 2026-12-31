@@ -1795,12 +1795,28 @@ html.santa .santa-hat {
   .landing-sub { font-size: 18px; max-width: 54ch; margin-left: auto; margin-right: auto; }
   .landing-actions { justify-content: center; }
 
+  /* Wide and slow, not a spotlight. At 46% x 44% this ellipse held .88 out to
+     42% of its radius and then fell to .38 by 76%, which is a 50-point drop
+     across a third of the radius: the eye reads that rate of change as an
+     edge, so the hero wore a dark oval with the centre players dimmed and the
+     outer ones bright. Widening it past the viewport and easing the falloff
+     over eight stops spreads the same darkness across the whole frame, so the
+     headline keeps its backing and nothing reads as a shape. The peak comes
+     down from .95 to .78: the words sit on a dark green pitch to begin with,
+     so they never needed .95, and the extra was what made it read as strong.
+
+     Stops, not a two-point ramp: a linear fade from .88 to 0 passes through
+     the midtones too quickly and the edge comes back, fainter and further
+     out. The curve below eases out, losing little early and most late. */
   .landing-pitch::after,
   [dir="rtl"] .landing-pitch::after {
     background:
-      radial-gradient(ellipse 46% 44% at 50% 50%,
-        rgba(17, 17, 17, .95) 0%, rgba(17, 17, 17, .88) 42%,
-        rgba(17, 17, 17, .38) 76%, rgba(17, 17, 17, 0) 100%),
+      radial-gradient(ellipse 94% 86% at 50% 50%,
+        rgba(17, 17, 17, .78) 0%,   rgba(17, 17, 17, .755) 16%,
+        rgba(17, 17, 17, .70) 30%,  rgba(17, 17, 17, .615) 43%,
+        rgba(17, 17, 17, .50) 56%,  rgba(17, 17, 17, .36) 69%,
+        rgba(17, 17, 17, .21) 82%,  rgba(17, 17, 17, .08) 92%,
+        rgba(17, 17, 17, 0) 100%),
       linear-gradient(to bottom, rgba(17, 17, 17, .70) 0%, rgba(17, 17, 17, 0) 22%,
         rgba(17, 17, 17, 0) 52%, rgba(17, 17, 17, .97) 100%);
   }
