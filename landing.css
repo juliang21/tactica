@@ -1632,7 +1632,7 @@ html.santa .santa-hat {
   position: absolute; top: 0; left: 0; right: 0; height: 100vh;
   z-index: 0; overflow: hidden; pointer-events: none;
 }
-.landing-pitch img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; display: block;
+.landing-pitch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; display: block;
   /* A drift, so the first screen is never quite still. 6.25s each way and 6%
      of travel, which measures 31px at the edges on a 1024px viewport, or
      about five pixels a second. The rate is the whole design and it took
@@ -1644,14 +1644,34 @@ html.santa .santa-hat {
      already the smallest scale that fills the box and anything below it would
      show the page behind at the edges. The gradient wash lives on the parent
      rather than here, so it holds still while the picture moves under it. */
-  animation: pitchDrift 6.25s ease-in-out infinite alternate;
+  animation: pitchDrift 6.25s ease-in-out infinite alternate,
+             heroRotate 16s linear infinite;
 }
+/* One set of keyframes for both pictures, the second running half a cycle
+   behind on a negative delay. Two mirrored sets would be two things to keep
+   in step, and they would drift apart the first time one duration changed.
+
+   8s on screen each, with a .96s crossfade at both ends of the cycle (the
+   6% either side of 50%, and the 6% before 100%). Symmetric on purpose: a
+   fade out that is quicker than the fade in reads as a cut. */
+@keyframes heroRotate {
+  0%   { opacity: 1; }
+  44%  { opacity: 1; }
+  50%  { opacity: 0; }
+  94%  { opacity: 0; }
+  100% { opacity: 1; }
+}
+.landing-pitch .hero-alt { animation-delay: 0s, -8s; }
 @keyframes pitchDrift {
   from { transform: scale(1); }
   to   { transform: scale(1.06); }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* No drift and no rotation. With the animation gone the second picture has
+     no opacity of its own, so it would sit on top of the board at full
+     strength; it is hidden outright and the board is what stays. */
   .landing-pitch img { animation: none; }
+  .landing-pitch .hero-alt { display: none; }
 }
 /* The headline stands on turf, so the turf goes quiet underneath it. */
 .landing-pitch::after {

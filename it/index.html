@@ -127,7 +127,7 @@ try {
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="/images/favicon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&family=Bricolage+Grotesque:wght@800&family=Google+Sans:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/landing.css?v=70">
+<link rel="stylesheet" href="/landing.css?v=71">
 <!-- Hotjar Tracking Code for Táctica -->
 <script>
     (function(h,o,t,j,a,r){
@@ -151,7 +151,13 @@ try {
        the hero is unchanged and the wash only shows from the stats band down. -->
   <div class="landing-mesh" aria-hidden="true"></div>
   <div class="landing-pitch" aria-hidden="true">
+    <!-- Two heroes in one box, crossfading. The board says what Táctica is;
+         the session says what it is for. Order matters: the board is the LCP
+         image and carries fetchpriority, the photo loads behind it at normal
+         priority so it never competes for the first paint. Both are
+         decorative and the box is aria-hidden, so neither needs alt text. -->
     <img src="/images/hero-pitch.svg?v=1" alt="" width="1600" height="900" fetchpriority="high">
+    <img class="hero-alt" src="/images/hero-session.webp?v=1" alt="" width="1344" height="756" decoding="async">
   </div>
   <header class="landing-header">
     <span class="landing-logo">Táctica<img class="santa-hat" src="/images/santa-hat.png?v=1" alt="" aria-hidden="true" width="160" height="135"></span>
