@@ -1978,10 +1978,6 @@ html.santa .santa-hat {
   position: relative; z-index: 1;
 }
 .feature-figure .landing-shot { width: 100%; height: auto; display: block; }
-/* A shot that supplies its own frame. It sits straight on the page with no
-   mockup chrome around it, so it needs the stacking the mockup used to give
-   it in order to sit above the ambient bloom. */
-.feature-figure .landing-shot.is-bare { position: relative; z-index: 1; }
 
 /* The hero's drift, on the Image Analysis shot, but its own keyframes and
    its own rate: 12% of travel over 4s against the hero's 6% over 6.25s, so
